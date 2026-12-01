@@ -161,7 +161,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v1.5 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v1.6 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -322,7 +322,7 @@ VIEWS.tasks=async function(){
   const[acks,tasks,eq,certs,obl,tevs,res,tests,qc,ctl0]=await Promise.all([
     q('v_acknowledgements','employee_id=eq.'+me.id+'&acknowledged_at=is.null&order=due_on'),
     q('tasks','assignee_id=eq.'+me.id+'&status='+inList(['Назначено','В работе'])+'&order=due_on.nullslast'),
-    (me.branch_id&&me.access!=='admin_ogf')?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
+    (me.branch_id&&me.role!=='Руководитель ОГФ')?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
     q('employee_certificates','employee_id=eq.'+me.id+'&order=expires_on.nullslast'),
     q('v_obligations','state='+inList(['Просрочено','Скоро срок'])+'&order=next_due_on'),
     q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on'),
