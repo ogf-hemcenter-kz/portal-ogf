@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Портал ОГФ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f8a4c'/%3E%3Cpath d='M25 9h12v14h14v12H37v14H25V35H11V23h14z' fill='%23fff'/%3E%3Cg transform='rotate(-35 47 48)'%3E%3Crect x='35' y='42' width='25' height='12' rx='6' fill='%23f5c518' stroke='%231f8a4c' stroke-width='2.5'/%3E%3Cpath d='M47.5 42v12' stroke='%231f8a4c' stroke-width='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--g:#1f8a4c;--g2:#176b3b;--gl:#e8f4ed;--y:#f5c518;--bg:#f4f6f5;--card:#fff;--tx:#1d2521;--mut:#66736c;--bd:#dde3df;--red:#c62828;--redl:#fdecea;--org:#b26a00;--orgl:#fff4e0;--blue:#1d5fa8;--bluel:#e8f0fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:var(--tx);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+a{color:var(--g2)}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:#fff;border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08);width:100%;max-width:420px;padding:28px}
+.lhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lhead img{width:44px;height:44px}
+.lhead b{font-size:18px;display:block}
+.lhead span{color:var(--mut);font-size:13px}
+.ltabs{display:flex;gap:6px;margin-bottom:16px}
+.ltabs button{flex:1;padding:8px;border:1px solid var(--bd);background:#fff;border-radius:8px;cursor:pointer}
+.ltabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+label.f{display:block;margin:10px 0 4px;color:var(--mut);font-size:12.5px}
+input.i,select.i,textarea.i{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+textarea.i{min-height:70px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid #9fd3b4;border-color:var(--g)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--g2)}
+.btn.sec{background:#fff;color:var(--g2)}
+.btn.sec:hover{background:var(--gl)}
+.btn.red{background:#fff;color:var(--red);border-color:#e6a3a3}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.wide{width:100%;justify-content:center;padding:10px;margin-top:16px}
+.err{background:var(--redl);color:var(--red);padding:8px 10px;border-radius:8px;margin-top:12px;font-size:13px}
+.note{color:var(--mut);font-size:12.5px;margin-top:10px;line-height:1.45}
+/* app */
+#app{display:flex;min-height:100vh}
+nav{width:220px;background:#fff;border-right:1px solid var(--bd);padding:14px 10px;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+.brand img{width:34px;height:34px}
+.brand b{font-size:15px;line-height:1.2}
+nav a.nv{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--tx);text-decoration:none;margin-bottom:2px;cursor:pointer}
+nav a.nv:hover{background:var(--gl)}
+nav a.nv.on{background:var(--g);color:#fff}
+.cnt{background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11.5px;min-width:20px;text-align:center}
+nav a.on .cnt{background:#fff;color:var(--red)}
+.who{margin-top:auto;border-top:1px solid var(--bd);padding:10px 8px 0;font-size:12.5px;color:var(--mut)}
+.who b{color:var(--tx);display:block;font-size:13px}
+main{flex:1;padding:20px 26px 40px;min-width:0}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--mut);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15.5px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .cnt{font-weight:normal}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.tile .n{font-size:24px;font-weight:600}
+.tile .t{color:var(--mut);font-size:12.5px}
+.tile.bad .n{color:var(--red)}.tile.warn .n{color:var(--org)}.tile.ok .n{color:var(--g)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12.5px;padding:7px 8px;border-bottom:1px solid var(--bd);background:#fafbfa;position:sticky;top:0}
+td{padding:7px 8px;border-bottom:1px solid #eef1ef;vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f7faf8}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:10px;background:#fff}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.b.red{background:var(--redl);color:var(--red)}.b.org{background:var(--orgl);color:var(--org)}.b.grn{background:var(--gl);color:var(--g2)}.b.gry{background:#eef0ef;color:var(--mut)}.b.blu{background:var(--bluel);color:var(--blue)}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eef1ef;flex-wrap:wrap}
+.li:last-child{border-bottom:0}
+.li .m{flex:1;min-width:220px}
+.li .m small{display:block;color:var(--mut)}
+.empty{color:var(--mut);padding:6px 0}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.flt .i{width:auto;min-width:160px}
+.flt input.i{min-width:240px}
+.mut{color:var(--mut)}
+.small{font-size:12.5px}
+/* modal */
+#mback{position:fixed;inset:0;background:rgba(20,30,25,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:50}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:640px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal.wide{max-width:980px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.mh h3{margin:0;font-size:17px}
+.x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut);line-height:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g2 .full{grid-column:1/-1}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;margin-bottom:12px}
+.kv div:nth-child(odd){color:var(--mut)}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.chk label{display:flex;gap:5px;align-items:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2521;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;max-width:90vw}
+#toast.bad{background:var(--red)}
+/* test */
+.q{border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q label{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer}
+.q label:hover{background:#f3f7f4}
+.q input{margin-top:3px}
+.timer{font-size:18px;font-weight:600;color:var(--g2)}
+.timer.low{color:var(--red)}
+.res{font-size:28px;font-weight:700}
+.foot{color:var(--mut);font-size:11.5px;margin-top:24px}
+.loading{color:var(--mut);padding:20px 0}
+@media (max-width:800px){#app{flex-direction:column}nav{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;gap:4px}.brand,.who{display:none}main{padding:14px}.g2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+@media print{nav,.flt,.btn,.noprint{display:none!important}main{padding:0}.tw{max-height:none;border:0}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <div class="lbox">
+    <div class="lhead"><img id="logo1" alt=""><div><b>Портал ОГФ</b><span>Отдел госпитальной фармации · ТОО «Центр гематологии»</span></div></div>
+    <div class="ltabs"><button id="t1" class="on" onclick="lTab(1)">Вход</button><button id="t2" onclick="lTab(2)">Первый вход</button></div>
+    <div id="lf1">
+      <label class="f">Ваша почта</label><input class="i" id="lEmail" type="email" autocomplete="username">
+      <label class="f">Код доступа организации</label><input class="i" id="lCode" type="password" autocomplete="current-password">
+      <button class="btn wide" id="lBtn" onclick="doLogin()">Войти</button>
+    </div>
+    <div id="lf2" class="hidden">
+      <label class="f">Код доступа организации</label><input class="i" id="fCode" type="password">
+      <label class="f">Выберите себя из списка</label><select class="i" id="fEmp"><option value="">Загрузка…</option></select>
+      <label class="f">Почта, с которой будете входить (любая ваша)</label><input class="i" id="fEmail" type="email">
+      <button class="btn wide" id="fBtn" onclick="doFirst()">Привязать почту и войти</button>
+      <div class="note">Почту привязывают один раз. Если вашей фамилии нет в списке — карточка уже занята или не создана: обратитесь к руководителю ОГФ.</div>
+    </div>
+    <div id="lErr" class="err hidden"></div>
+    <div class="note" id="lVer"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <nav>
+    <div class="brand"><img id="logo2" alt=""><b>Портал ОГФ</b></div>
+    <div id="navItems"></div>
+    <div class="who"><b id="whoName"></b><span id="whoRole"></span><br><a href="#" onclick="logout();return false">Выйти</a></div>
+  </nav>
+  <main><div id="view"></div><div class="foot" id="foot"></div></main>
+</div>
+
+<div id="mback" class="hidden" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+'use strict';
+const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
+const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
+const VER='Онлайн-портал ОГФ · v1.0 · 30.11.2026';
+const LS='ogf_portal_session_v1';
+const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
+const SUBS=['Аптека','Кабинет подготовки ЛС'];
+const ACCESS={admin_ogf:'Администратор ОГФ',admin_branch:'Администратор филиала',staff:'Сотрудник'};
+const S={sess:null,me:null,branches:[],emps:[],legacy:null,view:'tasks',docs:[],vers:{},eq:[],tests:[]};
+
+/* ---------- утилиты ---------- */
+const $=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=encodeURIComponent;
+const inList=a=>'in.('+E(a.map(x=>'"'+x+'"').join(','))+')';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=s?new Date(s+'T00:00:00'):new Date();d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=new Date(s+'T00:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
+const fd=s=>{if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:s};
+const fdt=s=>{if(!s)return '';const d=new Date(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const daysTo=s=>s?Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const fio=f=>{if(!f)return '';const p=String(f).trim().split(/\s+/);return p[0]+(p[1]?' '+p[1][0]+'.':'')+(p[2]?p[2][0]+'.':'')};
+const empName=id=>{const e=S.emps.find(x=>x.id===id);return e?fio(e.full_name):''};
+const brName=id=>{const b=S.branches.find(x=>x.id===id);return b?b.name:(id==null?'Все филиалы':'')};
+const ext=n=>{const m=String(n||'').match(/\.([a-z0-9]{1,6})$/i);return m?m[1].toLowerCase():'bin'};
+const isAdm=()=>S.me&&S.me.access==='admin_ogf';
+const isBA=()=>S.me&&(S.me.access==='admin_ogf'||S.me.access==='admin_branch');
+const canBranch=b=>isAdm()||(S.me.access==='admin_branch'&&b!=null&&S.me.branch_id===b);
+function badge(state){const m={'Просрочено':'red','Скоро срок':'org','Ожидает':'blu','Ознакомлен':'grn','Действует':'grn','Нет данных о поверке':'gry','Не подлежит поверке':'gry','В плане':'grn','Нет срока':'gry','Действующий':'grn','На пересмотре':'org','Отменён':'gry','Пригоден':'grn','Непригоден':'red','Сдан':'grn','Не сдан':'red','Открыто':'red','В работе':'org','Закрыто':'grn','Назначено':'blu','Выполнено':'grn'};return '<span class="b '+(m[state]||'gry')+'">'+h(state)+'</span>'}
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className=bad?'bad':'';clearTimeout(t._t);t._t=setTimeout(()=>t.className='hidden',bad?6000:3000)}
+function fail(e){console.error(e);toast(typeof e==='string'?e:(e&&e.message)||'Ошибка',true)}
+
+/* ---------- обращение к базе ---------- */
+function loadSess(){try{S.sess=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){S.sess=null}}
+function saveSess(s){S.sess=s;try{s?localStorage.setItem(LS,JSON.stringify(s)):localStorage.removeItem(LS)}catch(e){}}
+function ru(m){m=String(m||'');
+  if(/row-level security|permission denied/i.test(m))return 'Недостаточно прав для этого действия';
+  if(/JWT expired/i.test(m))return 'Сеанс истёк — войдите снова';
+  if(/Failed to fetch|NetworkError/i.test(m))return 'Нет связи с базой. Проверьте интернет';
+  if(/duplicate key/i.test(m))return 'Такая запись уже есть';
+  if(/Payload too large|exceeded the maximum/i.test(m))return 'Файл слишком большой';
+  return m}
+async function authReq(path,body){
+  let r;try{r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error(ru(e.message))}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const er=new Error(ru(j.msg||j.message||j.error_description||j.error||('Ошибка '+r.status)));er.code=j.error_code||j.code;throw er}
+  return j}
+function keepSess(j){if(j&&j.access_token){saveSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000});return true}return false}
+async function token(){
+  if(!S.sess)return null;
+  if(Date.now()>S.sess.exp-60000){
+    try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:S.sess.rt}))}
+    catch(e){saveSess(null);showLogin('Сеанс истёк — войдите снова');throw e}}
+  return S.sess.at}
+async function api(path,o={}){
+  const hd=Object.assign({apikey:KEY},o.headers||{});let body=o.body;
+  if(!o.anon){const t=await token();if(t)hd.Authorization='Bearer '+t}
+  if(body!==undefined&&!(body instanceof Blob)){hd['Content-Type']='application/json';body=JSON.stringify(body)}
+  let r;try{r=await fetch(SB+path,{method:o.method||'GET',headers:hd,body})}catch(e){throw new Error(ru(e.message))}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
+  if(!r.ok)throw new Error(ru((j&&(j.message||j.msg||j.error_description||j.error))||('Ошибка '+r.status)));
+  return j}
+const q=(t,p)=>api('/rest/v1/'+t+(p?'?'+p:''));
+const rpc=(fn,args,anon)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:args||{},anon});
+const ins=(t,row)=>api('/rest/v1/'+t,{method:'POST',body:row,headers:{Prefer:'return=representation'}});
+const upd=(t,f,row)=>api('/rest/v1/'+t+'?'+f,{method:'PATCH',body:row,headers:{Prefer:'return=representation'}});
+const del=(t,f)=>api('/rest/v1/'+t+'?'+f,{method:'DELETE'});
+const sp=p=>p.split('/').map(E).join('/');
+async function upload(bucket,path,file){
+  if(file.size>50*1024*1024)throw new Error('Файл больше 50 МБ');
+  await api('/storage/v1/object/'+bucket+'/'+sp(path),{method:'POST',body:file,headers:{'Content-Type':file.type||'application/octet-stream','x-upsert':'false','cache-control':'3600'}});
+  return path}
+async function openFile(bucket,path,name){
+  const w=window.open('about:blank','_blank');
+  try{
+    const j=await api('/storage/v1/object/sign/'+bucket+'/'+sp(path),{method:'POST',body:{expiresIn:3600}});
+    let u=SB+'/storage/v1'+(j.signedURL||j.signedUrl);
+    if(!/\.(pdf|png|jpe?g|gif|webp)$/i.test(path))u+='&download='+E(name||path.split('/').pop());
+    if(w)w.location.href=u;else location.href=u;
+  }catch(e){if(w)w.close();fail('Файл не открылся: '+e.message)}}
+async function legacyNames(){
+  if(S.legacy)return S.legacy;S.legacy={};
+  try{const r=await q('app_settings','key=eq.legacy_files&select=value');const v=(r[0]||{}).value||{};Object.values(v).forEach(x=>{if(x&&x.path)S.legacy[x.path]=x.name})}catch(e){}
+  return S.legacy}
+
+/* ---------- вход ---------- */
+function lTab(n){$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);$('lf1').classList.toggle('hidden',n!==1);$('lf2').classList.toggle('hidden',n!==2);$('lErr').classList.add('hidden');if(n===2)loadUnclaimed()}
+function lErr(m){const e=$('lErr');e.textContent=m;e.classList.remove('hidden')}
+async function loadUnclaimed(){
+  const s=$('fEmp');
+  try{const r=await rpc('unclaimed_employees',{},true);
+    s.innerHTML=r.length?'<option value="">— выберите —</option>'+r.map(x=>'<option value="'+x.id+'">'+h(x.full_name)+(x.branch?' ('+h(x.branch)+')':'')+'</option>').join(''):'<option value="">Свободных карточек нет</option>'}
+  catch(e){s.innerHTML='<option value="">Не загрузилось</option>';lErr(e.message)}}
+function showLogin(msg){$('app').classList.add('hidden');$('login').classList.remove('hidden');closeModal();if(msg)lErr(msg)}
+function busy(btn,on,txt){const b=$(btn);if(!b)return;if(on){b._t=b.textContent;b.disabled=true;b.textContent=txt||'Подождите…'}else{b.disabled=false;if(b._t)b.textContent=b._t}}
+async function signIn(email,code){
+  const c=await rpc('check_login',{p_email:email,p_code:code},true);
+  if(c==='bad_code')throw new Error('Неверный код доступа');
+  if(c==='no_email')throw new Error('Эта почта не привязана ни к одному сотруднику. Если входите впервые — откройте вкладку «Первый вход».');
+  const pw='ogf-'+code;
+  try{keepSess(await authReq('token?grant_type=password',{email,password:pw}))}
+  catch(e){
+    if(e.code!=='invalid_credentials'&&!/invalid login/i.test(e.message))throw e;
+    try{const j=await authReq('signup',{email,password:pw});if(!keepSess(j))keepSess(await authReq('token?grant_type=password',{email,password:pw}))}
+    catch(e2){if(e2.code==='user_already_exists'||/already registered/i.test(e2.message))throw new Error('Учётная запись с этой почтой уже есть, но не открывается этим кодом. Обратитесь к руководителю ОГФ — она сбросит привязку почты.');throw e2}}
+  await afterLogin()}
+async function doLogin(){
+  $('lErr').classList.add('hidden');
+  const email=$('lEmail').value.trim().toLowerCase(),code=$('lCode').value.trim().toLowerCase();
+  if(!email||!code)return lErr('Введите почту и код');
+  busy('lBtn',true,'Вход…');
+  try{await signIn(email,code);try{localStorage.setItem('ogf_last_email',email)}catch(e){}}catch(e){lErr(e.message)}finally{busy('lBtn',false)}}
+async function doFirst(){
+  $('lErr').classList.add('hidden');
+  const code=$('fCode').value.trim().toLowerCase(),emp=$('fEmp').value,email=$('fEmail').value.trim().toLowerCase();
+  if(!code||!emp||!email)return lErr('Заполните код, выберите себя и укажите почту');
+  busy('fBtn',true);
+  try{await rpc('claim_employee',{p_employee:emp,p_email:email,p_code:code},true);await signIn(email,code);try{localStorage.setItem('ogf_last_email',email)}catch(e){}}
+  catch(e){lErr(e.message)}finally{busy('fBtn',false)}}
+async function afterLogin(){
+  const me=await rpc('me');
+  if(!me||!me.id){saveSess(null);throw new Error('Почта не найдена среди действующих сотрудников ОГФ')}
+  S.me=me;
+  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date&order=branch_id,full_name')]);
+  S.branches=br;S.emps=em;
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  $('whoName').textContent=fio(me.full_name);
+  $('whoRole').textContent=(me.role||'')+(me.branch_id?' · '+brName(me.branch_id):'');
+  buildNav();go(location.hash.slice(1)||'tasks')}
+async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);S.me=null;showLogin();$('lErr').classList.add('hidden')}
+
+/* ---------- навигация ---------- */
+const NAV=[['tasks','Мои задачи',()=>true],['docs','Документы',()=>true],['tests','Тесты',()=>true],['equip','Оборудование',()=>true],['staff','Сотрудники',isBA],['summary','Сводка руководителя',isBA],['log','Журнал действий',isAdm]];
+function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<a class="nv" id="nv_'+n[0]+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></a>').join('')}
+function setCnt(v,n){const c=$('nc_'+v);if(!c)return;c.textContent=n;c.classList.toggle('hidden',!n)}
+const VIEWS={};
+async function go(v){
+  if(!NAV.find(n=>n[0]===v&&n[2]()))v='tasks';
+  S.view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  document.querySelectorAll('nav a.nv').forEach(a=>a.classList.toggle('on',a.id==='nv_'+v));
+  $('view').innerHTML='<div class="loading">Загрузка…</div>';
+  try{await VIEWS[v]()}catch(e){$('view').innerHTML='<div class="err">Не удалось загрузить: '+h(e.message)+'</div>'}}
+window.addEventListener('hashchange',()=>{if(S.me){const v=location.hash.slice(1);if(v&&v!==S.view)go(v)}});
+
+/* ---------- окно ---------- */
+function openModal(title,body,wide){const m=$('modal');m.className='modal'+(wide?' wide':'');m.innerHTML='<div class="mh"><h3>'+title+'</h3><button class="x" onclick="closeModal()">×</button></div>'+body;$('mback').classList.remove('hidden');window.scrollTo(0,0)}
+function closeModal(){$('mback').classList.add('hidden');$('modal').innerHTML='';if(S.timer){clearInterval(S.timer);S.timer=null}}
+const val=id=>{const e=$(id);return e?e.value.trim():''};
+const nul=v=>v===''?null:v;
+function opts(list,sel,empty){return(empty!==undefined?'<option value="">'+h(empty)+'</option>':'')+list.map(x=>{const v=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return '<option value="'+h(v)+'"'+(String(v)===String(sel??'')?' selected':'')+'>'+h(t)+'</option>'}).join('')}
+const brOpts=(sel,empty)=>opts(S.branches.map(b=>[b.id,b.name]),sel,empty);
+
+/* ========== МОИ ЗАДАЧИ ========== */
+VIEWS.tasks=async function(){
+  const me=S.me,t=today();
+  const[acks,tasks,eq,certs,obl,tevs,res,tests]=await Promise.all([
+    q('v_acknowledgements','employee_id=eq.'+me.id+'&acknowledged_at=is.null&order=due_on'),
+    q('tasks','assignee_id=eq.'+me.id+'&status='+inList(['Назначено','В работе'])+'&order=due_on.nullslast'),
+    me.branch_id?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
+    q('employee_certificates','employee_id=eq.'+me.id+'&order=expires_on.nullslast'),
+    q('v_obligations','state='+inList(['Просрочено','Скоро срок'])+'&order=next_due_on'),
+    q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on'),
+    q('test_results','employee_id=eq.'+me.id+'&select=test_id,passed,score_percent,taken_at&order=taken_at.desc'),
+    q('tests','active=eq.true&select=id,title,required')]);
+  // тесты к сдаче
+  const passed=new Set(res.filter(r=>r.passed).map(r=>r.test_id));
+  const last={};res.forEach(r=>{if(!last[r.test_id])last[r.test_id]=r});
+  const todo=[];
+  tests.forEach(ts=>{
+    if(passed.has(ts.id))return;
+    const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
+    if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
+  const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(!o.responsible_role||o.responsible_role===me.role)&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
+  const certSoon=certs.filter(c=>c.expires_on&&daysTo(c.expires_on)<=90);
+  // файлы редакций для ознакомления
+  if(acks.length){const vs=await q('document_versions','id='+inList(acks.map(a=>a.version_id))+'&select=id,file_path,document_id');vs.forEach(v=>S.vers[v.id]=v)}
+  const total=acks.length+tasks.length+todo.length+myObl.length+eq.length+certSoon.length;
+  setCnt('tasks',total);
+  const overdue=acks.filter(a=>a.state==='Просрочено').length+tasks.filter(x=>x.due_on&&x.due_on<t).length+myObl.filter(o=>o.state==='Просрочено').length+eq.filter(x=>x.verification_state==='Просрочено').length;
+  let html='<h1>Мои задачи</h1><div class="sub">'+h(me.full_name)+' · '+h(me.role)+(me.branch_id?' · '+h(brName(me.branch_id)):'')+'</div>';
+  html+='<div class="tiles"><div class="tile '+(total?'warn':'ok')+'"><div class="n">'+total+'</div><div class="t">всего дел</div></div><div class="tile '+(overdue?'bad':'ok')+'"><div class="n">'+overdue+'</div><div class="t">просрочено</div></div><div class="tile"><div class="n">'+acks.length+'</div><div class="t">ознакомлений</div></div><div class="tile"><div class="n">'+todo.length+'</div><div class="t">тестов к сдаче</div></div></div>';
+  if(!total)html+='<div class="card"><b>Все дела выполнены.</b> <span class="mut">Новые ознакомления, тесты и сроки поверок появятся здесь автоматически.</span></div>';
+  if(acks.length)html+='<div class="card"><h2>Ознакомиться с документами <span class="cnt">'+acks.length+'</span></h2><div class="note" style="margin:-4px 0 8px">Срок ознакомления с новой редакцией — 10 рабочих дней (СМК-СОП-06, п. 8.8.10). Откройте документ, прочитайте и нажмите «Ознакомлен(а)».</div>'+acks.map(a=>{const v=S.vers[a.version_id]||{};return '<div class="li"><div class="m"><b>'+h(a.code||'')+'</b> '+h(a.title)+'<small>Редакция '+h(a.edition||'')+(a.effective_from?' · действует с '+fd(a.effective_from):'')+' · ознакомиться до '+fd(a.due_on)+'</small></div>'+badge(a.state)+(v.file_path?'<button class="btn sec sm" onclick="openVer(\''+a.version_id+'\')">Открыть</button>':'')+'<button class="btn sm" onclick="ackNow(\''+a.version_id+'\')">Ознакомлен(а)</button></div>'}).join('')+'</div>';
+  if(todo.length)html+='<div class="card"><h2>Пройти тест <span class="cnt">'+todo.length+'</span></h2>'+todo.map(x=>'<div class="li"><div class="m">'+h(x.ts.title)+'<small>'+(x.last?'Последняя попытка '+fd(x.last.taken_at.slice(0,10))+': '+x.last.score_percent+'% — не сдан':(x.ev&&x.ev.planned_on?'Обучение по плану: '+fd(x.ev.planned_on):'Назначен'))+'</small></div><button class="btn sm" onclick="startTest(\''+x.ts.id+'\')">Пройти</button></div>').join('')+'</div>';
+  if(tasks.length)html+='<div class="card"><h2>Поручения <span class="cnt">'+tasks.length+'</span></h2>'+tasks.map(x=>{const od=x.due_on&&x.due_on<t;return '<div class="li"><div class="m">'+h(x.title)+'<small>от '+h(empName(x.author_id))+' · '+fd(x.assigned_on)+(x.due_on?' · срок '+fd(x.due_on):'')+(x.comment?' · '+h(x.comment):'')+'</small></div>'+(od?badge('Просрочено'):badge(x.status))+(x.status==='Назначено'?'<button class="btn sec sm" onclick="taskSet(\''+x.id+'\',\'В работе\')">Взять в работу</button>':'')+'<button class="btn sm" onclick="taskSet(\''+x.id+'\',\'Выполнено\')">Выполнено</button></div>'}).join('')+'</div>';
+  if(myObl.length)html+='<div class="card"><h2>Обязательства по СОПам <span class="cnt">'+myObl.length+'</span></h2>'+myObl.map(o=>'<div class="li"><div class="m">'+h(o.title)+'<small>'+h(o.basis||'')+(o.form_code?' · форма '+h(o.form_code):'')+' · '+h(o.periodicity)+' · срок '+fd(o.next_due_on)+'</small></div>'+badge(o.state)+'<button class="btn sm" onclick="oblDone(\''+o.id+'\')">Выполнено</button></div>').join('')+'</div>';
+  if(eq.length)html+='<div class="card"><h2>Поверка средств измерений — '+h(brName(me.branch_id))+' <span class="cnt">'+eq.length+'</span></h2>'+eq.map(x=>'<div class="li"><div class="m">'+h(x.name)+(x.serial_no?' № '+h(x.serial_no):'')+'<small>'+h(x.location||'')+(x.valid_until?' · поверка до '+fd(x.valid_until):'')+'</small></div>'+badge(x.verification_state)+'<button class="btn sm" onclick="verForm(\''+x.id+'\',true)">Внести поверку</button></div>').join('')+'</div>';
+  if(certs.length)html+='<div class="card"><h2>Мои сертификаты</h2>'+certs.map(c=>{const d=daysTo(c.expires_on);const st=c.expires_on?(d<0?'Просрочено':d<=90?'Скоро срок':'Действует'):'Нет срока';return '<div class="li"><div class="m">'+h(c.title)+'<small>'+(c.number?'№ '+h(c.number)+' · ':'')+(c.issued_on?'выдан '+fd(c.issued_on):'')+(c.expires_on?' · до '+fd(c.expires_on):'')+'</small></div>'+badge(st)+(c.file_path?'<button class="btn sec sm" onclick="openFile(\'branch-files\',\''+h(c.file_path)+'\')">Файл</button>':'')+'</div>'}).join('')+'<div class="note">Новый сертификат вносит администратор филиала или руководитель ОГФ (раздел «Сотрудники»).</div></div>';
+  $('view').innerHTML=html};
+async function openVer(vid){let v=S.vers[vid];if(!v){const r=await q('document_versions','id=eq.'+vid+'&select=id,file_path,document_id,edition');v=r[0];S.vers[vid]=v}if(!v||!v.file_path)return toast('К этой редакции файл не загружен',true);const ln=await legacyNames();const d=S.docs.find(x=>x.id===v.document_id);openFile('documents',v.file_path,ln[v.file_path]||((d&&(d.code||d.title))||'документ')+'.'+ext(v.file_path))}
+async function ackNow(vid){try{await rpc('acknowledge',{p_version:vid});toast('Ознакомление отмечено');if(S.view==='docs'&&$('mback').classList.contains('hidden')===false){closeModal()}go(S.view)}catch(e){fail(e)}}
+async function taskSet(id,st){try{await upd('tasks','id=eq.'+id,{status:st,done_on:st==='Выполнено'?today():null});toast('Сохранено');go(S.view)}catch(e){fail(e)}}
+function oblDone(id){openModal('Отметить выполнение','<label class="f">Дата выполнения</label><input class="i" type="date" id="ocD" value="'+today()+'"><label class="f">Комментарий</label><textarea class="i" id="ocC"></textarea><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="ocB" onclick="oblSave(\''+id+'\')">Сохранить</button></div>')}
+async function oblSave(id){busy('ocB',true);try{await ins('obligation_completions',{obligation_id:id,done_on:val('ocD')||today(),employee_id:S.me.id,comment:nul(val('ocC'))});closeModal();toast('Выполнение отмечено');go(S.view)}catch(e){fail(e);busy('ocB',false)}}
+
+/* ========== ДОКУМЕНТЫ ========== */
+VIEWS.docs=async function(){
+  const[docs,vers,acks]=await Promise.all([q('documents','order=folder,code,title'),q('document_versions','is_current=eq.true&select=id,document_id,edition,effective_from,file_path'),q('acknowledgements','employee_id=eq.'+S.me.id+'&select=version_id,acknowledged_at,due_on')]);
+  S.docs=docs;S.cur={};vers.forEach(v=>{S.cur[v.document_id]=v;S.vers[v.id]=v});S.myAck={};acks.forEach(a=>S.myAck[a.version_id]=a);
+  const folders=[...new Set(docs.map(d=>d.folder||'Без папки'))].sort();
+  const types=[...new Set(docs.map(d=>d.doc_type))].sort();
+  $('view').innerHTML='<div class="row"><div class="grow"><h1>Документы</h1><div class="sub">Реестр документов СМК и нормативной документации · '+docs.length+'</div></div>'+(isAdm()?'<button class="btn" onclick="docForm()">+ Новый документ</button>':'')+'</div>'+
+  '<div class="flt"><input class="i" id="dS" placeholder="Поиск по коду и названию" oninput="docsDraw()"><select class="i" id="dF" onchange="docsDraw()">'+opts(folders,'','Все папки')+'</select><select class="i" id="dT" onchange="docsDraw()">'+opts(types,'','Все типы')+'</select><select class="i" id="dSt" onchange="docsDraw()">'+opts([['act','Действующие и на пересмотре'],['Действующий','Действующие'],['На пересмотре','На пересмотре'],['Отменён','Отменённые'],['all','Все']],'act')+'</select><select class="i" id="dA" onchange="docsDraw()">'+opts([['','Ознакомление: все'],['need','Нужно ознакомиться'],['done','Ознакомлен(а)']],'')+'</select></div><div id="dList"></div>';
+  docsDraw()};
+function docsDraw(){
+  const s=val('dS').toLowerCase(),f=val('dF'),tp=val('dT'),st=val('dSt'),a=val('dA');
+  const list=S.docs.filter(d=>(!s||((d.code||'')+' '+d.title).toLowerCase().includes(s))&&(!f||(d.folder||'Без папки')===f)&&(!tp||d.doc_type===tp)&&(st==='all'||(st==='act'?d.status!=='Отменён':d.status===st))&&(!a||((x=>a==='need'?x&&!x.acknowledged_at:x&&x.acknowledged_at)(S.myAck[(S.cur[d.id]||{}).id]))));
+  $('dList').innerHTML=list.length?'<div class="tw"><table><tr><th>Код</th><th>Наименование</th><th>Тип</th><th>Ред.</th><th>Действует с</th><th>Статус</th><th>Моё ознакомление</th><th></th></tr>'+list.map(d=>{const v=S.cur[d.id]||{};const ak=S.myAck[v.id];const as=ak?(ak.acknowledged_at?'<span class="b grn">'+fd(ak.acknowledged_at.slice(0,10))+'</span>':badge(ak.due_on<today()?'Просрочено':'Ожидает')):'<span class="mut small">—</span>';
+    return '<tr class="click" onclick="docOpen(\''+d.id+'\')"><td><b>'+h(d.code||'')+'</b></td><td>'+h(d.title)+(d.branch_id?' <span class="b gry">'+h(brName(d.branch_id))+'</span>':'')+(d.subdivision?' <span class="b gry">'+h(d.subdivision)+'</span>':'')+'</td><td class="small mut">'+h(d.doc_type)+'</td><td>'+h(v.edition||d.edition||'')+'</td><td>'+fd(v.effective_from)+'</td><td>'+badge(d.status)+'</td><td>'+as+'</td><td onclick="event.stopPropagation()">'+(v.file_path?'<button class="btn sec sm" onclick="openVer(\''+v.id+'\')">Открыть</button>':(d.external_url?'<a class="btn sec sm" target="_blank" href="'+h(d.external_url)+'">Ссылка</a>':''))+'</td></tr>'}).join('')+'</table></div>':'<div class="empty">Ничего не найдено</div>'}
+async function docOpen(id){
+  const d=S.docs.find(x=>x.id===id);if(!d)return;
+  const vs=await q('document_versions','document_id=eq.'+id+'&order=created_at.desc');vs.forEach(v=>S.vers[v.id]=v);
+  const cur=vs.find(v=>v.is_current);const ak=cur&&S.myAck[cur.id];
+  let b='<div class="kv"><div>Код</div><div>'+h(d.code||'—')+'</div><div>Тип</div><div>'+h(d.doc_type)+'</div><div>Папка</div><div>'+h(d.folder||'')+'</div><div>Статус</div><div>'+badge(d.status)+'</div><div>Для кого</div><div>'+(d.target_roles&&d.target_roles.length?h(d.target_roles.join(', ')):'все сотрудники')+(d.subdivision?' · '+h(d.subdivision):'')+' · '+h(brName(d.branch_id))+'</div>'+(d.approval_order?'<div>Утверждён</div><div>'+h(d.approval_order)+'</div>':'')+(d.review_date?'<div>Пересмотр</div><div>'+fd(d.review_date)+'</div>':'')+(d.developer?'<div>Разработчик</div><div>'+h(d.developer)+'</div>':'')+(d.note?'<div>Примечание</div><div>'+h(d.note)+'</div>':'')+(d.external_url?'<div>Ссылка</div><div><a target="_blank" href="'+h(d.external_url)+'">открыть</a></div>':'')+'</div>';
+  if(ak&&!ak.acknowledged_at)b+='<div class="card" style="background:var(--orgl);border-color:#f0d29a"><div class="row"><div class="grow">Нужно ознакомиться с редакцией '+h(cur.edition)+' до <b>'+fd(ak.due_on)+'</b></div><button class="btn" onclick="ackNow(\''+cur.id+'\')">Ознакомлен(а)</button></div></div>';
+  else if(ak)b+='<div class="note" style="margin:-4px 0 10px">Вы ознакомлены с действующей редакцией '+fdt(ak.acknowledged_at)+'</div>';
+  b+='<h3 style="font-size:14.5px;margin:6px 0">Редакции</h3><table><tr><th>Ред.</th><th>Действует с</th><th>Изменения</th><th>Статус</th><th></th></tr>'+(vs.length?vs.map(v=>'<tr><td>'+h(v.edition)+'</td><td>'+fd(v.effective_from)+'</td><td class="small">'+h(v.change_summary||'')+'</td><td>'+(v.is_current?'<span class="b grn">действующая</span>':(v.published_at?'<span class="b gry">прежняя</span>':'<span class="b org">не опубликована</span>'))+'</td><td>'+(v.file_path?'<button class="btn sec sm" onclick="openVer(\''+v.id+'\')">Файл</button> ':'')+(isAdm()&&!v.published_at?'<button class="btn sm" onclick="publishVer(\''+v.id+'\',\''+id+'\')">Опубликовать</button>':'')+'</td></tr>').join(''):'<tr><td colspan="5" class="mut">Нет редакций</td></tr>')+'</table>';
+  if(isBA()&&cur)b+='<div id="ackBox" class="small" style="margin-top:12px"><a href="#" onclick="ackList(\''+cur.id+'\');return false">Кто ознакомлен с действующей редакцией →</a></div>';
+  if(isAdm())b+='<div class="mf"><button class="btn sec" onclick="docForm(\''+id+'\')">Изменить карточку</button><button class="btn" onclick="verDocForm(\''+id+'\')">+ Новая редакция</button></div>';
+  openModal(h((d.code?d.code+' · ':'')+d.title),b,true)}
+async function ackList(vid){
+  const r=await q('v_acknowledgements','version_id=eq.'+vid+'&order=full_name');
+  $('ackBox').innerHTML=r.length?'<table><tr><th>Сотрудник</th><th>Филиал</th><th>Срок</th><th>Состояние</th></tr>'+r.map(a=>'<tr><td>'+h(fio(a.full_name))+'</td><td>'+h(brName(a.branch_id))+'</td><td>'+fd(a.due_on)+'</td><td>'+(a.acknowledged_at?'<span class="b grn">'+fdt(a.acknowledged_at)+'</span>':badge(a.state))+'</td></tr>').join('')+'</table>':'<span class="mut">Ознакомления не назначались</span>'}
+function docForm(id){
+  const d=id?S.docs.find(x=>x.id===id):{doc_type:'СОП',status:'Действующий',target_roles:[]};
+  const types=[...new Set(['СОП','Руководство по качеству','НПА / приказ МЗ','Внутренний приказ','Положение','Должностная инструкция','Инструкция / методика','Лицензия, разрешение','Документ специалиста','Охрана труда и ТБ','Форма, журнал','Учебный материал','Прочее'].concat(S.docs.map(x=>x.doc_type)))];
+  const folders=[...new Set(S.docs.map(x=>x.folder).filter(Boolean))].sort();
+  openModal(id?'Карточка документа':'Новый документ','<div class="g2"><div><label class="f">Код</label><input class="i" id="dfCode" value="'+h(d.code||'')+'" placeholder="ОГФ-СОП-21"></div><div><label class="f">Тип</label><select class="i" id="dfType">'+opts(types,d.doc_type)+'</select></div><div class="full"><label class="f">Наименование</label><input class="i" id="dfTitle" value="'+h(d.title||'')+'"></div><div class="full"><label class="f">Папка</label><input class="i" id="dfFolder" list="dfFl" value="'+h(d.folder||'')+'"><datalist id="dfFl">'+folders.map(f=>'<option value="'+h(f)+'">').join('')+'</datalist></div><div><label class="f">Статус</label><select class="i" id="dfSt">'+opts(['Действующий','На пересмотре','Отменён'],d.status)+'</select></div><div><label class="f">Дата пересмотра</label><input class="i" type="date" id="dfRev" value="'+h(d.review_date||'')+'"></div><div><label class="f">Филиал</label><select class="i" id="dfBr">'+brOpts(d.branch_id,'Все филиалы')+'</select></div><div><label class="f">Подразделение</label><select class="i" id="dfSub">'+opts(SUBS,d.subdivision,'Все подразделения')+'</select></div><div class="full"><label class="f">Для каких должностей (ознакомление назначается им; пусто — всем)</label><div class="chk">'+ROLES.map((r,i)=>'<label><input type="checkbox" id="dfR'+i+'"'+((d.target_roles||[]).includes(r)?' checked':'')+'>'+h(r)+'</label>').join('')+'</div></div><div class="full"><label class="f">Утверждён (приказ, дата)</label><input class="i" id="dfOrd" value="'+h(d.approval_order||'')+'"></div><div><label class="f">Разработчик</label><input class="i" id="dfDev" value="'+h(d.developer||'')+'"></div><div><label class="f">Внешняя ссылка</label><input class="i" id="dfUrl" value="'+h(d.external_url||'')+'"></div><div class="full"><label class="f">Примечание</label><input class="i" id="dfNote" value="'+h(d.note||'')+'"></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="dfB" onclick="docSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
+async function docSave(id){
+  const row={code:nul(val('dfCode')),doc_type:val('dfType'),title:val('dfTitle'),folder:nul(val('dfFolder')),status:val('dfSt'),review_date:nul(val('dfRev')),branch_id:nul(val('dfBr'))===null?null:+val('dfBr'),subdivision:nul(val('dfSub')),target_roles:ROLES.filter((r,i)=>$('dfR'+i).checked),approval_order:nul(val('dfOrd')),developer:nul(val('dfDev')),external_url:nul(val('dfUrl')),note:nul(val('dfNote'))};
+  if(!row.title)return toast('Укажите наименование',true);
+  busy('dfB',true);
+  try{let r;if(id)r=await upd('documents','id=eq.'+id,row);else r=await ins('documents',row);closeModal();toast('Сохранено');await VIEWS.docs();docOpen(r[0].id)}catch(e){fail(e);busy('dfB',false)}}
+function verDocForm(id){
+  const d=S.docs.find(x=>x.id===id);
+  openModal('Новая редакция: '+h(d.code||d.title),'<div class="g2"><div><label class="f">Номер редакции</label><input class="i" id="vfEd" placeholder="1.1"></div><div><label class="f">Вводится в действие с</label><input class="i" type="date" id="vfFrom"></div><div class="full"><label class="f">Что изменено</label><textarea class="i" id="vfSum"></textarea></div><div class="full"><label class="f">Файл документа</label><input class="i" type="file" id="vfFile"></div><div class="full"><label class="f">Разработчик (ему ознакомление не назначается)</label><select class="i" id="vfDev">'+opts(S.emps.map(e=>[e.id,e.full_name]),'','—')+'</select></div><div class="full"><label><input type="checkbox" id="vfPub" checked> Сразу опубликовать и назначить ознакомление (срок — 10 рабочих дней, но не позже даты введения)</label></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="vfB" onclick="verDocSave(\''+id+'\')">Сохранить</button></div>')}
+async function verDocSave(id){
+  const ed=val('vfEd'),f=$('vfFile').files[0];
+  if(!ed)return toast('Укажите номер редакции',true);
+  busy('vfB',true,'Сохранение…');
+  try{
+    let path=null;if(f){path='docs/'+id+'/'+Date.now()+'.'+ext(f.name);await upload('documents',path,f);S.legacy=S.legacy||{};S.legacy[path]=f.name}
+    const r=await ins('document_versions',{document_id:id,edition:ed,effective_from:nul(val('vfFrom')),change_summary:nul(val('vfSum')),file_path:path,developed_by:nul(val('vfDev')),is_current:false});
+    if(f)await upd('documents','id=eq.'+id,{file_name:f.name,edition:ed});else await upd('documents','id=eq.'+id,{edition:ed});
+    if($('vfPub').checked){const n=await rpc('publish_version',{p_version:r[0].id});toast('Редакция опубликована, назначено ознакомлений: '+n)}else toast('Редакция сохранена (не опубликована)');
+    closeModal();await VIEWS.docs();docOpen(id)}
+  catch(e){fail(e);busy('vfB',false)}}
+async function publishVer(vid,did){if(!confirm('Опубликовать редакцию? Она станет действующей, сотрудникам будет назначено ознакомление.'))return;try{const n=await rpc('publish_version',{p_version:vid});toast('Опубликовано, назначено ознакомлений: '+n);closeModal();await VIEWS.docs();docOpen(did)}catch(e){fail(e)}}
+
+/* ========== ТЕСТЫ ========== */
+VIEWS.tests=async function(){
+  const[tests,res]=await Promise.all([q('tests','active=eq.true&order=title'),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
+  if(!S.docs.length)S.docs=await q('documents','select=id,code,title,doc_type,folder,status&order=code');
+  S.tests=tests;
+  $('view').innerHTML='<h1>Тесты</h1><div class="sub">Проходной балл — 75% (СМК-СОП-06, п. 8.8.5). Вопросы выбираются случайно при каждой попытке.</div>'+
+  (tests.length?tests.map(ts=>{const my=res.filter(r=>r.test_id===ts.id);const best=my.length?Math.max(...my.map(r=>r.score_percent||0)):null;const ok=my.some(r=>r.passed);
+    const docs=(ts.document_ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean);
+    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+'</h2><div class="small mut">'+ts.questions_per_attempt+' вопр. · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%'+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button></div>'+(ts.description?'<div class="note">'+h(ts.description)+'</div>':'')+(docs.length?'<div class="small" style="margin-top:8px">Материалы: '+docs.map(d=>'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>').join(' · ')+'</div>':'')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+' · лучший результат '+best+'% · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'}).join(''):'<div class="empty">Активных тестов нет</div>')};
+async function docMat(id){const v=await q('document_versions','document_id=eq.'+id+'&is_current=eq.true&select=id,file_path,document_id');if(v[0]&&v[0].file_path){S.vers[v[0].id]=v[0];openVer(v[0].id)}else toast('Файл материала не загружен',true)}
+async function startTest(id){
+  try{
+    let ts=S.tests.find(x=>x.id===id);if(!ts){ts=(await q('tests','id=eq.'+id))[0];S.tests.push(ts)}
+    const qs=await rpc('get_test_questions',{p_test:id});
+    if(!qs||!qs.length)return toast('В тесте нет вопросов',true);
+    S.run={ts,qs,end:Date.now()+ts.time_limit_min*60000,start:Date.now()};
+    const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+    openModal(h(ts.title),'<div class="row" style="margin-bottom:10px"><div class="grow small mut">'+qs.length+' вопросов · порог '+ts.pass_percent+'%</div><div class="timer" id="tmr"></div></div><div id="tqs">'+qs.map((x,n)=>{const many=x.choose>1;const o=shuffle((x.options||[]).map((t,i)=>[i,t]));return '<div class="q"><div class="qt">'+(n+1)+'. '+h(x.text)+(many?' <span class="b blu">выберите '+x.choose+'</span>':'')+'</div>'+o.map(([i,t])=>'<label><input type="'+(many?'checkbox':'radio')+'" name="q'+n+'" value="'+i+'"><span>'+h(t)+'</span></label>').join('')+'</div>'}).join('')+'</div><div class="mf"><button class="btn sec" onclick="if(confirm(\'Прервать тест? Результат не сохранится.\'))closeModal()">Прервать</button><button class="btn" id="tsB" onclick="finishTest()">Завершить и проверить</button></div>',true);
+    const tick=()=>{const s=Math.max(0,Math.round((S.run.end-Date.now())/1000));const t=$('tmr');if(t){t.textContent=pad(Math.floor(s/60))+':'+pad(s%60);t.classList.toggle('low',s<60)}if(s<=0){clearInterval(S.timer);S.timer=null;finishTest(true)}};
+    tick();S.timer=setInterval(tick,1000)}
+  catch(e){fail(e)}}
+async function finishTest(auto){
+  const run=S.run;if(!run||run.done)return;
+  const ans={};let miss=0;
+  run.qs.forEach((x,n)=>{const ch=[...document.querySelectorAll('input[name="q'+n+'"]:checked')].map(i=>+i.value);if(!ch.length){miss++;ans[x.id]=x.choose>1?[]:-1}else ans[x.id]=x.choose>1?ch:ch[0]});
+  if(!auto&&miss&&!confirm('Без ответа вопросов: '+miss+'. Завершить тест?'))return;
+  run.done=true;if(S.timer){clearInterval(S.timer);S.timer=null}
+  busy('tsB',true,'Проверка…');
+  try{
+    const r=await rpc('submit_test',{p_test:run.ts.id,answers:ans});
+    const wrong=(r.wrong_question_ids||[]).map(id=>run.qs.find(x=>x.id===id)).filter(Boolean);
+    $('modal').innerHTML='<div class="mh"><h3>'+h(run.ts.title)+'</h3><button class="x" onclick="closeModal();go(S.view)">×</button></div><div class="row"><div class="res" style="color:'+(r.passed?'var(--g)':'var(--red)')+'">'+r.score_percent+'%</div><div>'+(r.passed?badge('Сдан'):badge('Не сдан'))+'<div class="small mut">Правильно '+r.right_count+' из '+r.total_count+' · попытка '+r.attempt+(auto?' · время истекло':'')+'</div></div></div>'+(r.passed?'<p>Тест сдан. Результат сохранён в журнале обучения.</p>':'<p>Порог '+run.ts.pass_percent+'% не достигнут. Повторно изучите материалы и пройдите тест ещё раз (СМК-СОП-06: пересдача в течение 3 рабочих дней).</p>')+(wrong.length?'<h3 style="font-size:14.5px">Вопросы с ошибкой — повторите по СОПу</h3>'+wrong.map(x=>'<div class="q small">'+h(x.text)+'</div>').join(''):'')+'<div class="mf"><button class="btn" onclick="closeModal();go(S.view)">Готово</button></div>'}
+  catch(e){run.done=false;busy('tsB',false);fail(e)}}
+
+/* ========== ОБОРУДОВАНИЕ ========== */
+VIEWS.equip=async function(){
+  const eq=await q('v_equipment','order=branch_id,location,name');S.eq=eq;
+  const locs=[...new Set(eq.map(x=>x.location).filter(Boolean))].sort();
+  $('view').innerHTML='<div class="row"><div class="grow"><h1>Оборудование и средства измерений</h1><div class="sub">ТЕХ-СОП-01…05 · поверку вносит любой сотрудник своего филиала</div></div>'+(isBA()?'<button class="btn" onclick="eqForm()">+ Добавить</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div>'+
+  '<div class="flt"><input class="i" id="eS" placeholder="Поиск: наименование, зав. №" oninput="eqDraw()"><select class="i" id="eB" onchange="eqDraw()">'+brOpts(isAdm()?'':S.me.branch_id,'Все филиалы')+'</select><select class="i" id="eL" onchange="eqDraw()">'+opts(locs,'','Все помещения')+'</select><select class="i" id="eV" onchange="eqDraw()">'+opts(['Просрочено','Скоро срок','Действует','Нет данных о поверке','Не подлежит поверке'],'','Поверка: все')+'</select><select class="i" id="eSt" onchange="eqDraw()">'+opts([['work','В работе'],['all','Все, включая выведенное']],'work')+'</select></div><div id="eList"></div>';
+  eqDraw()};
+function eqDraw(){
+  const s=val('eS').toLowerCase(),b=val('eB'),l=val('eL'),v=val('eV'),st=val('eSt');
+  const list=S.eq.filter(x=>(!s||[x.name,x.model,x.serial_no,x.inventory_no,x.kind].join(' ').toLowerCase().includes(s))&&(!b||String(x.branch_id)===b)&&(!l||x.location===l)&&(!v||x.verification_state===v)&&(st==='all'||x.status==='В работе'));
+  const c={};list.forEach(x=>c[x.verification_state]=(c[x.verification_state]||0)+1);
+  $('eList').innerHTML='<div class="small mut" style="margin-bottom:8px">Показано: '+list.length+(c['Просрочено']?' · <span style="color:var(--red)">просрочено '+c['Просрочено']+'</span>':'')+(c['Скоро срок']?' · скоро срок '+c['Скоро срок']:'')+'</div>'+(list.length?'<div class="tw"><table><tr><th>Филиал</th><th>Наименование, модель</th><th>Вид</th><th>Зав. №</th><th>Помещение</th><th>Ответственный</th><th>Поверка</th><th>Действует до</th><th>Состояние</th><th class="noprint"></th></tr>'+list.map(x=>'<tr><td class="small">'+h(brName(x.branch_id))+'</td><td>'+h(x.name)+(x.model&&!String(x.name).includes(x.model)?'<div class="small mut">'+h(x.model)+'</div>':'')+(x.status!=='В работе'?' '+badge(x.status):'')+'</td><td class="small">'+h(x.kind||'')+'</td><td>'+h(x.serial_no||'')+'</td><td class="small">'+h(x.location||'')+'</td><td class="small">'+h(x.responsible_text||empName(x.responsible_id))+'</td><td>'+fd(x.last_verified_on)+'</td><td>'+fd(x.valid_until)+'</td><td>'+badge(x.verification_state)+'</td><td class="noprint" style="white-space:nowrap"><button class="btn sec sm" onclick="eqOpen(\''+x.id+'\')">Поверки</button>'+(canBranch(x.branch_id)?' <button class="btn sec sm" onclick="eqForm(\''+x.id+'\')">Изм.</button>':'')+'</td></tr>').join('')+'</table></div>':'<div class="empty">Ничего не найдено</div>')}
+async function eqOpen(id){
+  const x=S.eq.find(e=>e.id===id)||(await q('v_equipment','id=eq.'+id))[0];
+  const vs=await q('verifications','equipment_id=eq.'+id+'&order=verified_on.desc');
+  const canAdd=isAdm()||S.me.branch_id===x.branch_id;
+  openModal(h(x.name)+(x.serial_no?' · № '+h(x.serial_no):''),'<div class="kv"><div>Филиал</div><div>'+h(brName(x.branch_id))+' · '+h(x.subdivision)+'</div><div>Помещение</div><div>'+h(x.location||'')+'</div><div>Вид</div><div>'+h(x.kind||'')+'</div><div>Межповерочный интервал</div><div>'+(x.is_measuring?(x.verification_interval_months||'—')+' мес.':'не подлежит поверке')+'</div><div>Состояние поверки</div><div>'+badge(x.verification_state)+'</div></div><h3 style="font-size:14.5px;margin:6px 0">Поверки и калибровки</h3><table><tr><th>Дата поверки</th><th>Действует до</th><th>Сертификат</th><th>Организация</th><th>Результат</th><th>Внёс</th><th></th></tr>'+(vs.length?vs.map(v=>'<tr><td>'+fd(v.verified_on)+'</td><td>'+fd(v.valid_until)+'</td><td>'+h(v.certificate_no||'')+'</td><td class="small">'+h(v.organization||'')+'</td><td>'+badge(v.result)+'</td><td class="small">'+h(empName(v.uploaded_by))+'</td><td style="white-space:nowrap">'+(v.file_path?'<button class="btn sec sm" onclick="openFile(\'branch-files\',\''+h(v.file_path)+'\')">Файл</button>':'<span class="mut small">без файла</span>')+(canBranch(x.branch_id)?' <button class="btn red sm" onclick="verDel(\''+v.id+'\',\''+id+'\')">×</button>':'')+'</td></tr>').join(''):'<tr><td colspan="7" class="mut">Поверок нет</td></tr>')+'</table><div class="mf">'+(canAdd&&x.is_measuring?'<button class="btn" onclick="verForm(\''+id+'\')">+ Внести поверку</button>':'')+'</div>',true)}
+async function verForm(id,fromTasks){
+  let x=S.eq.find(e=>e.id===id);if(!x){x=(await q('v_equipment','id=eq.'+id))[0];S.eq.push(x)}
+  const iv=x.verification_interval_months||12;
+  openModal('Поверка: '+h(x.name)+(x.serial_no?' № '+h(x.serial_no):''),'<div class="g2"><div><label class="f">Дата поверки</label><input class="i" type="date" id="vD" onchange="$(\'vU\').value=this.value?addDays(addMonths(this.value,'+iv+'),-1):\'\'"></div><div><label class="f">Действует до (интервал '+iv+' мес.)</label><input class="i" type="date" id="vU"></div><div><label class="f">№ сертификата / свидетельства</label><input class="i" id="vN"></div><div><label class="f">Организация</label><input class="i" id="vO" list="vOl"><datalist id="vOl"><option value="РГП «Казахстанский институт метрологии»"></datalist></div><div><label class="f">Результат</label><select class="i" id="vR">'+opts(['Пригоден','Непригоден'],'Пригоден')+'</select></div><div><label class="f">Скан сертификата (PDF или фото)</label><input class="i" type="file" id="vF" accept=".pdf,image/*"></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="vB" onclick="verSave(\''+id+'\','+(fromTasks?1:0)+')">Сохранить</button></div>')}
+async function verSave(id,fromTasks){
+  const x=S.eq.find(e=>e.id===id);const d=val('vD'),u=val('vU'),f=$('vF').files[0];
+  if(!d||!u)return toast('Укажите дату поверки и срок действия',true);
+  if(!f&&!confirm('Скан сертификата не выбран. Сохранить без файла?'))return;
+  busy('vB',true,'Сохранение…');
+  try{let path=null;if(f){path=x.branch_id+'/verifications/'+id+'/'+Date.now()+'.'+ext(f.name);await upload('branch-files',path,f)}
+    await ins('verifications',{equipment_id:id,verified_on:d,valid_until:u,certificate_no:nul(val('vN')),organization:nul(val('vO')),result:val('vR'),file_path:path,uploaded_by:S.me.id});
+    closeModal();toast('Поверка внесена');if(fromTasks)go('tasks');else{await VIEWS.equip();eqOpen(id)}}
+  catch(e){fail(e);busy('vB',false)}}
+async function verDel(vid,eid){if(!confirm('Удалить запись о поверке?'))return;try{await del('verifications','id=eq.'+vid);toast('Удалено');await VIEWS.equip();eqOpen(eid)}catch(e){fail(e)}}
+function eqForm(id){
+  const x=id?S.eq.find(e=>e.id===id):{branch_id:S.me.branch_id,subdivision:S.me.subdivision||'Аптека',status:'В работе',is_measuring:true,verification_interval_months:12};
+  const brs=isAdm()?S.branches:S.branches.filter(b=>b.id===S.me.branch_id);
+  const kinds=[...new Set(S.eq.map(e=>e.kind).filter(Boolean))].sort(),locs=[...new Set(S.eq.filter(e=>e.branch_id===x.branch_id).map(e=>e.location).filter(Boolean))].sort();
+  openModal(id?'Карточка оборудования':'Новое оборудование','<div class="g2"><div class="full"><label class="f">Наименование</label><input class="i" id="qN" value="'+h(x.name||'')+'"></div><div><label class="f">Модель</label><input class="i" id="qM" value="'+h(x.model||'')+'"></div><div><label class="f">Вид</label><input class="i" id="qK" list="qKl" value="'+h(x.kind||'')+'"><datalist id="qKl">'+kinds.map(k=>'<option value="'+h(k)+'">').join('')+'</datalist></div><div><label class="f">Заводской №</label><input class="i" id="qS" value="'+h(x.serial_no||'')+'"></div><div><label class="f">Инвентарный №</label><input class="i" id="qI" value="'+h(x.inventory_no||'')+'"></div><div><label class="f">Филиал</label><select class="i" id="qB">'+opts(brs.map(b=>[b.id,b.name]),x.branch_id)+'</select></div><div><label class="f">Подразделение</label><select class="i" id="qSub">'+opts(SUBS,x.subdivision)+'</select></div><div><label class="f">Помещение</label><input class="i" id="qL" list="qLl" value="'+h(x.location||'')+'"><datalist id="qLl">'+locs.map(k=>'<option value="'+h(k)+'">').join('')+'</datalist></div><div><label class="f">Ответственный</label><input class="i" id="qR" value="'+h(x.responsible_text||'')+'"></div><div><label class="f">Год выпуска</label><input class="i" type="number" id="qY" value="'+h(x.year_made||'')+'"></div><div><label class="f">Статус</label><select class="i" id="qSt">'+opts(['В работе','В ремонте','Выведено','Списано'],x.status)+'</select></div><div><label><input type="checkbox" id="qMe"'+(x.is_measuring?' checked':'')+'> Средство измерения (подлежит поверке)</label></div><div><label class="f">Межповерочный интервал, мес.</label><input class="i" type="number" id="qIv" value="'+h(x.verification_interval_months||'')+'"></div></div><div class="mf">'+(id&&isAdm()?'<button class="btn red" onclick="eqDel(\''+id+'\')">Удалить</button><span class="grow"></span>':'')+'<button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="qB2" onclick="eqSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
+async function eqSave(id){
+  const row={name:val('qN'),model:nul(val('qM')),kind:nul(val('qK')),serial_no:nul(val('qS')),inventory_no:nul(val('qI')),branch_id:+val('qB'),subdivision:val('qSub'),location:nul(val('qL')),responsible_text:nul(val('qR')),year_made:val('qY')?+val('qY'):null,status:val('qSt'),is_measuring:$('qMe').checked,verification_interval_months:val('qIv')?+val('qIv'):null};
+  if(!row.name)return toast('Укажите наименование',true);
+  busy('qB2',true);
+  try{if(id)await upd('equipment','id=eq.'+id,row);else await ins('equipment',row);closeModal();toast('Сохранено');VIEWS.equip()}catch(e){fail(e);busy('qB2',false)}}
+async function eqDel(id){if(!confirm('Удалить оборудование вместе с историей поверок? Обычно достаточно поставить статус «Списано».'))return;try{await del('verifications','equipment_id=eq.'+id);await del('maintenance','equipment_id=eq.'+id);await del('equipment','id=eq.'+id);closeModal();toast('Удалено');VIEWS.equip()}catch(e){fail(e)}}
+
+/* ========== СОТРУДНИКИ ========== */
+VIEWS.staff=async function(){
+  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date&order=branch_id,full_name');
+  const certs=await q('employee_certificates','select=employee_id,expires_on');
+  const cc={};certs.forEach(c=>{const o=cc[c.employee_id]=cc[c.employee_id]||{n:0,bad:0};o.n++;if(c.expires_on&&daysTo(c.expires_on)<=90)o.bad++});
+  const list=S.emps.filter(e=>isAdm()||e.branch_id===S.me.branch_id);
+  $('view').innerHTML='<div class="row"><div class="grow"><h1>Сотрудники</h1><div class="sub">'+(isAdm()?'Все филиалы':h(brName(S.me.branch_id)))+'</div></div><button class="btn" onclick="empForm()">+ Добавить сотрудника</button></div><div class="tw"><table><tr><th>ФИО</th><th>Должность / роль</th><th>Филиал</th><th>Подразделение</th><th>Права</th><th>Почта для входа</th><th>Сертификаты</th><th></th></tr>'+list.map(e=>{const c=cc[e.id]||{n:0,bad:0};return '<tr'+(e.active?'':' style="opacity:.5"')+'><td><b>'+h(e.full_name)+'</b>'+(e.active?'':' <span class="b gry">не работает</span>')+'</td><td class="small">'+h(e.position||'')+(e.position?'<br>':'')+h(e.role)+'</td><td>'+h(brName(e.branch_id))+'</td><td class="small">'+h(e.subdivision)+'</td><td class="small">'+h(ACCESS[e.access])+'</td><td class="small">'+(e.email?h(e.email):'<span class="b org">не привязана</span>')+'</td><td>'+c.n+(c.bad?' <span class="b org">истекает: '+c.bad+'</span>':'')+'</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="certList(\''+e.id+'\')">Сертификаты</button>'+(isAdm()||(e.access==='staff'&&canBranch(e.branch_id))?' <button class="btn sec sm" onclick="empForm(\''+e.id+'\')">Изм.</button>':'')+'</td></tr>'}).join('')+'</table></div><div class="note">Сотрудник сам привязывает почту при первом входе (вкладка «Первый вход»), выбрав себя из списка. Если почту нужно сменить — руководитель ОГФ нажимает «Сбросить почту» в карточке сотрудника, и сотрудник привязывает новую.</div>'};
+function empForm(id){
+  const e=id?S.emps.find(x=>x.id===id):{role:'Фармацевт ОГФ',subdivision:'Аптека',access:'staff',active:true,branch_id:S.me.branch_id};
+  const brs=isAdm()?S.branches:S.branches.filter(b=>b.id===S.me.branch_id);
+  openModal(id?'Карточка сотрудника':'Новый сотрудник','<div class="g2"><div class="full"><label class="f">ФИО полностью</label><input class="i" id="eF" value="'+h(e.full_name||'')+'"></div><div><label class="f">Должность (как в штатном)</label><input class="i" id="eP" value="'+h(e.position||'')+'"></div><div><label class="f">Роль в портале</label><select class="i" id="eR">'+opts(ROLES,e.role)+'</select></div><div><label class="f">Филиал</label><select class="i" id="eB2">'+opts(brs.map(b=>[b.id,b.name]),e.branch_id)+'</select></div><div><label class="f">Подразделение</label><select class="i" id="eSu">'+opts(SUBS,e.subdivision)+'</select></div><div><label class="f">Права</label><select class="i" id="eA"'+(isAdm()?'':' disabled')+'>'+opts(Object.entries(ACCESS),e.access)+'</select></div><div><label class="f">Дата приёма</label><input class="i" type="date" id="eD" value="'+h(e.start_date||'')+'"></div><div class="full"><label><input type="checkbox" id="eAc"'+(e.active?' checked':'')+'> Работает (снимите отметку при увольнении — сотрудник не сможет войти)</label></div>'+(id?'<div class="full"><label class="f">Почта для входа</label><div class="row"><span class="grow">'+(e.email?h(e.email):'<span class="mut">не привязана — сотрудник привяжет сам при первом входе</span>')+'</span>'+(isAdm()&&e.email&&e.id!==S.me.id?'<button class="btn red sm" onclick="empReset(\''+id+'\')">Сбросить почту</button>':'')+'</div></div>':'')+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="eBtn" onclick="empSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>')}
+async function empSave(id){
+  const row={full_name:val('eF'),position:nul(val('eP')),role:val('eR'),branch_id:+val('eB2'),subdivision:val('eSu'),access:val('eA')||'staff',start_date:nul(val('eD')),active:$('eAc').checked};
+  if(!row.full_name)return toast('Укажите ФИО',true);
+  busy('eBtn',true);
+  try{if(id)await upd('employees','id=eq.'+id,row);else await ins('employees',row);closeModal();toast('Сохранено');VIEWS.staff()}catch(e){fail(e);busy('eBtn',false)}}
+async function empReset(id){if(!confirm('Сбросить привязку почты? Сотрудник войдёт через «Первый вход» и привяжет почту заново.'))return;try{await rpc('reset_employee_email',{p_employee:id});closeModal();toast('Почта сброшена');VIEWS.staff()}catch(e){fail(e)}}
+async function certList(eid){
+  const e=S.emps.find(x=>x.id===eid);const cs=await q('employee_certificates','employee_id=eq.'+eid+'&order=expires_on.desc.nullslast');
+  const can=canBranch(e.branch_id);
+  openModal('Сертификаты: '+h(e.full_name),'<table><tr><th>Наименование</th><th>№</th><th>Выдан</th><th>Действует до</th><th></th><th></th></tr>'+(cs.length?cs.map(c=>{const d=daysTo(c.expires_on);return '<tr><td>'+h(c.title)+'</td><td>'+h(c.number||'')+'</td><td>'+fd(c.issued_on)+'</td><td>'+fd(c.expires_on)+'</td><td>'+(c.expires_on?badge(d<0?'Просрочено':d<=90?'Скоро срок':'Действует'):'')+'</td><td style="white-space:nowrap">'+(c.file_path?'<button class="btn sec sm" onclick="openFile(\'branch-files\',\''+h(c.file_path)+'\')">Файл</button>':'')+(can?' <button class="btn red sm" onclick="certDel(\''+c.id+'\',\''+eid+'\')">×</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mut">Нет сертификатов</td></tr>')+'</table>'+(can?'<h3 style="font-size:14.5px;margin:14px 0 4px">Добавить сертификат</h3><div class="g2"><div class="full"><label class="f">Наименование</label><input class="i" id="cT" list="cTl"><datalist id="cTl"><option value="Сертификат специалиста"><option value="Сертификат BLS — навыки оказания неотложной помощи"><option value="Удостоверение о повышении квалификации"></datalist></div><div><label class="f">Номер</label><input class="i" id="cN"></div><div><label class="f">Скан (PDF или фото)</label><input class="i" type="file" id="cF" accept=".pdf,image/*"></div><div><label class="f">Дата выдачи</label><input class="i" type="date" id="cI"></div><div><label class="f">Действует до</label><input class="i" type="date" id="cE"></div></div><div class="mf"><button class="btn" id="cB" onclick="certSave(\''+eid+'\')">Добавить</button></div>':''),true)}
+async function certSave(eid){
+  const e=S.emps.find(x=>x.id===eid);const t=val('cT'),f=$('cF').files[0];
+  if(!t)return toast('Укажите наименование',true);
+  busy('cB',true);
+  try{let path=null;if(f){path=e.branch_id+'/certificates/'+eid+'/'+Date.now()+'.'+ext(f.name);await upload('branch-files',path,f)}
+    await ins('employee_certificates',{employee_id:eid,title:t,number:nul(val('cN')),issued_on:nul(val('cI')),expires_on:nul(val('cE')),file_path:path});toast('Добавлено');certList(eid)}
+  catch(er){fail(er);busy('cB',false)}}
+async function certDel(id,eid){if(!confirm('Удалить сертификат?'))return;try{await del('employee_certificates','id=eq.'+id);certList(eid)}catch(e){fail(e)}}
+
+/* ========== СВОДКА РУКОВОДИТЕЛЯ ========== */
+VIEWS.summary=async function(){
+  const in90=addDays(null,90),bf=isAdm()?'':S.me.branch_id;
+  const[acks,res,eq,certs,ncs,chs,tasks,sis]=await Promise.all([
+    q('v_acknowledgements','acknowledged_at=is.null&order=due_on'),
+    q('test_results','select=*,tests(title),employees(full_name,branch_id)&order=taken_at.desc&limit=60'),
+    q('v_equipment','select=branch_id,verification_state,status,is_measuring'),
+    q('employee_certificates','expires_on=lte.'+in90+'&select=*,employees(full_name,branch_id,active)&order=expires_on'),
+    q('nonconformities','status='+inList(['Открыто','В работе','Неэффективно'])+'&order=due_on'),
+    q('changes','status=neq.'+E('Закрыто')+'&order=received_on.desc'),
+    q('tasks','status='+inList(['Назначено','В работе'])+'&select=*,assignee:employees!tasks_assignee_id_fkey(full_name)&order=due_on.nullslast'),
+    q('self_inspections','order=planned_on.desc&limit=8')]);
+  const B=x=>!bf||x===bf;
+  const A=acks.filter(a=>B(a.branch_id));
+  const byEmp={};A.forEach(a=>{const o=byEmp[a.employee_id]=byEmp[a.employee_id]||{name:a.full_name,br:a.branch_id,od:0,n:0,list:[]};o.n++;if(a.state==='Просрочено')o.od++;o.list.push(a)});
+  const E2=eq.filter(x=>B(x.branch_id)&&x.status==='В работе'&&x.is_measuring);
+  const C=certs.filter(c=>c.employees&&c.employees.active&&B(c.employees.branch_id));
+  const R=res.filter(r=>r.employees&&B(r.employees.branch_id));
+  const od=A.filter(a=>a.state==='Просрочено').length,eqOd=E2.filter(x=>x.verification_state==='Просрочено').length;
+  let html='<h1>Сводка руководителя</h1><div class="sub">'+(bf?h(brName(bf)):'Все филиалы')+' · на '+fd(today())+'</div>';
+  html+='<div class="tiles"><div class="tile '+(od?'bad':'ok')+'"><div class="n">'+od+'</div><div class="t">ознакомлений просрочено</div></div><div class="tile"><div class="n">'+A.length+'</div><div class="t">ознакомлений ожидает</div></div><div class="tile '+(eqOd?'bad':'ok')+'"><div class="n">'+eqOd+'</div><div class="t">СИ с просроченной поверкой</div></div><div class="tile '+(C.length?'warn':'ok')+'"><div class="n">'+C.length+'</div><div class="t">сертификатов истекает ≤90 дн.</div></div><div class="tile '+(ncs.length?'warn':'ok')+'"><div class="n">'+ncs.filter(n=>B(n.branch_id)).length+'</div><div class="t">открытых несоответствий</div></div><div class="tile"><div class="n">'+tasks.filter(t=>B(t.branch_id)).length+'</div><div class="t">поручений в работе</div></div></div>';
+  // поверки по филиалам
+  const st=['Просрочено','Скоро срок','Нет данных о поверке','Действует'];
+  html+='<div class="card"><h2>Поверка средств измерений</h2><table><tr><th>Филиал</th>'+st.map(s=>'<th>'+s+'</th>').join('')+'<th>Всего СИ</th></tr>'+S.branches.filter(b=>B(b.id)).map(b=>{const l=E2.filter(x=>x.branch_id===b.id);return '<tr><td>'+h(b.name)+'</td>'+st.map(s=>{const n=l.filter(x=>x.verification_state===s).length;return '<td>'+(n?(s==='Просрочено'?'<b style="color:var(--red)">'+n+'</b>':n):'<span class="mut">0</span>')+'</td>'}).join('')+'<td>'+l.length+'</td></tr>'}).join('')+'</table></div>';
+  // ознакомления
+  html+='<div class="card"><h2>Ознакомления, которые не выполнены</h2>'+(Object.keys(byEmp).length?'<table><tr><th>Сотрудник</th><th>Филиал</th><th>Ожидает</th><th>Просрочено</th><th>Документы</th></tr>'+Object.values(byEmp).sort((a,b)=>b.od-a.od||b.n-a.n).map(o=>'<tr><td>'+h(fio(o.name))+'</td><td>'+h(brName(o.br))+'</td><td>'+o.n+'</td><td>'+(o.od?'<b style="color:var(--red)">'+o.od+'</b>':'0')+'</td><td class="small">'+o.list.slice(0,6).map(a=>h(a.code||a.title)+' (до '+fd(a.due_on)+')').join('; ')+(o.list.length>6?' …':'')+'</td></tr>').join('')+'</table>':'<div class="empty">Все сотрудники ознакомлены с действующими редакциями</div>')+'</div>';
+  // поручения
+  html+='<div class="card"><h2>Поручения</h2><div class="row" style="margin-bottom:8px"><select class="i" id="tkA" style="max-width:260px">'+opts(S.emps.filter(e=>e.active&&(isAdm()||e.branch_id===S.me.branch_id)).map(e=>[e.id,fio(e.full_name)+' ('+brName(e.branch_id)+')']),'','Кому')+'</select><input class="i grow" id="tkT" placeholder="Что сделать" style="min-width:220px;width:auto"><input class="i" type="date" id="tkD" style="width:auto"><button class="btn" id="tkB" onclick="taskAdd()">Поручить</button></div>'+(tasks.filter(t=>B(t.branch_id)).map(t=>'<div class="li"><div class="m">'+h(t.title)+'<small>'+h(fio(t.assignee&&t.assignee.full_name))+' · '+fd(t.assigned_on)+(t.due_on?' · срок '+fd(t.due_on):'')+'</small></div>'+(t.due_on&&t.due_on<today()?badge('Просрочено'):badge(t.status))+'<button class="btn red sm" onclick="taskSet(\''+t.id+'\',\'Отменено\')">Отменить</button></div>').join('')||'<div class="empty">Поручений в работе нет</div>')+'</div>';
+  // тесты
+  html+='<div class="card"><h2>Последние результаты тестов</h2>'+(R.length?'<div class="tw" style="max-height:360px"><table><tr><th>Дата</th><th>Сотрудник</th><th>Тест</th><th>Результат</th><th>Оценка</th></tr>'+R.slice(0,40).map(r=>'<tr><td class="small">'+fdt(r.taken_at)+'</td><td>'+h(fio(r.employees.full_name))+'</td><td class="small">'+h(r.tests?r.tests.title:'')+'</td><td>'+(r.assessment==='Зачёт'?'зачёт':(r.score_percent+'%'+(r.total_count?' ('+r.right_count+'/'+r.total_count+')':'')))+'</td><td>'+badge(r.passed?'Сдан':'Не сдан')+'</td></tr>').join('')+'</table></div>':'<div class="empty">Результатов нет</div>')+'</div>';
+  // сертификаты
+  html+='<div class="card"><h2>Сертификаты сотрудников, истекающие в ближайшие 90 дней</h2>'+(C.length?C.map(c=>'<div class="li"><div class="m">'+h(fio(c.employees.full_name))+' — '+h(c.title)+'<small>до '+fd(c.expires_on)+'</small></div>'+badge(daysTo(c.expires_on)<0?'Просрочено':'Скоро срок')+'</div>').join(''):'<div class="empty">Нет</div>')+'</div>';
+  // СМК
+  const N=ncs.filter(n=>B(n.branch_id));
+  html+='<div class="card"><h2>Несоответствия (CAPA) и изменения</h2>'+(N.map(n=>'<div class="li"><div class="m">'+h(n.description)+'<small>'+h(brName(n.branch_id))+' · выявлено '+fd(n.detected_on)+(n.due_on?' · срок '+fd(n.due_on):'')+'</small></div>'+badge(n.status)+'</div>').join('')||'<div class="empty">Открытых несоответствий нет</div>')+(chs.length?'<div style="margin-top:8px">'+chs.map(c=>'<div class="li"><div class="m">'+h(c.number||'')+' '+h(c.subject)+'<small>зарегистрировано '+fd(c.received_on)+'</small></div><span class="b org">'+h(c.status)+'</span></div>').join('')+'</div>':'<div class="empty">Незакрытых изменений нет</div>')+'</div>';
+  html+='<div class="card"><h2>Самоинспекции</h2>'+(sis.filter(s=>B(s.branch_id)).map(s=>'<div class="li"><div class="m">№ '+h(s.number||'')+' · '+h(s.object||s.scope||'')+'<small>'+h(brName(s.branch_id))+' · '+h(s.kind||'')+' · '+fd(s.planned_on)+(s.done_on&&!s.report_file_path?' · отчёт до '+fd(s.report_due_on):'')+'</small></div><span class="b gry">'+h(s.status||'')+'</span></div>').join('')||'<div class="empty">Нет</div>')+'</div>';
+  $('view').innerHTML=html};
+async function taskAdd(){
+  const a=val('tkA'),t=val('tkT');if(!a||!t)return toast('Выберите сотрудника и опишите поручение',true);
+  const e=S.emps.find(x=>x.id===a);busy('tkB',true);
+  try{await ins('tasks',{assignee_id:a,title:t,due_on:nul(val('tkD')),branch_id:e.branch_id,author_id:S.me.id});toast('Поручение отправлено — сотрудник увидит его в «Моих задачах»');VIEWS.summary()}catch(er){fail(er);busy('tkB',false)}}
+
+/* ========== ЖУРНАЛ ДЕЙСТВИЙ ========== */
+const ENT={documents:'Документ',document_versions:'Редакция документа',acknowledgements:'Ознакомление',test_results:'Результат теста',tests:'Тест',questions:'Вопрос теста',equipment:'Оборудование',verifications:'Поверка',maintenance:'ТО / ППР',employees:'Сотрудник',employee_certificates:'Сертификат',tasks:'Поручение',changes:'Изменение',nonconformities:'Несоответствие',self_inspections:'Самоинспекция',training_events:'Обучение',training_programs:'План-программа',obligations:'Обязательство',obligation_completions:'Выполнение обязательства',app_settings:'Настройки',branches:'Филиал'};
+const ACT={insert:'добавил(а)',update:'изменил(а)',delete:'удалил(а)'};
+VIEWS.log=async function(){
+  $('view').innerHTML='<h1>Журнал действий</h1><div class="sub">Кто что делал на портале. Видит только администратор ОГФ.</div><div class="flt"><select class="i" id="lgE" onchange="logLoad()">'+opts(S.emps.map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><select class="i" id="lgT" onchange="logLoad()">'+opts(Object.entries(ENT),'','Все разделы')+'</select><input class="i" type="date" id="lgD" onchange="logLoad()" style="min-width:0" title="С даты"><label class="small" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="lgX" checked onchange="logLoad()"> скрыть перенос данных 30.11.2026</label></div><div id="lgL"></div>';
+  logLoad()};
+async function logLoad(more){
+  if(!more)S.logOff=0;
+  let f='order=at.desc&limit=200&offset='+S.logOff;
+  if(val('lgE'))f+='&employee_id=eq.'+val('lgE');if(val('lgT'))f+='&entity=eq.'+val('lgT');if(val('lgD'))f+='&at=gte.'+val('lgD');
+  if($('lgX').checked)f+='&or='+E('(at.gte.2026-11-30T10:30:00Z,at.lt.2026-11-30T10:15:00Z)');
+  try{const r=await q('audit_log',f);S.logOff+=r.length;
+    const rows=r.map(x=>{const d=x.details||{};const what=d.title||d.full_name||d.name||d.subject||d.topic||d.description||d.code||d.edition&&('ред. '+d.edition)||'';let extra='';
+      if(x.entity==='acknowledgements'&&d.acknowledged_at)extra='отметил(а) ознакомление';
+      if(x.entity==='test_results')extra=(d.passed?'сдал(а)':'не сдал(а)')+' тест, '+d.score_percent+'%';
+      if(x.entity==='verifications')extra='поверка '+fd(d.verified_on)+' → до '+fd(d.valid_until);
+      return '<tr><td class="small" style="white-space:nowrap">'+fdt(x.at)+'</td><td>'+h(fio(x.employee_name)||'—')+'</td><td class="small">'+(extra||ACT[x.action]||x.action)+'</td><td class="small">'+h(ENT[x.entity]||x.entity)+'</td><td class="small">'+h(String(what).slice(0,140))+'</td></tr>'}).join('');
+    if(!more)$('lgL').innerHTML=r.length?'<div class="tw"><table id="lgTb"><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Раздел</th><th>Что</th></tr>'+rows+'</table></div>'+(r.length===200?'<div class="mf" id="lgM"><button class="btn sec" onclick="logLoad(true)">Показать ещё</button></div>':''):'<div class="empty">Записей нет</div>';
+    else{$('lgTb').insertAdjacentHTML('beforeend',rows);if(r.length<200&&$('lgM'))$('lgM').remove()}}
+  catch(e){fail(e)}}
+
+/* ---------- запуск ---------- */
+(async function init(){
+  const fav=document.querySelector('link[rel=icon]').href;$('logo1').src=fav;$('logo2').src=fav;
+  $('lVer').textContent=VER;$('foot').textContent=VER;
+  try{const le=localStorage.getItem('ogf_last_email');if(le)$('lEmail').value=le}catch(e){}
+  $('lCode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+  loadSess();
+  if(S.sess){try{await afterLogin();return}catch(e){saveSess(null)}}
+  showLogin()})();
+</script>
+</body>
+</html>
