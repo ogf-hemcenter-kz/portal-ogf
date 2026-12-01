@@ -170,14 +170,14 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.4 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v2.6 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
 const SUBL={'Аптека':'Аптека ОГФ','Кабинет подготовки ЛС':'Кабинет подготовки ЛС'};
 const subOpts=(sel,empty)=>opts(SUBS.map(x=>[x,SUBL[x]]),sel,empty);
 /* текущее подразделение: администраторы выбирают в шапке, сотрудники — своё */
-function curSub(){if(S.me&&!isBA())return S.me.subdivision||'Аптека';try{return localStorage.getItem('ogf_sub')||''}catch(e){return ''}}
+function curSub(){if(S.me&&!isAdm())return S.me.subdivision||'Аптека';try{return localStorage.getItem('ogf_sub')||''}catch(e){return ''}}
 const subOK=x=>{const c=curSub();return !c||!x||x===c};
 const NURSE='Медсестра кабинета подготовки ЛС';
 function docVisible(d){const r=d.target_roles||[],c=curSub();
@@ -206,6 +206,7 @@ const fio=f=>{if(!f)return '';const p=String(f).trim().split(/\s+/);return p[0]+
 const empName=id=>{const e=S.emps.find(x=>x.id===id);return e?fio(e.full_name):''};
 const brName=id=>{const b=S.branches.find(x=>x.id===id);return b?b.name:(id==null?'Все филиалы':'')};
 const ext=n=>{const m=String(n||'').match(/\.([a-z0-9]{1,6})$/i);return m?m[1].toLowerCase():'bin'};
+const isHead=()=>S.me&&S.me.role==='Руководитель ОГФ';
 const isAdm=()=>S.me&&S.me.access==='admin_ogf';
 const isBA=()=>S.me&&(S.me.access==='admin_ogf'||S.me.access==='admin_branch');
 const canBranch=b=>isAdm()||(S.me.access==='admin_branch'&&b!=null&&S.me.branch_id===b);
@@ -308,14 +309,14 @@ async function afterLogin(){
   S.branches=br;S.emps=em;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('whoName').textContent=fio(me.full_name);
-  $('whoRole').textContent=(me.role||'')+(me.branch_id?' · '+brName(me.branch_id):'')+(isBA()?'':' · '+(SUBL[me.subdivision]||''));
-  if(isBA()){const ss=$('subSel');ss.innerHTML='<option value="">Аптека ОГФ и Кабинет подготовки ЛС</option>'+SUBS.map(x=>'<option value="'+x+'">'+SUBL[x]+'</option>').join('');ss.value=curSub();ss.classList.remove('hidden')}
+  $('whoRole').textContent=(me.role||'')+(me.branch_id?' · '+brName(me.branch_id):'')+(isAdm()?'':' · '+(SUBL[me.subdivision]||''));
+  if(isAdm()){const ss=$('subSel');ss.innerHTML='<option value="">Аптека ОГФ и Кабинет подготовки ЛС</option>'+SUBS.map(x=>'<option value="'+x+'">'+SUBL[x]+'</option>').join('');ss.value=curSub();ss.classList.remove('hidden')}
   $('tgSt').textContent=me.tg_chat_id?'· Telegram ✓':'· Telegram ✗';
   buildNav();go(location.hash.slice(1)||'tasks')}
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);S.me=null;showLogin();$('lErr').classList.add('hidden')}
 
 /* ---------- навигация ---------- */
-const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>true,'#0d6b74','#e2f1f2'],['smk','СМК',()=>!S.me||S.me.role!==NURSE,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',isBA,'#9a5b00','#fbf0dd'],['log','Журнал действий',isAdm,'#56606b','#eceef0']];
+const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>true,'#0d6b74','#e2f1f2'],['smk','СМК',()=>!S.me||S.me.role!==NURSE,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',isHead,'#9a5b00','#fbf0dd'],['log','Журнал действий',isHead,'#56606b','#eceef0']];
 const ICONS={apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',tasks:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3 5l1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>',docs:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',tests:'<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9M22 7v6"/>',equip:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h4M7 13h7"/>',staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',smk:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',summary:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'};
 const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[id]||'')+'</svg>';
 function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('')}
@@ -454,7 +455,7 @@ async function publishVer(vid,did){if(!confirm('Опубликовать ред�
 const KINDS=['Первичное','Последующее','Экстренное','Внешнее','Самообучение'];
 S.edu='tests';
 VIEWS.tests=async function(){
-  const tabs=[['tests','Курсы'],['plan','Программа обучения'],...(isBA()?[['due','Контроль сроков'],['results','Журнал обучения']]:[])];
+  const tabs=[['tests','Курсы'],['plan','Программа обучения'],...(isAdm()?[['due','Контроль сроков'],['results','Журнал обучения']]:[])];
   if(!tabs.find(t=>t[0]===S.edu))S.edu='tests';
   $('view').innerHTML='<h1>Обучение</h1><div class="sub">СМК-СОП-06 «Обучение персонала». План-программы, курсы и тесты вносят руководитель ОГФ и менеджер по качеству.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.edu?' on':'')+'" onclick="S.edu=\''+t[0]+'\';VIEWS.tests()">'+t[1]+'</button>').join('')+'</div><div id="eduBox"><div class="loading">Загрузка…</div></div>';
   if(!S.docs.length||!S.docs[0].doc_type)S.docs=await q('documents','order=folder,code,title');
