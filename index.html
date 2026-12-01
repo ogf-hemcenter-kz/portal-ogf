@@ -157,7 +157,7 @@ tr.click:hover td{background:var(--secl)}
 <div id="app" class="hidden">
   <header>
     <div class="head-row"><div class="brand"><img id="logo2" alt="">Портал ОГФ <span>· Отдел госпитальной фармации</span></div>
-      <div class="who"><select id="subSel" class="hidden" onchange="try{localStorage.setItem('ogf_sub',this.value)}catch(e){};go(S.view)" title="Подразделение"></select><span><b id="whoName"></b> · <span id="whoRole"></span> <a id="tgSt" href="#" onclick="(S.me&&S.me.tg_chat_id?tgOff:tgLink)();return false" title="Уведомления в Telegram" style="border:0;padding:0;background:none"></a></span><a href="#" onclick="logout();return false">Выйти</a></div></div>
+      <div class="who"><select id="subSel" class="hidden" onchange="try{localStorage.setItem('ogf_sub',this.value)}catch(e){};buildNav();go(S.view)" title="Подразделение"></select><span><b id="whoName"></b> · <span id="whoRole"></span> <a id="tgSt" href="#" onclick="(S.me&&S.me.tg_chat_id?tgOff:tgLink)();return false" title="Уведомления в Telegram" style="border:0;padding:0;background:none"></a></span><a href="#" onclick="logout();return false">Выйти</a></div></div>
     <div id="navItems"></div>
   </header>
   <main><div id="view"></div><div class="foot" id="foot"></div></main>
@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.6 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v2.8 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -178,6 +178,7 @@ const SUBL={'Аптека':'Аптека ОГФ','Кабинет подгото�
 const subOpts=(sel,empty)=>opts(SUBS.map(x=>[x,SUBL[x]]),sel,empty);
 /* текущее подразделение: администраторы выбирают в шапке, сотрудники — своё */
 function curSub(){if(S.me&&!isAdm())return S.me.subdivision||'Аптека';try{return localStorage.getItem('ogf_sub')||''}catch(e){return ''}}
+const kab=()=>curSub()==='Кабинет подготовки ЛС';
 const subOK=x=>{const c=curSub();return !c||!x||x===c};
 const NURSE='Медсестра кабинета подготовки ЛС';
 function docVisible(d){const r=d.target_roles||[],c=curSub();
@@ -316,10 +317,10 @@ async function afterLogin(){
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);S.me=null;showLogin();$('lErr').classList.add('hidden')}
 
 /* ---------- навигация ---------- */
-const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>true,'#0d6b74','#e2f1f2'],['smk','СМК',()=>!S.me||S.me.role!==NURSE,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',isHead,'#9a5b00','#fbf0dd'],['log','Журнал действий',isHead,'#56606b','#eceef0']];
+const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>!kab(),'#0d6b74','#e2f1f2'],['smk','СМК',()=>!S.me||S.me.role!==NURSE,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',()=>isHead()&&!kab(),'#9a5b00','#fbf0dd'],['log','Журнал действий',()=>isHead()&&!kab(),'#56606b','#eceef0']];
 const ICONS={apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',tasks:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3 5l1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>',docs:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',tests:'<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9M22 7v6"/>',equip:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h4M7 13h7"/>',staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',smk:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',summary:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'};
 const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[id]||'')+'</svg>';
-function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('')}
+function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+(n[0]==='tasks'&&isBA()&&kab()?'Задачи кабинета':n[1])+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('')}
 function setCnt(v,n){const c=$('nc_'+v);if(!c)return;c.textContent=n;c.classList.toggle('hidden',!n)}
 const VIEWS={};
 async function go(v){
@@ -342,6 +343,7 @@ const brOpts=(sel,empty)=>opts(S.branches.map(b=>[b.id,b.name]),sel,empty);
 
 /* ========== МОИ ЗАДАЧИ ========== */
 VIEWS.tasks=async function(){
+  if(isBA()&&kab())return kabTasks();
   const me=S.me,t=today();
   const[acks,tasks,eq,certs,obl,tevs,res,tests,qc,ctl0]=await Promise.all([
     q('v_acknowledgements','employee_id=eq.'+me.id+'&acknowledged_at=is.null&order=due_on'),
@@ -387,9 +389,17 @@ async function taskSet(id,st){try{await upd('tasks','id=eq.'+id,{status:st,done_
 function oblDone(id){openModal('Отметить выполнение','<label class="f">Дата выполнения</label><input class="i" type="date" id="ocD" value="'+today()+'"><label class="f">Комментарий</label><textarea class="i" id="ocC"></textarea><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="ocB" onclick="oblSave(\''+id+'\')">Сохранить</button></div>')}
 async function oblSave(id){busy('ocB',true);try{await ins('obligation_completions',{obligation_id:id,done_on:val('ocD')||today(),employee_id:S.me.id,comment:nul(val('ocC'))});closeModal();toast('Выполнение отмечено');go(S.view)}catch(e){fail(e);busy('ocB',false)}}
 
+async function kabTasks(){
+  const nurses=S.emps.filter(e=>e.active&&e.subdivision==='Кабинет подготовки ЛС'&&(isAdm()||e.branch_id===S.me.branch_id));
+  let html='<h1>Задачи кабинета подготовки ЛС</h1><div class="sub">Ознакомления, обучение и поручения медсестёр кабинета</div>';
+  if(!nurses.length){$('view').innerHTML=html+'<div class="card"><b>Медсёстры кабинета ещё не добавлены.</b><div class="note">Добавьте их в разделе «Сотрудники» (роль «Медсестра кабинета подготовки ЛС», подразделение «Кабинет подготовки ЛС»). Им автоматически назначится ознакомление с СОПами кабинета, а здесь появятся их задачи и сроки.</div></div>';return}
+  const ids=nurses.map(n=>n.id);
+  const[acks,tasks]=await Promise.all([q('v_acknowledgements','acknowledged_at=is.null&employee_id='+inList(ids)+'&order=due_on'),q('tasks','status='+inList(['Назначено','В работе'])+'&assignee_id='+inList(ids))]);
+  html+='<div class="card"><table><tr><th>Медсестра</th><th>Филиал</th><th>Ознакомиться</th><th>Просрочено</th><th>Поручения</th></tr>'+nurses.map(n=>{const a=acks.filter(x=>x.employee_id===n.id);const od=a.filter(x=>x.state==='Просрочено').length;return '<tr><td>'+h(fio(n.full_name))+'</td><td>'+h(brName(n.branch_id))+'</td><td>'+a.length+'</td><td>'+(od?'<b style="color:var(--red)">'+od+'</b>':'0')+'</td><td>'+tasks.filter(x=>x.assignee_id===n.id).length+'</td></tr>'}).join('')+'</table></div>';
+  $('view').innerHTML=html}
 /* ========== ПРИЛОЖЕНИЯ ========== */
 const APPS=[
- {u:'Analiz_ostatkov.html',n:'Анализ остатков — свод',d:'Свод по филиалам: позиции без движения, сроки годности, акты, сравнение филиалов',w:()=>isAdm()},
+ {u:'Analiz_ostatkov.html',n:'Анализ остатков — свод',d:'Свод по филиалам: позиции без движения, сроки годности, акты, сравнение филиалов',w:()=>isAdm()&&!kab()},
  {u:'Analiz_ostatkov_filial.html',n:'Анализ остатков филиала',d:'Оборотка и сроки годности по своим подразделениям',w:()=>curSub()!=='Кабинет подготовки ЛС'},
  {u:'Trebovaniya.html',n:'Требования',d:'Выписка требований на отпуск из аптеки по складу',w:()=>true},
  {u:'Zayavki.html',n:'Заявки на ЛС и МИ',d:'Заявки подразделений и сводная заявка аптеки',w:()=>curSub()!=='Кабинет подготовки ЛС'},
@@ -729,7 +739,8 @@ async function printEq(kind){
 S.smk='plans';
 const isOlk=()=>S.me&&S.me.is_olk;
 VIEWS.smk=async function(){
-  const tabs=[['plans','Годовые планы'],['changes','Изменения (СМК-СОП-07)'],['si','Самоинспекции (СМК-СОП-04)'],['nc','Несоответствия и CAPA (СМК-СОП-03)']];
+  const tabs=kab()?[['changes','Изменения в СОПах кабинета']]:[['plans','Годовые планы'],['changes','Изменения (СМК-СОП-07)'],['si','Самоинспекции (СМК-СОП-04)'],['nc','Несоответствия и CAPA (СМК-СОП-03)']];
+  if(!tabs.find(t=>t[0]===S.smk))S.smk=tabs[0][0];
   $('view').innerHTML='<h1>Система менеджмента качества</h1><div class="sub">Система качества аптеки ОГФ (GPP); кабинет подготовки ЛС самоинспекциям не подлежит. Изменения вносят руководитель ОГФ и менеджер по качеству, самоинспекции — только ОЛК, несоответствия — администраторы филиалов. Подписанные формы загружаются сканами. Записи не удаляются — архив по годам.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.smk?' on':'')+'" onclick="S.smk=\''+t[0]+'\';VIEWS.smk()">'+t[1]+'</button>').join('')+'</div><div id="smkBox"><div class="loading">Загрузка…</div></div>';
   if(!S.docs.length||!S.docs[0].doc_type)S.docs=await q('documents','order=folder,code,title');
   try{await SMK[S.smk]()}catch(e){$('smkBox').innerHTML='<div class="err">'+h(e.message)+'</div>'}};
@@ -744,7 +755,7 @@ SMK.changes=async function(){
   const years=[...new Set(S.chs.map(c=>+c.received_on.slice(0,4)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
   $('smkBox').innerHTML='<div class="flt">'+yearSel('chY',years,'chDraw')+'<select class="i" id="chS" onchange="chDraw()">'+opts(CH_ST,'','Все статусы')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="chForm()">+ Зарегистрировать изменение</button>':'')+'<button class="btn sec" onclick="window.print()">Печать журнала</button></div><div id="chList"></div>';chDraw()};
 function chDraw(){
-  const y=val('chY'),st=val('chS');const L=S.chs.filter(c=>(!y||c.received_on.startsWith(y))&&(!st||c.status===st));
+  const y=val('chY'),st=val('chS');const L=S.chs.filter(c=>(!kab()||(d=>d&&docVisible(d))(S.docs.find(x=>x.id===c.document_id)))&&(!y||c.received_on.startsWith(y))&&(!st||c.status===st));
   $('chList').innerHTML=L.length?'<div class="tw"><table><tr><th>№</th><th>Дата</th><th>Предмет изменения</th><th>Документ</th><th>Критичность</th><th>Программа утв.</th><th>Внедрено</th><th>Проверка результ.</th><th>Ответственный</th><th>Статус</th></tr>'+L.map(c=>{const d=S.docs.find(x=>x.id===c.document_id);return '<tr class="click" onclick="chOpen(\''+c.id+'\')"><td><b>'+h(c.number||'')+'</b></td><td>'+fd(c.received_on)+'</td><td>'+h(c.subject)+'</td><td class="small">'+h(d?(d.code||d.title):'')+'</td><td>'+(c.is_critical?'<span class="b red">критическое</span>':'<span class="b gry">некритическое</span>')+'</td><td>'+fd(c.program_approved_on)+'</td><td>'+fd(c.implemented_on)+'</td><td>'+fd(c.effectiveness_check_on)+'</td><td class="small">'+h(c.responsible_text||empName(c.responsible_id))+'</td><td>'+badge(c.status)+'</td></tr>'}).join('')+'</table></div>':'<div class="empty">Изменений нет</div>'}
 function chOpen(id){
   const c=S.chs.find(x=>x.id===id),x=c.extra||{},d=S.docs.find(z=>z.id===c.document_id);
@@ -952,9 +963,9 @@ async function logLoad(more){
 
 /* значок перед заголовком раздела при любой перерисовке */
 new MutationObserver(()=>{const t=$('view').querySelector('h1');if(t&&!t.querySelector('.ico'))t.insertAdjacentHTML('afterbegin','<span class="ico">'+icon(S.view)+'</span>')}).observe($('view'),{childList:true});
-async function tgLink(){const w=window.open('about:blank','_blank');try{const c=await rpc('tg_link_code');const u='https://t.me/ogf_hemcenter_bot?start='+c;if(w)w.location.href=u;else location.href=u;
-  openModal('Подключение Telegram','<p>Откроется Telegram с ботом <b>@ogf_hemcenter_bot</b>. Нажмите в нём <b>«Старт»</b> (или <b>Start</b>) — бот ответит «Готово».</p><p class="small mut">Если Telegram не открылся, откройте ссылку на телефоне: <a href="'+u+'" target="_blank">'+u+'</a>. Ссылка действует 30 минут.</p><div class="mf"><button class="btn" onclick="tgCheck()">Я нажал(а) «Старт»</button></div>')}catch(e){if(w)w.close();fail(e)}}
-async function tgCheck(){const me=await rpc('me');if(me&&me.tg_chat_id){S.me=me;closeModal();toast('Telegram подключён');go(S.view)}else toast('Подключение ещё не прошло — нажмите «Старт» в боте и попробуйте снова',true)}
+async function tgLink(){try{const c=await rpc('tg_link_code');
+  openModal('Подключение Telegram','<ol style="line-height:1.7;padding-left:20px;margin:0 0 14px"><li>Откройте <b>Telegram на телефоне</b>.</li><li>В поиске наберите <b>ogf_hemcenter_bot</b> и откройте бота <b>«ОГФ Центр гематологии»</b>.</li><li>Нажмите <b>«Старт»</b> (Start).</li><li>Отправьте боту эти 6 цифр:</li></ol><div style="text-align:center;font-size:44px;font-weight:700;letter-spacing:10px;color:#17415a;background:#e4edf2;border-radius:12px;padding:14px 0;margin-bottom:8px">'+c.slice(0,3)+' '+c.slice(3)+'</div><div class="small mut" style="text-align:center">Код действует 30 минут. Бот ответит «✅ Готово».</div><div class="small" style="text-align:center;margin-top:8px">Telegram есть на этом компьютере? <a href="https://t.me/ogf_hemcenter_bot?start='+c+'" target="_blank">Открыть бота здесь</a></div><div class="mf"><button class="btn sec" onclick="closeModal()">Позже</button><button class="btn" onclick="tgCheck()">Готово</button></div>')}catch(e){fail(e)}}
+async function tgCheck(){const me=await rpc('me');if(me&&me.tg_chat_id){S.me=me;closeModal();toast('Telegram подключён');go(S.view)}else toast('Бот ещё не получил код — отправьте 6 цифр боту и нажмите «Готово» снова',true)}
 async function tgOff(){if(!confirm('Отключить уведомления в Telegram?'))return;try{await rpc('tg_unlink');S.me=await rpc('me');toast('Telegram отключён');go(S.view)}catch(e){fail(e)}}
 /* ---------- запуск ---------- */
 (async function init(){
