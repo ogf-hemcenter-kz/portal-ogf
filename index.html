@@ -81,6 +81,10 @@ tr.click:hover td{background:var(--secl)}
 .li .m{flex:1;min-width:220px}
 .li .m small{display:block;color:var(--ink2);font-size:13px}
 .empty{color:var(--ink2);padding:6px 0}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:0 0 16px}
+.sb{border:1px solid var(--line);border-bottom:0;background:#fff;color:var(--ink2);padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;margin-bottom:-2px}
+.sb:hover{color:var(--ink)}
+.sb.on{background:var(--secl);color:var(--sec);border-color:var(--sec);border-bottom:2px solid var(--secl)}
 .flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .flt .i{width:auto;min-width:160px}
 .flt input.i{min-width:280px;font-size:15.5px;padding:9px 12px;border:2px solid var(--line)}
@@ -157,7 +161,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v1.2 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v1.3 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -315,7 +319,7 @@ const brOpts=(sel,empty)=>opts(S.branches.map(b=>[b.id,b.name]),sel,empty);
 /* ========== МОИ ЗАДАЧИ ========== */
 VIEWS.tasks=async function(){
   const me=S.me,t=today();
-  const[acks,tasks,eq,certs,obl,tevs,res,tests]=await Promise.all([
+  const[acks,tasks,eq,certs,obl,tevs,res,tests,qc]=await Promise.all([
     q('v_acknowledgements','employee_id=eq.'+me.id+'&acknowledged_at=is.null&order=due_on'),
     q('tasks','assignee_id=eq.'+me.id+'&status='+inList(['Назначено','В работе'])+'&order=due_on.nullslast'),
     (me.branch_id&&me.access!=='admin_ogf')?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
@@ -323,13 +327,14 @@ VIEWS.tasks=async function(){
     q('v_obligations','state='+inList(['Просрочено','Скоро срок'])+'&order=next_due_on'),
     q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on'),
     q('test_results','employee_id=eq.'+me.id+'&select=test_id,passed,score_percent,taken_at&order=taken_at.desc'),
-    q('tests','active=eq.true&select=id,title,required')]);
+    q('tests','active=eq.true&select=id,title,required'),rpc('test_question_counts')]);
   // тесты к сдаче
   const passed=new Set(res.filter(r=>r.passed).map(r=>r.test_id));
   const last={};res.forEach(r=>{if(!last[r.test_id])last[r.test_id]=r});
   const todo=[];
+  const qn={};qc.forEach(c=>qn[c.test_id]=c.n);
   tests.forEach(ts=>{
-    if(passed.has(ts.id))return;
+    if(passed.has(ts.id)||!qn[ts.id])return;
     const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
     if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
   const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(!o.responsible_role||o.responsible_role===me.role)&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
@@ -409,15 +414,114 @@ async function verDocSave(id){
   catch(e){fail(e);busy('vfB',false)}}
 async function publishVer(vid,did){if(!confirm('Опубликовать редакцию? Она станет действующей, сотрудникам будет назначено ознакомление.'))return;try{const n=await rpc('publish_version',{p_version:vid});toast('Опубликовано, назначено ознакомлений: '+n);closeModal();await VIEWS.docs();docOpen(did)}catch(e){fail(e)}}
 
-/* ========== ТЕСТЫ ========== */
+/* ========== ОБУЧЕНИЕ И ТЕСТЫ ========== */
+const KINDS=['Первичное','Последующее','Экстренное','Внешнее','Самообучение'];
+S.edu='tests';
 VIEWS.tests=async function(){
-  const[tests,res]=await Promise.all([q('tests','active=eq.true&order=title'),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
-  if(!S.docs.length)S.docs=await q('documents','select=id,code,title,doc_type,folder,status&order=code');
-  S.tests=tests;
-  $('view').innerHTML='<h1>Обучение и тесты</h1><div class="sub">Проходной балл — 75% (СМК-СОП-06, п. 8.8.5). Вопросы выбираются случайно при каждой попытке.</div>'+
-  (tests.length?tests.map(ts=>{const my=res.filter(r=>r.test_id===ts.id);const best=my.length?Math.max(...my.map(r=>r.score_percent||0)):null;const ok=my.some(r=>r.passed);
-    const docs=(ts.document_ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean);
-    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+'</h2><div class="small mut">'+ts.questions_per_attempt+' вопр. · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%'+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button></div>'+(ts.description?'<div class="note">'+h(ts.description)+'</div>':'')+(docs.length?'<div class="small" style="margin-top:8px">Материалы: '+docs.map(d=>'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>').join(' · ')+'</div>':'')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+' · лучший результат '+best+'% · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'}).join(''):'<div class="empty">Активных тестов нет</div>')};
+  const tabs=[['tests','Мои тесты и курсы'],['plan','План-программы'],...(isBA()?[['results','Журнал обучения']]:[]),...(isAdm()?[['editor','Редактор тестов']]:[])];
+  if(!tabs.find(t=>t[0]===S.edu))S.edu='tests';
+  $('view').innerHTML='<h1>Обучение и тесты</h1><div class="sub">СМК-СОП-06 «Обучение персонала». План-программы, курсы и тесты вносят руководитель ОГФ и менеджер по качеству.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.edu?' on':'')+'" onclick="S.edu=\''+t[0]+'\';VIEWS.tests()">'+t[1]+'</button>').join('')+'</div><div id="eduBox"><div class="loading">Загрузка…</div></div>';
+  if(!S.docs.length||!S.docs[0].doc_type)S.docs=await q('documents','order=folder,code,title');
+  try{await EDU[S.edu]()}catch(e){$('eduBox').innerHTML='<div class="err">'+h(e.message)+'</div>'}};
+const EDU={};
+async function eduBase(){
+  const[tests,cnt]=await Promise.all([q('tests','order=title'),rpc('test_question_counts')]);
+  S.tests=tests;S.qn={};cnt.forEach(c=>S.qn[c.test_id]=c.n);return tests}
+const docLinks=ids=>(ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean).map(d=>'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>').join(' · ');
+EDU.tests=async function(){
+  const[tests,res]=await Promise.all([eduBase(),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
+  const act=tests.filter(t=>t.active);
+  $('eduBox').innerHTML=act.length?act.map(ts=>{const my=res.filter(r=>r.test_id===ts.id);const ok=my.some(r=>r.passed);const n=S.qn[ts.id]||0;const best=my.filter(r=>r.score_percent!=null).map(r=>r.score_percent);
+    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+'</h2><div class="small mut">'+(n?Math.min(n,ts.questions_per_attempt)+' вопр. · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%':'Курс без теста — оценка «зачёт» отмечается руководителем')+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+(n?'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button>':'')+'</div>'+(ts.description?'<div class="note">'+h(ts.description)+'</div>':'')+((ts.document_ids||[]).length?'<div class="small" style="margin-top:8px">Материалы: '+docLinks(ts.document_ids)+'</div>':'')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+(best.length?' · лучший результат '+Math.max(...best)+'%':'')+' · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'}).join(''):'<div class="empty">Активных курсов нет</div>'};
+/* --- план-программы --- */
+EDU.plan=async function(){
+  const[pr,ev]=await Promise.all([q('training_programs','order=year.desc,created_at.desc'),q('training_events','order=planned_on.nullslast')]);
+  if(!S.tests.length)await eduBase();
+  S.progs=pr;S.evs=ev;
+  const years=[...new Set(pr.map(p=>p.year).concat(ev.map(e=>+(e.planned_on||'').slice(0,4)).filter(Boolean)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
+  if(!S.eduYear)S.eduYear=new Date().getFullYear();
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="pY" onchange="S.eduYear=+this.value;planDraw()">'+opts(years.map(y=>[y,y+' год']),S.eduYear)+'</select>'+(isAdm()?'<span class="grow"></span><button class="btn" onclick="progForm()">+ План-программа</button><button class="btn sec" onclick="evForm()">+ Мероприятие вне плана</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="pList"></div>';
+  planDraw()};
+function planDraw(){
+  const y=S.eduYear,P=S.progs.filter(p=>p.year===y);
+  const evRow=e=>{const ts=S.tests.find(t=>t.id===e.test_id);const st=e.held_on?'<span class="b grn">проведено '+fd(e.held_on)+'</span>':(e.planned_on&&e.planned_on<today()?badge('Просрочено'):'<span class="b blu">запланировано</span>');
+    return '<tr><td style="white-space:nowrap">'+fd(e.planned_on)+'</td><td>'+h(e.topic)+(e.document_ids&&e.document_ids.length?'<div class="small">'+docLinks(e.document_ids)+'</div>':'')+(e.note?'<div class="small mut">'+h(e.note)+'</div>':'')+'</td><td class="small">'+h(e.kind)+'</td><td class="small">'+h(e.trainer_text||empName(e.trainer_id))+'</td><td class="small">'+(e.target_roles&&e.target_roles.length?h(e.target_roles.join(', ')):'все')+(e.branch_id?'<br>'+h(brName(e.branch_id)):'')+'</td><td class="small">'+(ts?h(ts.title):'')+'</td><td>'+st+'</td><td class="noprint" style="white-space:nowrap">'+(e.protocol_file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(e.protocol_file_path)+'\',\'Протокол.'+ext(e.protocol_file_path)+'\')">Протокол</button> ':'')+(isAdm()?'<button class="btn sec sm" onclick="evForm(\''+e.id+'\')">Изм.</button>':'')+'</td></tr>'};
+  const head='<tr><th>Дата</th><th>Тема</th><th>Вид</th><th>Обучающий</th><th>Для кого</th><th>Курс / тест</th><th>Состояние</th><th class="noprint"></th></tr>';
+  let html=P.map(p=>{const E2=S.evs.filter(e=>e.program_id===p.id);const done=E2.filter(e=>e.held_on).length;
+    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">'+h(p.title)+'</h2><div class="small mut">'+(p.order_no||p.order_date?'Утверждена приказом '+h(p.order_no||'')+(p.order_date?' от '+fd(p.order_date):''):'<span class="b org">приказ не указан</span>')+' · '+(p.target_roles&&p.target_roles.length?h(p.target_roles.join(', ')):'все должности')+' · проведено '+done+' из '+E2.length+'</div></div>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\'План-программа '+p.year+'.'+ext(p.file_path)+'\')">Скан программы</button>':'')+(isAdm()?'<button class="btn sec sm" onclick="progForm(\''+p.id+'\')">Изм.</button><button class="btn sm" onclick="evForm(null,\''+p.id+'\')">+ Мероприятие</button>':'')+'</div>'+(E2.length?'<div class="tw" style="margin-top:10px;max-height:none"><table>'+head+E2.map(evRow).join('')+'</table></div>':'<div class="empty">Мероприятий пока нет</div>')+'</div>'}).join('');
+  const out=S.evs.filter(e=>!e.program_id&&(e.planned_on||'').startsWith(String(y)));
+  if(out.length)html+='<div class="card"><h2>Вне план-программы</h2><div class="tw" style="max-height:none"><table>'+head+out.map(evRow).join('')+'</table></div></div>';
+  $('pList').innerHTML=html||'<div class="empty">На '+y+' год план-программ нет'+(isAdm()?' — нажмите «+ План-программа»':'')+'</div>'}
+const rolesChk=(pref,sel)=>'<div class="chk">'+ROLES.map((r,i)=>'<label><input type="checkbox" id="'+pref+i+'"'+((sel||[]).includes(r)?' checked':'')+'>'+h(r)+'</label>').join('')+'</div>';
+const rolesVal=pref=>ROLES.filter((r,i)=>$(pref+i).checked);
+function progForm(id){
+  const p=id?S.progs.find(x=>x.id===id):{year:S.eduYear||new Date().getFullYear(),target_roles:[]};
+  openModal(id?'План-программа обучения':'Новая план-программа','<div class="g2"><div><label class="f">Год</label><input class="i" type="number" id="pgY" value="'+h(p.year)+'"></div><div></div><div class="full"><label class="f">Наименование</label><input class="i" id="pgT" value="'+h(p.title||'План-программа обучения на '+p.year+' год')+'"></div><div><label class="f">Приказ №</label><input class="i" id="pgN" value="'+h(p.order_no||'')+'"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="pgD" value="'+h(p.order_date||'')+'"></div><div class="full"><label class="f">Для каких должностей</label>'+rolesChk('pgR',p.target_roles)+'</div><div class="full"><label class="f">Скан утверждённой программы (PDF)'+(p.file_path?' — уже загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="pgF" accept=".pdf,image/*,.doc,.docx"></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="pgB" onclick="progSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>')}
+async function progSave(id){
+  const row={year:+val('pgY'),title:val('pgT'),order_no:nul(val('pgN')),order_date:nul(val('pgD')),target_roles:rolesVal('pgR')};
+  if(!row.year||!row.title)return toast('Укажите год и наименование',true);
+  busy('pgB',true);
+  try{const f=$('pgF').files[0];if(f){row.file_path='training/programs/'+row.year+'/'+Date.now()+'.'+ext(f.name);await upload('documents',row.file_path,f)}
+    if(id)await upd('training_programs','id=eq.'+id,row);else await ins('training_programs',row);S.eduYear=row.year;closeModal();toast('Сохранено');EDU.plan()}
+  catch(e){fail(e);busy('pgB',false)}}
+function evForm(id,progId){
+  const e=id?S.evs.find(x=>x.id===id):{program_id:progId||null,kind:'Последующее',target_roles:(progId&&(S.progs.find(p=>p.id===progId)||{}).target_roles)||[],document_ids:[]};
+  const docs=S.docs.filter(d=>d.status!=='Отменён'&&['СОП','Учебный материал','Руководство по качеству','Инструкция / методика','НПА / приказ МЗ'].includes(d.doc_type));
+  openModal(id?'Мероприятие обучения':'Новое мероприятие','<div class="g2"><div class="full"><label class="f">План-программа</label><select class="i" id="evP">'+opts(S.progs.map(p=>[p.id,p.title]),e.program_id,'Вне плана')+'</select></div><div class="full"><label class="f">Тема</label><textarea class="i" id="evT" style="min-height:50px">'+h(e.topic||'')+'</textarea></div><div><label class="f">Вид обучения</label><select class="i" id="evK">'+opts(KINDS,e.kind)+'</select></div><div><label class="f">Обучающий (кто проводит)</label><input class="i" id="evTr" list="evTrl" value="'+h(e.trainer_text||'')+'"><datalist id="evTrl"><option value="Руководитель ОГФ"><option value="Менеджер по управлению качеством"><option value="Бухгалтерия">'+S.emps.map(x=>'<option value="'+h(fio(x.full_name))+'">').join('')+'</datalist></div><div><label class="f">Дата по плану</label><input class="i" type="date" id="evD" value="'+h(e.planned_on||'')+'"></div><div><label class="f">Дата проведения (факт)</label><input class="i" type="date" id="evH" value="'+h(e.held_on||'')+'"></div><div><label class="f">Филиал</label><select class="i" id="evB">'+brOpts(e.branch_id,'Все филиалы')+'</select></div><div><label class="f">Курс / тест</label><select class="i" id="evTs">'+opts(S.tests.map(t=>[t.id,t.title]),e.test_id,'—')+'</select></div><div class="full"><label class="f">Для каких должностей</label>'+rolesChk('evR',e.target_roles)+'</div><div class="full"><label class="f">Документы для изучения (удерживайте Ctrl, чтобы выбрать несколько)</label><select class="i" id="evDocs" multiple size="7">'+docs.map(d=>'<option value="'+d.id+'"'+((e.document_ids||[]).includes(d.id)?' selected':'')+'>'+h((d.code?d.code+' — ':'')+d.title)+'</option>').join('')+'</select></div><div class="full"><label class="f">Примечание</label><input class="i" id="evN" value="'+h(e.note||'')+'"></div><div class="full"><label class="f">Скан протокола СМК-СОП-06-Ф2'+(e.protocol_file_path?' — уже загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="evF" accept=".pdf,image/*"></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="evBtn" onclick="evSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
+async function evSave(id){
+  const row={program_id:nul(val('evP')),topic:val('evT'),kind:val('evK'),trainer_text:nul(val('evTr')),planned_on:nul(val('evD')),held_on:nul(val('evH')),branch_id:val('evB')?+val('evB'):null,test_id:nul(val('evTs')),target_roles:rolesVal('evR'),document_ids:[...$('evDocs').selectedOptions].map(o=>o.value),note:nul(val('evN'))};
+  if(!row.topic)return toast('Укажите тему',true);
+  busy('evBtn',true);
+  try{const f=$('evF').files[0];if(f){row.protocol_file_path='training/protocols/'+Date.now()+'.'+ext(f.name);await upload('documents',row.protocol_file_path,f)}
+    if(id)await upd('training_events','id=eq.'+id,row);else await ins('training_events',row);closeModal();toast('Сохранено');EDU.plan()}
+  catch(e){fail(e);busy('evBtn',false)}}
+/* --- журнал обучения --- */
+EDU.results=async function(){
+  if(!S.tests.length)await eduBase();
+  const res=await q('test_results','select=*,tests(title),employees(full_name,branch_id)&order=taken_at.desc&limit=1000');S.res=res;
+  const years=[...new Set(res.map(r=>+r.taken_at.slice(0,4)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="rY" onchange="resDraw()">'+opts(years.map(y=>[y,y+' год']),new Date().getFullYear())+'</select><select class="i" id="rT" onchange="resDraw()">'+opts(S.tests.map(t=>[t.id,t.title]),'','Все курсы')+'</select><select class="i" id="rE" onchange="resDraw()">'+opts(S.emps.filter(e=>isAdm()||e.branch_id===S.me.branch_id).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="zachForm()">+ Отметить зачёт</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="rList"></div>';
+  resDraw()};
+function resDraw(){
+  const y=val('rY'),t=val('rT'),e=val('rE');
+  const L=S.res.filter(r=>r.taken_at.startsWith(y)&&(!t||r.test_id===t)&&(!e||r.employee_id===e));
+  $('rList').innerHTML=L.length?'<div class="tw"><table><tr><th>Дата</th><th>Сотрудник</th><th>Филиал</th><th>Курс</th><th>Форма оценки</th><th>Результат</th><th>Итог</th>'+(isAdm()?'<th class="noprint"></th>':'')+'</tr>'+L.map(r=>'<tr><td class="small" style="white-space:nowrap">'+fdt(r.taken_at)+'</td><td>'+h(fio(r.employees&&r.employees.full_name))+'</td><td class="small">'+h(brName(r.employees&&r.employees.branch_id))+'</td><td class="small">'+h(r.tests?r.tests.title:'')+'</td><td class="small">'+h(r.assessment)+'</td><td>'+(r.assessment==='Зачёт'?'—':r.score_percent+'%'+(r.total_count?' ('+r.right_count+'/'+r.total_count+')':''))+'</td><td>'+badge(r.passed?'Сдан':'Не сдан')+'</td>'+(isAdm()?'<td class="noprint"><button class="btn red sm" onclick="resDel(\''+r.id+'\')">×</button></td>':'')+'</tr>').join('')+'</table></div><div class="small mut" style="margin-top:6px">Записей: '+L.length+'</div>':'<div class="empty">Записей нет</div>'}
+function zachForm(){
+  openModal('Отметить зачёт','<label class="f">Сотрудник</label><select class="i" id="zE">'+opts(S.emps.filter(e=>e.active).map(e=>[e.id,e.full_name]),'','—')+'</select><label class="f">Курс</label><select class="i" id="zT">'+opts(S.tests.map(t=>[t.id,t.title]),'','—')+'</select><label class="f">Дата</label><input class="i" type="date" id="zD" value="'+today()+'"><label class="f">Итог</label><select class="i" id="zP">'+opts([['1','Зачтено'],['0','Не зачтено']],'1')+'</select><div class="note">Зачёт — устный опрос или отметка об изучении (СМК-СОП-06, п. 8.8.3).</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="zB" onclick="zachSave()">Сохранить</button></div>')}
+async function zachSave(){
+  if(!val('zE')||!val('zT'))return toast('Выберите сотрудника и курс',true);
+  busy('zB',true);
+  try{await ins('test_results',{employee_id:val('zE'),test_id:val('zT'),taken_at:val('zD')+'T12:00:00+06:00',assessment:'Зачёт',passed:val('zP')==='1',score_percent:null});closeModal();toast('Зачёт отмечен');EDU.results()}
+  catch(e){fail(e);busy('zB',false)}}
+async function resDel(id){if(!confirm('Удалить запись о результате?'))return;try{await del('test_results','id=eq.'+id);toast('Удалено');EDU.results()}catch(e){fail(e)}}
+/* --- редактор тестов --- */
+EDU.editor=async function(){
+  await eduBase();
+  $('eduBox').innerHTML='<div class="flt"><span class="grow"></span><button class="btn" onclick="testForm()">+ Новый курс / тест</button></div><div class="tw"><table><tr><th>Курс / тест</th><th>Вопросов в базе</th><th>В попытке</th><th>Время</th><th>Порог</th><th>Состояние</th><th></th></tr>'+S.tests.map(t=>'<tr><td>'+h(t.title)+'</td><td>'+(S.qn[t.id]||'<span class="mut">0 — зачёт</span>')+'</td><td>'+t.questions_per_attempt+'</td><td>'+t.time_limit_min+' мин</td><td>'+t.pass_percent+'%</td><td>'+(t.active?'<span class="b grn">активен</span>':'<span class="b gry">в архиве</span>')+'</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="testForm(\''+t.id+'\')">Настройки</button> <button class="btn sm" onclick="qList(\''+t.id+'\')">Вопросы</button></td></tr>').join('')+'</table></div>'};
+function testForm(id){
+  const t=id?S.tests.find(x=>x.id===id):{time_limit_min:15,pass_percent:75,questions_per_attempt:10,required:true,active:true,document_ids:[]};
+  const docs=S.docs.filter(d=>d.status!=='Отменён');
+  openModal(id?'Настройки курса':'Новый курс / тест','<div class="g2"><div class="full"><label class="f">Наименование</label><input class="i" id="tT" value="'+h(t.title||'')+'"></div><div class="full"><label class="f">Описание (порядок оценки, материалы)</label><textarea class="i" id="tDs">'+h(t.description||'')+'</textarea></div><div><label class="f">Вопросов в одной попытке</label><input class="i" type="number" id="tQ" value="'+t.questions_per_attempt+'"></div><div><label class="f">Время, мин</label><input class="i" type="number" id="tM" value="'+t.time_limit_min+'"></div><div><label class="f">Проходной балл, %</label><input class="i" type="number" id="tP" value="'+t.pass_percent+'"></div><div><label class="f">&nbsp;</label><label><input type="checkbox" id="tR"'+(t.required?' checked':'')+'> обязательный</label> &nbsp; <label><input type="checkbox" id="tA"'+(t.active?' checked':'')+'> активен</label></div><div class="full"><label class="f">Материалы курса (Ctrl — несколько)</label><select class="i" id="tDoc" multiple size="7">'+docs.map(d=>'<option value="'+d.id+'"'+((t.document_ids||[]).includes(d.id)?' selected':'')+'>'+h((d.code?d.code+' — ':'')+d.title)+'</option>').join('')+'</select></div></div><div class="note">Курс без вопросов оценивается «зачётом» — его отмечают в «Журнале обучения». Удалить курс нельзя: снимите «активен», и он уйдёт в архив.</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="tB" onclick="testSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
+async function testSave(id){
+  const row={title:val('tT'),description:nul(val('tDs')),questions_per_attempt:+val('tQ')||10,time_limit_min:+val('tM')||15,pass_percent:+val('tP')||75,required:$('tR').checked,active:$('tA').checked,document_ids:[...$('tDoc').selectedOptions].map(o=>o.value)};
+  if(!row.title)return toast('Укажите наименование',true);
+  busy('tB',true);
+  try{if(id)await upd('tests','id=eq.'+id,row);else await ins('tests',row);closeModal();toast('Сохранено');EDU.editor()}catch(e){fail(e);busy('tB',false)}}
+async function qList(tid){
+  const t=S.tests.find(x=>x.id===tid);const qs=await q('questions','test_id=eq.'+tid+'&order=id');S.qs=qs;
+  openModal('Вопросы: '+h(t.title),(qs.length?qs.map((x,n)=>'<div class="q"><div class="row"><div class="grow qt">'+(n+1)+'. '+h(x.text)+'</div><button class="btn sec sm" onclick="qForm(\''+tid+'\',\''+x.id+'\')">Изм.</button><button class="btn red sm" onclick="qDel(\''+tid+'\',\''+x.id+'\')">×</button></div>'+(x.options||[]).map((o,i)=>'<div class="small" style="padding:2px 6px;'+((x.correct||[]).includes(i)?'color:var(--g);font-weight:600':'')+'">'+((x.correct||[]).includes(i)?'✓ ':'○ ')+h(o)+'</div>').join('')+(x.sop_point?'<div class="small mut">Пункт СОП: '+h(x.sop_point)+'</div>':'')+'</div>').join(''):'<div class="empty">Вопросов нет — курс оценивается зачётом</div>')+'<div class="mf"><button class="btn" onclick="qForm(\''+tid+'\')">+ Вопрос</button></div>',true)}
+function qForm(tid,id){
+  const x=id?S.qs.find(y=>y.id===id):{options:['','','',''],correct:[]};
+  openModal(id?'Вопрос':'Новый вопрос','<label class="f">Текст вопроса</label><textarea class="i" id="qT">'+h(x.text||'')+'</textarea><label class="f">Варианты ответа — каждый с новой строки</label><textarea class="i" id="qO" style="min-height:120px">'+h((x.options||[]).join('\n'))+'</textarea><div class="g2"><div><label class="f">Номера правильных (через запятую, например 2 или 1,3)</label><input class="i" id="qC" value="'+h((x.correct||[]).map(i=>i+1).join(','))+'"></div><div><label class="f">Пункт СОП</label><input class="i" id="qS" value="'+h(x.sop_point||'')+'"></div></div><label class="f">Пояснение</label><input class="i" id="qE" value="'+h(x.explanation||'')+'"><div class="mf"><button class="btn sec" onclick="qList(\''+tid+'\')">Назад</button><button class="btn" id="qB" onclick="qSave(\''+tid+'\''+(id?',\''+id+'\'':'')+')">Сохранить</button></div>')}
+async function qSave(tid,id){
+  const o=val('qO').split('\n').map(s=>s.trim()).filter(Boolean);
+  const c=val('qC').split(/[,; ]+/).map(s=>parseInt(s,10)-1).filter(n=>n>=0&&n<o.length);
+  if(!val('qT')||o.length<2||!c.length)return toast('Нужны текст, минимум 2 варианта и номер правильного',true);
+  const row={test_id:tid,text:val('qT'),options:o,correct:[...new Set(c)].sort(),sop_point:nul(val('qS')),explanation:nul(val('qE'))};
+  busy('qB',true);
+  try{if(id)await upd('questions','id=eq.'+id,row);else await ins('questions',row);toast('Сохранено');await eduBase();qList(tid)}catch(e){fail(e);busy('qB',false)}}
+async function qDel(tid,id){if(!confirm('Удалить вопрос?'))return;try{await del('questions','id=eq.'+id);await eduBase();qList(tid)}catch(e){fail(e)}}
+
 async function docMat(id){const v=await q('document_versions','document_id=eq.'+id+'&is_current=eq.true&select=id,file_path,document_id');if(v[0]&&v[0].file_path){S.vers[v[0].id]=v[0];openVer(v[0].id)}else toast('Файл материала не загружен',true)}
 async function startTest(id){
   try{
