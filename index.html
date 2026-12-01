@@ -161,7 +161,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v1.6 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v1.7 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -337,7 +337,7 @@ VIEWS.tasks=async function(){
     if(passed.has(ts.id)||!qn[ts.id])return;
     const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
     if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
-  const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(!o.responsible_role||o.responsible_role===me.role)&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
+  const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(o.responsible_role?o.responsible_role===me.role:me.role!=='Руководитель ОГФ')&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
   const ctl=ctl0.filter(i=>i.responsible_id===me.id);
   const certSoon=certs.filter(c=>c.expires_on&&daysTo(c.expires_on)<=90);
   // файлы редакций для ознакомления
