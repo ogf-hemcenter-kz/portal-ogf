@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Выписка требований · ОГФ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjYzI1YTE4Ii8+CjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIwLjE4IiBzdHJva2Utd2lkdGg9IjIiLz4KPHRleHQgeD0iMzIiIHk9IjMzIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgbGV0dGVyLXNwYWNpbmc9Ii0xIj7QotGAPC90ZXh0Pgo8L3N2Zz4=">
+<style>
+  :root{
+    --ink:#1b2027; --ink-soft:#4a525e; --muted:#7c8794;
+    --paper:#f6f4ef; --surface:#ffffff; --line:#e4e0d7; --line-2:#d8d3c8;
+    --accent:#c25a18; --accent-soft:#f3e3d6; --accent-ink:#8a3d0c;
+    --ok:#2f7d4f; --ok-soft:#e3f1e8; --warn:#b4451f; --warn-soft:#f7e2da;
+    --free:#2f6db5; --free-soft:#e4eef9; --paid:#7a44af;
+    --radius:10px; --shadow:0 1px 2px rgba(27,32,39,.06),0 6px 20px rgba(27,32,39,.06);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Times New Roman",Georgia,"PT Serif",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+  h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit;font-size:15px}
+
+  /* ---------- header ---------- */
+  header.app{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .head-in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:15px}
+  .titles h1{font-size:17px}
+  .titles .sub{font-size:12.5px;color:var(--muted)}
+  .ver{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:999px;white-space:nowrap}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+  nav.tabs button{border:none;background:none;padding:13px 16px;color:var(--ink-soft);font-size:14.5px;font-weight:550;border-bottom:2.5px solid transparent;white-space:nowrap}
+  nav.tabs button.on{color:var(--accent-ink);border-bottom-color:var(--accent)}
+  nav.tabs button:hover{color:var(--ink)}
+
+  main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+  .card h2{font-size:16px;margin-bottom:4px}
+  .card .hint{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);font-weight:650;margin-bottom:6px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:780px){.grid2{grid-template-columns:1fr}}
+
+  label.fld{display:block;margin-bottom:13px}
+  label.fld span{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:550;margin-bottom:5px}
+  .inp,select.inp{width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:8px;background:#fff;color:var(--ink)}
+  .inp:focus,select.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:8px;border:1px solid var(--line-2);background:#fff;color:var(--ink);font-weight:600;font-size:14px}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--accent-ink)}
+  .btn.danger{color:var(--warn);border-color:var(--warn-soft)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sm{padding:6px 11px;font-size:13px}
+
+  /* file dropzone */
+  .drop{border:1.5px dashed var(--line-2);border-radius:10px;padding:18px;text-align:center;color:var(--muted);background:#fcfbf8;transition:.15s}
+  .drop.live{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .drop strong{color:var(--ink)}
+
+  .stock-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .pill.free{background:var(--free-soft);color:#1c4f86;border-color:#cfe0f3}
+  .pill.paid{background:#efe7f8;color:#5b2e93;border-color:#e0d2f1}
+  .pill.empty{color:var(--muted)}
+  .loaded-at{font-size:12px;color:var(--muted)}
+
+  table.data{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.data th,table.data td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  table.data th{font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  table.data td.num,table.data th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .preview-wrap{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+  table.prev{width:100%;border-collapse:collapse;font-size:12px}
+  table.prev td{border:1px solid var(--line);padding:4px 7px;white-space:nowrap;color:var(--ink-soft)}
+  table.prev tr.hdr td{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+
+  .map-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .map-row label.fld{flex:1;min-width:150px;margin-bottom:0}
+
+  /* requisition builder */
+  .search-box{position:relative}
+  .search-box input{padding-left:34px}
+  .search-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .picker{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+  table.pick{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.pick thead th{position:sticky;top:0;background:#f1efe9;z-index:2;font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-soft);font-weight:650;padding:7px 9px;border-bottom:1px solid var(--line-2);text-align:center;white-space:nowrap}
+  table.pick thead th.nmh{text-align:left}
+  table.pick thead tr.grp th{padding:5px 9px}
+  table.pick thead th.free-h{color:#1c4f86;background:var(--free-soft)}
+  table.pick thead th.paid-h{color:#5b2e93;background:#efe7f8}
+  table.pick tbody td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.pick tbody tr:last-child td{border-bottom:none}
+  table.pick tbody tr:hover{background:#fcfbf8}
+  table.pick tbody tr.picked{background:var(--ok-soft)}
+  table.pick tbody tr.picked:hover{background:#d8ecdf}
+  table.pick tbody tr.picked td.req input{border-color:var(--ok);font-weight:600;color:#1d5c38}
+  table.pick .nm{font-size:14px;max-width:330px}
+  table.pick .nm small{display:block;color:var(--muted);font-size:12px}
+  td.stk{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;width:120px}
+  td.stk.zero{color:var(--muted);font-weight:500}
+  td.stk.free{color:#1c4f86}
+  td.stk.paid{color:#5b2e93}
+  td.stk.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+  td.req{width:118px;text-align:center}
+  td.req input{width:66px;padding:6px 8px;border:1px solid var(--line-2);border-radius:7px;text-align:right}
+  td.addc{width:48px;text-align:center}
+  .picker .empty-note{padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
+  .warn-line{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;background:var(--warn-soft);border:1px solid #ecc6ba;border-radius:8px;font-size:13px;color:var(--accent-ink)}
+  .warn-line button{flex:none}
+
+  .compose-grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+  @media(max-width:920px){.compose-grid{grid-template-columns:1fr}}
+  .sticky-side{position:sticky;top:120px}
+  .meta-line{display:flex;gap:10px}
+  .meta-line label.fld{flex:1}
+
+  table.compose{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  table.compose th,table.compose td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  table.compose th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+  table.compose td.num{text-align:right}
+  table.compose input.q{width:70px;padding:5px 7px;border:1px solid var(--line-2);border-radius:6px;text-align:right}
+  .x-btn{border:none;background:none;color:var(--warn);font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}
+  .x-btn:hover{background:var(--warn-soft)}
+
+  .summary-box{background:#fcfbf8;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .summary-box .row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;color:var(--ink-soft)}
+  .summary-box .row b{color:var(--ink)}
+
+  .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:8px 14px;font-size:13.5px;font-weight:550;color:var(--ink-soft)}
+  .seg button.on{background:var(--ink);color:#fff}
+
+  .tag-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tag{display:inline-flex;align-items:center;gap:7px;background:#fcfbf8;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 13px;font-size:13.5px}
+  .tag button{border:none;background:none;color:var(--warn);font-size:15px;line-height:1;padding:0 5px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;box-shadow:var(--shadow);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;bottom:30px}
+  .empty-state{text-align:center;color:var(--muted);padding:40px 20px}
+  .empty-state .big{font-size:15px;color:var(--ink-soft);margin-bottom:4px;font-weight:550}
+
+  .jrow{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .jrow:last-child{border-bottom:none}
+  .jnum{font-weight:700;font-size:16px;min-width:54px}
+  .jmeta{flex:1;font-size:13.5px}
+  .jmeta .t{color:var(--muted);font-size:12.5px}
+
+  /* ---------------- PRINT FORM ---------------- */
+  #printArea{position:absolute;left:-9999px;top:0}
+  .form-doc{font-family:var(--serif);color:#000;font-size:15px;line-height:1.35;background:#fff}
+  .form-doc .org-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:26px}
+  .form-doc .org{font-weight:700}
+  .form-doc .podr{font-weight:700;text-decoration:underline;white-space:nowrap}
+  .form-doc .ttl{text-align:center;font-weight:700;font-size:16px;margin:6px 0 22px}
+  .form-doc .meta p{margin:3px 0}
+  .form-doc .meta b{font-weight:700}
+  .form-doc .meta u{text-decoration:underline}
+  .form-doc table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+  .form-doc table th,.form-doc table td{border:1px solid #000;padding:6px 8px;text-align:center}
+  .form-doc table td.left{text-align:left}
+  .form-doc .sign{margin-top:18px}
+  .form-doc .sign-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;gap:24px}
+  .form-doc .qr-sign{text-align:center;flex:none}
+  .form-doc .qr-sign .qr{width:24mm;height:24mm;display:block}
+  .form-doc .qr-cap{font-size:9px;color:#333;margin-top:2px;font-family:var(--sans)}
+  .lock{font-size:11.5px;color:var(--ok);font-weight:600;white-space:nowrap}
+
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{position:absolute;left:0;top:0;width:100%}
+    .form-doc{padding:14mm 16mm}
+    @page{size:A4;margin:0}
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="head-in">
+    <div class="mark">Тр</div>
+    <div class="titles">
+      <h1>Выписка требований</h1>
+      <div class="sub">Отдел госпитальной фармации</div>
+    </div>
+    <div class="ver" id="verTag">Астана · показ по складу</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="stock" class="on">Остатки складов</button>
+    <button data-tab="compose">Выписать требование</button>
+    <button data-tab="journal">Журнал</button>
+    <button data-tab="settings">Настройки</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ COMPOSE ============ -->
+  <section class="panel" id="panel-compose">
+    <div id="noStockWarn" class="card" style="display:none;border-color:var(--warn-soft);background:var(--warn-soft)">
+      <h2 style="color:var(--accent-ink)">Сначала загрузите остатки</h2>
+      <div class="hint" style="color:var(--accent-ink)">Чтобы выписывать требования, на вкладке «Остатки складов» загрузите оборотку хотя бы одного склада. Остатки обновляйте ежедневно.</div>
+      <button class="btn primary" onclick="go('stock')">Перейти к остаткам</button>
+    </div>
+
+    <div id="composeBody">
+      <div class="compose-grid">
+        <div>
+          <div class="card">
+            <div class="eyebrow">Шапка требования</div>
+            <h2 style="margin-bottom:14px">Кто и куда выписывает</h2>
+            <div class="meta-line">
+              <label class="fld"><span>Подразделение (от кого)</span>
+                <select class="inp" id="cPodr"></select></label>
+              <label class="fld"><span>Склад аптеки (куда)</span>
+                <select class="inp" id="cSklad" onchange="onSkladChange()">
+                  <option value="besplatny">Бесплатный</option>
+                  <option value="platny">Платный</option>
+                </select></label>
+            </div>
+            <div class="meta-line">
+              <label class="fld"><span>Медсестра</span>
+                <select class="inp" id="cNurse"></select></label>
+              <label class="fld"><span>Дата требования</span>
+                <input type="date" class="inp" id="cDate"></label>
+            </div>
+            <label class="fld"><span>Через (сотрудник ОГФ)</span>
+              <select class="inp" id="cThrough"></select></label>
+            <label class="fld"><span>Основание</span>
+              <input class="inp" id="cOsn" value="Выполнение врачебных назначений"></label>
+          </div>
+
+          <div class="card">
+            <div class="eyebrow">Номенклатура</div>
+            <h2 style="margin-bottom:4px">Выбор позиций</h2>
+            <div class="hint">Показаны остатки только выбранного склада (по источнику финансирования). Впишите количество напротив позиции — она сразу попадёт в требование справа.</div>
+            <div class="search-box">
+              <span class="search-ic">🔎</span>
+              <input class="inp" id="cSearch" placeholder="Поиск по наименованию ЛС или МИ…" oninput="renderPicker()">
+            </div>
+            <div class="picker" id="picker"></div>
+          </div>
+        </div>
+
+        <div class="sticky-side">
+          <div class="card">
+            <div class="eyebrow">Состав требования</div>
+            <h2 id="composeTitle">Новое требование</h2>
+            <div class="hint" id="numHint"></div>
+            <table class="compose" id="composeTbl">
+              <thead><tr><th style="width:24px">№</th><th>Наименование</th><th style="width:42px">Ед</th><th class="num" style="width:78px">Кол-во</th><th style="width:28px"></th></tr></thead>
+              <tbody id="composeRows"></tbody>
+            </table>
+            <div id="composeEmpty" class="empty-state" style="padding:24px 8px">
+              <div class="big">Позиции не добавлены</div>
+              <div>Выберите ЛС или МИ из списка слева</div>
+            </div>
+            <div class="summary-box" style="margin-top:14px" id="composeSummary"></div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn primary" id="btnSavePrint" onclick="saveAndPrint()">Сохранить и печать</button>
+              <button class="btn" onclick="resetCompose(true)">Очистить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STOCK ============ -->
+  <section class="panel on" id="panel-stock">
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <div class="eyebrow">Источник данных</div>
+          <h2>Остатки двух складов аптеки</h2>
+          <div class="hint" style="margin-bottom:0">Загрузите выгрузку из 1С (.xlsx) отдельно по каждому складу — <b>только количество, без цен и сумм</b>. Обновляйте ежедневно: чтобы заменить остатки за новый день, удалите старые и загрузите свежий файл.</div>
+        </div>
+        <button class="btn danger" id="btnClearAll" onclick="clearAllStock()">Очистить оба склада</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" id="card-besplatny">
+        <div class="stock-head">
+          <span class="pill free">Бесплатный склад</span>
+          <span class="loaded-at" id="loaded-besplatny">не загружен</span>
+        </div>
+        <div class="drop" id="drop-besplatny">
+          <strong>Перетащите файл .xlsx</strong> или <label style="color:var(--accent-ink);cursor:pointer;text-decoration:underline">выберите<input type="file" accept=".xlsx" hidden data-wh="besplatny"></label>
+          <div style="font-size:12.5px;margin-top:4px">оборотка из 1С по бесплатному складу</div>
+        </div>
+        <div id="map-besplatny"></div>
+        <div id="sum-besplatny"></div>
+      </div>
+      <div class="card" id="card-platny">
+        <div class="stock-head">
+          <span class="pill paid">Платный склад</span>
+          <span class="loaded-at" id="loaded-platny">не загружен</span>
+        </div>
+        <div class="drop" id="drop-platny">
+          <strong>Перетащите файл .xlsx</strong> или <label style="color:var(--accent-ink);cursor:pointer;text-decoration:underline">выберите<input type="file" accept=".xlsx" hidden data-wh="platny"></label>
+          <div style="font-size:12.5px;margin-top:4px">оборотка из 1С по платному складу</div>
+        </div>
+        <div id="map-platny"></div>
+        <div id="sum-platny"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ JOURNAL ============ -->
+  <section class="panel" id="panel-journal">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="flex:1">
+          <div class="eyebrow">История</div>
+          <h2>Журнал требований</h2>
+          <div class="hint" style="margin-bottom:0">Все выписанные требования. Можно открыть повторно и распечатать.</div>
+        </div>
+        <button class="btn sm" onclick="exportJournalCSV()">Выгрузить в CSV</button>
+      </div>
+      <div id="journalList" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="panel" id="panel-settings">
+    <div class="card">
+      <div class="eyebrow">Реквизиты</div>
+      <h2>Шапка документа</h2>
+      <div class="hint">Эти данные печатаются в каждом требовании.</div>
+      <label class="fld"><span>Наименование организации</span>
+        <input class="inp" id="sOrg"></label>
+      <label class="fld"><span>«Через» — должность (префикс перед ФИО)</span>
+        <input class="inp" id="sPharmPrefix"></label>
+      <div class="grid2">
+        <label class="fld"><span>Следующий № требования</span>
+          <input class="inp" id="sNextNum" type="number" min="1"></label>
+        <label class="fld"><span>Префикс перед ФИО медсестры</span>
+          <input class="inp" id="sPrefix"></label>
+      </div>
+      <button class="btn primary" onclick="saveSettings()">Сохранить реквизиты</button>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Список</div>
+        <h2>Медсёстры</h2>
+        <div class="hint">ФИО для полей «От» и «Затребовал».</div>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="newNurse" placeholder="Фамилия И.О.">
+          <button class="btn" onclick="addNurse()">Добавить</button>
+        </div>
+        <div class="tag-list" id="nurseTags"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Список</div>
+        <h2>Подразделения</h2>
+        <div class="hint">От кого выписывается требование.</div>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="newPodr" placeholder="Кабинет разведения">
+          <button class="btn" onclick="addPodr()">Добавить</button>
+        </div>
+        <div class="tag-list" id="podrTags"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Список</div>
+      <h2>Сотрудники ОГФ (поле «Через»)</h2>
+      <div class="hint">ФИО для выбора в поле «Через (сотрудник ОГФ)» при выписке.</div>
+      <div style="display:flex;gap:8px">
+        <input class="inp" id="newThrough" placeholder="Фамилия И.О.">
+        <button class="btn" onclick="addThrough()">Добавить</button>
+      </div>
+      <div class="tag-list" id="throughTags"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Данные</div>
+      <h2>Резервная копия</h2>
+      <div class="hint">Сохранить или восстановить настройки и журнал (остатки не входят — их грузят заново).</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="backup()">Скачать копию</button>
+        <label class="btn">Восстановить<input type="file" accept=".json" hidden id="restoreFile"></label>
+        <button class="btn danger" onclick="wipeJournal()">Очистить журнал</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="printArea"><div class="form-doc" id="formDoc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   XLSX READER (pure JS: zip + raw inflate + xml) — tested
+   ========================================================= */
+function inflateRaw(source){
+  function Tree(){this.table=new Uint16Array(16);this.trans=new Uint16Array(288);}
+  function Data(s){this.s=s;this.i=0;this.tag=0;this.bitcount=0;this.dest=[];this.lengthTree=new Tree();this.distTree=new Tree();}
+  const sltree=new Tree(),sdtree=new Tree();
+  const length_bits=new Uint8Array(30),length_base=new Uint16Array(30);
+  const dist_bits=new Uint8Array(30),dist_base=new Uint16Array(30);
+  const clcidx=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);
+  const code_tree=new Tree(),lengths=new Uint8Array(320);
+  function bbb(b,ba,d,f){let i,s;for(i=0;i<d;++i)b[i]=0;for(i=0;i<30-d;++i)b[i+d]=(i/d)|0;for(s=f,i=0;i<30;++i){ba[i]=s;s+=1<<b[i];}}
+  function bft(lt,dt){let i;for(i=0;i<7;++i)lt.table[i]=0;lt.table[7]=24;lt.table[8]=152;lt.table[9]=112;for(i=0;i<24;++i)lt.trans[i]=256+i;for(i=0;i<144;++i)lt.trans[24+i]=i;for(i=0;i<8;++i)lt.trans[24+144+i]=280+i;for(i=0;i<112;++i)lt.trans[24+144+8+i]=144+i;for(i=0;i<5;++i)dt.table[i]=0;dt.table[5]=32;for(i=0;i<32;++i)dt.trans[i]=i;}
+  function bt(t,la,off,num){const offs=new Uint16Array(16);let i,s;for(i=0;i<16;++i)t.table[i]=0;for(i=0;i<num;++i)t.table[la[off+i]]++;t.table[0]=0;for(s=0,i=0;i<16;++i){offs[i]=s;s+=t.table[i];}for(i=0;i<num;++i)if(la[off+i])t.trans[offs[la[off+i]]++]=i;}
+  function gb(d){if(!d.bitcount--){d.tag=d.s[d.i++];d.bitcount=7;}const b=d.tag&1;d.tag>>>=1;return b;}
+  function rb(d,num,base){if(!num)return base;while(d.bitcount<24){d.tag|=d.s[d.i++]<<d.bitcount;d.bitcount+=8;}const v=d.tag&(0xffff>>>(16-num));d.tag>>>=num;d.bitcount-=num;return v+base;}
+  function ds(d,t){let sum=0,cur=0,len=0;do{cur=2*cur+gb(d);++len;sum+=t.table[len];cur-=t.table[len];}while(cur>=0);return t.trans[sum+cur];}
+  function dt2(d,lt,dt){let hlit,hdist,hclen,i,num,length;hlit=rb(d,5,257);hdist=rb(d,5,1);hclen=rb(d,4,4);for(i=0;i<19;++i)lengths[i]=0;for(i=0;i<hclen;++i)lengths[clcidx[i]]=rb(d,3,0);bt(code_tree,lengths,0,19);for(num=0;num<hlit+hdist;){const sym=ds(d,code_tree);switch(sym){case 16:{const p=lengths[num-1];for(length=rb(d,2,3);length;--length)lengths[num++]=p;break;}case 17:for(length=rb(d,3,3);length;--length)lengths[num++]=0;break;case 18:for(length=rb(d,7,11);length;--length)lengths[num++]=0;break;default:lengths[num++]=sym;}}bt(lt,lengths,0,hlit);bt(dt,lengths,hlit,hdist);}
+  function ibd(d,lt,dt){for(;;){let sym=ds(d,lt);if(sym===256)return;if(sym<256)d.dest.push(sym);else{let length,dist,offs,i;sym-=257;length=rb(d,length_bits[sym],length_base[sym]);dist=ds(d,dt);offs=d.dest.length-rb(d,dist_bits[dist],dist_base[dist]);for(i=offs;i<offs+length;++i)d.dest.push(d.dest[i]);}}}
+  function iub(d){let length,inv;d.i-=(d.bitcount>>3);d.bitcount=0;length=d.s[d.i+1];length=256*length+d.s[d.i];inv=d.s[d.i+3];inv=256*inv+d.s[d.i+2];if(length!==(~inv&0xffff))throw new Error("bad block");d.i+=4;for(let i=length;i;--i)d.dest.push(d.s[d.i++]);d.bitcount=0;}
+  bft(sltree,sdtree);bbb(length_bits,length_base,4,3);bbb(dist_bits,dist_base,2,1);length_bits[28]=0;length_base[28]=258;
+  const d=new Data(source);let bf,bt_;
+  do{bf=gb(d);bt_=rb(d,2,0);if(bt_===0)iub(d);else if(bt_===1)ibd(d,sltree,sdtree);else if(bt_===2){dt2(d,d.lengthTree,d.distTree);ibd(d,d.lengthTree,d.distTree);}else throw new Error("bad btype");}while(!bf);
+  return Uint8Array.from(d.dest);
+}
+function u8dec(u8){return new TextDecoder("utf-8").decode(u8);}
+function readZip(bytes){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let eocd=-1;for(let i=bytes.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error("Файл не похож на .xlsx");
+  const cnt=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+  const files={};
+  for(let n=0;n<cnt;n++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),comp=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);const name=u8dec(bytes.subarray(p+46,p+46+nl));files[name]={method,comp,lo};p+=46+nl+el+cl;}
+  const raw={};
+  for(const name in files){const f=files[name];const lp=f.lo;if(dv.getUint32(lp,true)!==0x04034b50)continue;const nl=dv.getUint16(lp+26,true),el=dv.getUint16(lp+28,true);const ds=lp+30+nl+el;raw[name]={method:f.method,data:bytes.subarray(ds,ds+f.comp)};}
+  return {
+    names:Object.keys(raw),
+    // inflate on demand; return null (not throw) so one broken part can't block the file
+    get(name){const e=raw[name];if(!e)return null;try{return e.method===0?e.data:inflateRaw(e.data);}catch(err){return null;}}
+  };
+}
+function colIdx(ref){let c=0;for(let i=0;i<ref.length;i++){const ch=ref.charCodeAt(i);if(ch>=65&&ch<=90)c=c*26+(ch-64);else break;}return c-1;}
+function xunesc(s){return s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(_,d)=>String.fromCharCode(+d)).replace(/&#x([0-9a-fA-F]+);/g,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/&amp;/g,"&");}
+function parseShared(xml){const r=[];if(!xml)return r;const si=/<si\b[^>]*>([\s\S]*?)<\/si>/g;let m;while((m=si.exec(xml))){let t="";const tr=/<t\b[^>]*>([\s\S]*?)<\/t>/g;let tm;while((tm=tr.exec(m[1])))t+=xunesc(tm[1]);r.push(t);}return r;}
+function parseSheet(xml,shared){
+  const rows=[];const rr=/<row\b[^>]*>([\s\S]*?)<\/row>/g;let rm;
+  while((rm=rr.exec(xml))){const cells=[];const cr=/<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/g;let cm;
+    while((cm=cr.exec(rm[1]))){const attrs=cm[1],body=cm[2]||"";const refM=/\br="([A-Z]+\d+)"/.exec(attrs);const tM=/\bt="([^"]+)"/.exec(attrs);const ci=refM?colIdx(refM[1]):cells.length;const type=tM?tM[1]:null;let val="";
+      if(type==="inlineStr"){const ir=/<t\b[^>]*>([\s\S]*?)<\/t>/g;let im;while((im=ir.exec(body)))val+=xunesc(im[1]);}
+      else{const vM=/<v\b[^>]*>([\s\S]*?)<\/v>/.exec(body);const raw=vM?vM[1]:"";if(type==="s")val=shared[+raw]!=null?shared[+raw]:"";else val=xunesc(raw);}
+      cells[ci]=val;}
+    rows.push(cells);}
+  return rows;
+}
+function readXlsx(bytes){
+  const z=readZip(bytes);
+  const get=n=>{const d=z.get(n);return d?u8dec(d):"";};
+  const shared=parseShared(get("xl/sharedStrings.xml"));
+  let path=null;
+  const wb=get("xl/workbook.xml");
+  const rels=get("xl/_rels/workbook.xml.rels");
+  const rel={};let rm;const rre=/<Relationship\b[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"[^>]*\/?>/g;while((rm=rre.exec(rels)))rel[rm[1]]=rm[2];
+  const sh=/<sheet\b[^>]*r:id="([^"]+)"/.exec(wb);
+  if(sh&&rel[sh[1]]){let t=rel[sh[1]];t=t.startsWith("/")?t.slice(1):"xl/"+t.replace(/^\.\//,"");if(z.names.indexOf(t)>=0)path=t;}
+  if(!path){const c=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();path=c[0];}
+  if(!path)throw new Error("Лист не найден в книге");
+  const sheetXml=get(path);
+  if(!sheetXml)throw new Error("Не удалось распаковать лист (bad block). Пересохраните файл в Excel как .xlsx");
+  return parseSheet(sheetXml,shared);
+}
+
+/* =========================================================
+   STATE & STORAGE
+   ========================================================= */
+const LS={stock:"treb_stock_v1",journal:"treb_journal_v1",cfg:"treb_cfg_v1"};
+const MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const DEF_CFG={
+  org:"Медицинское подразделение ТОО «Центр гематологии» город Астана",
+  pharmPrefix:"фармацевта отдела госпитальной фармации",
+  pharmacists:[],
+  prefix:"мс",
+  nextNum:1,
+  nurses:[],
+  podr:["Дневной стационар","Кабинет разведения","Кабинет разведения платный"]
+};
+let cfg=load(LS.cfg,DEF_CFG);
+// --- migrate older configs ---
+(function migrateCfg(){
+  let changed=false;
+  if(!cfg.pharmPrefix){cfg.pharmPrefix=DEF_CFG.pharmPrefix;changed=true;}
+  if(!Array.isArray(cfg.pharmacists)){
+    // derive from old single string cfg.pharm if present
+    let nm="";
+    if(cfg.pharm){const m=cfg.pharm.replace(/фармацевта отдела госпитальной фармации/i,"").trim();if(m)nm=m;}
+    cfg.pharmacists=nm?[nm]:[];changed=true;
+  }
+  if(!Array.isArray(cfg.nurses)||!cfg.nurses.length){cfg.nurses=DEF_CFG.nurses.slice();changed=true;}
+  if(changed)save(LS.cfg,cfg);
+})();
+let stock=load(LS.stock,{besplatny:null,platny:null}); // each: {loadedAt, items:[{name,unit,qty}]}
+let journal=load(LS.journal,[]);
+let pending={}; // wh -> {grid, header, name, unit, qty} during mapping
+let cart=[]; // [{name,unit,qty}]
+
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(def));}catch(e){return JSON.parse(JSON.stringify(def));}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* =========================================================
+   NAV
+   ========================================================= */
+function go(tab){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+tab));
+  if(tab==="compose")refreshCompose();
+  if(tab==="journal")renderJournal();
+  window.scrollTo(0,0);
+}
+document.getElementById("tabs").addEventListener("click",e=>{if(e.target.dataset.tab)go(e.target.dataset.tab);});
+
+/* =========================================================
+   STOCK LOADING
+   ========================================================= */
+["besplatny","platny"].forEach(wh=>{
+  const drop=document.getElementById("drop-"+wh);
+  const input=drop.querySelector("input[type=file]");
+  input.addEventListener("change",e=>{if(e.target.files[0])handleFile(wh,e.target.files[0]);});
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("live");}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("live");}));
+  drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)handleFile(wh,f);});
+});
+
+function handleFile(wh,file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      const grid=readXlsx(new Uint8Array(fr.result));
+      if(!grid||!grid.length)throw new Error("Пустой лист — нет данных");
+      startMapping(wh,grid);
+    }catch(err){
+      const box=document.getElementById("map-"+wh);
+      if(box)box.innerHTML=`<div class="warn-line" style="margin-top:14px"><span>⚠</span><div><b>Не удалось прочитать файл.</b><br>${esc(err.message)}<br><span style="color:var(--muted)">Файл: ${esc(file.name)}</span></div></div>`;
+      toast("Ошибка чтения файла: "+err.message);
+    }
+  };
+  fr.onerror=()=>{const box=document.getElementById("map-"+wh);if(box)box.innerHTML=`<div class="warn-line" style="margin-top:14px"><span>⚠</span><div>Не удалось открыть файл</div></div>`;};
+  fr.readAsArrayBuffer(file);
+}
+
+function colLabels(grid,hdr){
+  const r1=grid[hdr]||[], r2=grid[hdr+1]||[];
+  // sub-header row present if the next row holds Кол-во/Сумма style tokens
+  const isSub=r2.some(c=>c&&/^(кол-?во|сумма|количеств|стоимост)\.?$/i.test((""+c).trim()));
+  const maxc=Math.max(r1.length,r2.length,...grid.slice(hdr,hdr+4).map(r=>r.length));
+  const labels=[]; let fill="";
+  for(let c=0;c<maxc;c++){
+    let top=(r1[c]!=null?(""+r1[c]).trim():"");
+    if(top)fill=top;
+    const sub=isSub?(r2[c]!=null?(""+r2[c]).trim():""):"";
+    labels[c]= sub ? ((fill?fill+" · ":"")+sub) : top;
+  }
+  return {labels,isSub,dataStart:hdr+(isSub?2:1)};
+}
+function detect(grid){
+  let hdr=0;
+  for(let i=0;i<Math.min(grid.length,40);i++){
+    if((grid[i]||[]).some(c=>c&&/номенклат/i.test(c))){hdr=i;break;}
+  }
+  return {hdr,...detectCols(grid,hdr)};
+}
+function detectCols(grid,hdr){
+  const {labels,dataStart}=colLabels(grid,hdr);
+  const first=re=>{for(let c=0;c<labels.length;c++)if(labels[c]&&re.test(labels[c]))return c;return -1;};
+  const last=re=>{let r=-1;for(let c=0;c<labels.length;c++)if(labels[c]&&re.test(labels[c]))r=c;return r;};
+  let nameC=first(/номенклат|наименован/i); if(nameC<0)nameC=0;
+  let unitC=first(/ед.*изм|единиц/i);
+  // quantity: prefer "конечный остаток ... кол-во", never "сумма"
+  let qtyC=first(/(конечн|кон\.|исход).*остаток.*кол|остаток.*(конечн|кон\.|исход).*кол/i);
+  if(qtyC<0)qtyC=last(/(конечн|кон\.|исход).*кол-?во/i);
+  if(qtyC<0){for(let c=labels.length-1;c>=0;c--){const l=labels[c]||"";if(/кол-?во|количеств/i.test(l)&&!/сумм|стоимост|цена/i.test(l)){qtyC=c;break;}}}
+  if(qtyC<0){for(let c=labels.length-1;c>=0;c--){const l=labels[c]||"";if(/остаток/i.test(l)&&!/сумм|стоимост|цена/i.test(l)){qtyC=c;break;}}}
+  if(qtyC<0)qtyC=labels.length-1;
+  return {nameC,unitC,qtyC,labels,dataStart};
+}
+
+const lastGrid={}; // wh -> grid (in-memory, for re-mapping)
+function startMapping(wh,grid){
+  lastGrid[wh]=grid;
+  const d=detect(grid);
+  pending[wh]={grid,...d};
+  renderMapping(wh);
+}
+
+function colOptions(labels,sel,allowNone){
+  let html="";
+  if(allowNone)html+=`<option value="-1" ${sel===-1?"selected":""}>— нет —</option>`;
+  for(let c=0;c<labels.length;c++){
+    const label=(labels[c]||"").trim()||("столбец "+String.fromCharCode(65+(c%26)));
+    html+=`<option value="${c}" ${sel===c?"selected":""}>${esc(label.slice(0,40))}</option>`;
+  }
+  return html;
+}
+
+function renderMapping(wh){
+  const P=pending[wh];if(!P)return;
+  const labels=P.labels||colLabels(P.grid,P.hdr).labels;
+  const prevRows=P.grid.slice(0,Math.min(P.grid.length,14));
+  let prev="<div class='preview-wrap'><table class='prev'>";
+  prevRows.forEach((r,ri)=>{
+    prev+="<tr"+(ri===P.hdr?" class='hdr'":"")+">";
+    const maxc=Math.max(...prevRows.map(x=>x.length));
+    for(let c=0;c<maxc;c++)prev+="<td>"+esc((r[c]||"").toString().slice(0,24))+"</td>";
+    prev+="</tr>";
+  });
+  prev+="</table></div>";
+  const box=document.getElementById("map-"+wh);
+  box.innerHTML=`
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+      <div class="eyebrow">Сопоставление столбцов</div>
+      ${prev}
+      <div class="map-row">
+        <label class="fld"><span>Строка заголовков</span>
+          <select class="inp" id="m-hdr-${wh}" onchange="rehdr('${wh}')">${P.grid.slice(0,30).map((_,i)=>`<option value="${i}" ${i===P.hdr?"selected":""}>строка ${i+1}</option>`).join("")}</select></label>
+        <label class="fld"><span>Наименование</span><select class="inp" id="m-name-${wh}">${colOptions(labels,P.nameC,false)}</select></label>
+        <label class="fld"><span>Ед. изм.</span><select class="inp" id="m-unit-${wh}">${colOptions(labels,P.unitC,true)}</select></label>
+        <label class="fld"><span>Количество (Кол-во, не Сумма!)</span><select class="inp" id="m-qty-${wh}">${colOptions(labels,P.qtyC,false)}</select></label>
+      </div>
+      <div style="margin:8px 0 12px;font-size:12.5px;color:var(--muted)">Выбран столбец количества: «${esc((labels[P.qtyC]||"").slice(0,40))}»</div>
+      <button class="btn primary sm" onclick="confirmMapping('${wh}')">Загрузить остатки</button>
+      <button class="btn sm" onclick="cancelMapping('${wh}')">Отмена</button>
+    </div>`;
+}
+function rehdr(wh){const P=pending[wh];P.hdr=+document.getElementById("m-hdr-"+wh).value;Object.assign(P,detectCols(P.grid,P.hdr));renderMapping(wh);}
+function cancelMapping(wh){delete pending[wh];document.getElementById("map-"+wh).innerHTML="";}
+
+function toNum(v){if(v==null)return 0;const s=(""+v).replace(/\s/g,"").replace(/\u00a0/g,"").replace(",",".");const n=parseFloat(s);return isNaN(n)?0:n;}
+
+function confirmMapping(wh){
+  const P=pending[wh];if(!P)return;
+  const hdr=+document.getElementById("m-hdr-"+wh).value;
+  const nameC=+document.getElementById("m-name-"+wh).value;
+  const unitC=+document.getElementById("m-unit-"+wh).value;
+  const qtyC=+document.getElementById("m-qty-"+wh).value;
+  const start=P.dataStart||(hdr+1);
+  const items=[];
+  for(let i=start;i<P.grid.length;i++){
+    const row=P.grid[i];if(!row)continue;
+    const name=(row[nameC]||"").toString().trim();
+    if(!name)continue;
+    if(/^(итог|итого|всего|оборот|кол-?во|сумма|количеств|стоимост)\.?$/i.test(name))continue;
+    const unit=unitC>=0?(row[unitC]||"").toString().trim():"";
+    const qty=toNum(row[qtyC]);
+    items.push({name,unit,qty});
+  }
+  if(!items.length){toast("Не найдено ни одной позиции — проверьте столбцы");return;}
+  stock[wh]={loadedAt:Date.now(),items,qtyLabel:(P.labels&&P.labels[qtyC])||""};
+  save(LS.stock,stock);
+  delete pending[wh];
+  document.getElementById("map-"+wh).innerHTML="";
+  renderStock();
+  const susp=looksLikeSum(items);
+  toast((wh==="besplatny"?"Бесплатный":"Платный")+" склад: загружено "+items.length+" позиций");
+  if(susp)setTimeout(()=>toast("⚠ Похоже на суммы, а не количество — проверьте столбец"),2300);
+}
+
+function looksLikeSum(items){
+  const nz=items.filter(x=>x.qty>0);
+  if(!nz.length)return false;
+  const frac=nz.filter(x=>!Number.isInteger(x.qty)).length;
+  const big=nz.filter(x=>x.qty>=100000).length;
+  return (frac/nz.length>0.3)||(big>0);
+}
+
+function renderStock(){
+  ["besplatny","platny"].forEach(wh=>{
+    const s=stock[wh];
+    const lab=document.getElementById("loaded-"+wh);
+    const sum=document.getElementById("sum-"+wh);
+    if(s){
+      lab.textContent="обновлено "+fmtDateTime(s.loadedAt);
+      const inStock=s.items.filter(x=>x.qty>0).length;
+      const susp=looksLikeSum(s.items);
+      const remap=lastGrid[wh]?`<button class="btn sm" onclick="renderMapping_re('${wh}')">Изменить столбец</button>`:"";
+      sum.innerHTML=`<div class="summary-box" style="margin-top:14px">
+        <div class="row"><span>Всего позиций</span><b>${s.items.length}</b></div>
+        <div class="row"><span>С остатком &gt; 0</span><b>${inStock}</b></div>
+        ${s.qtyLabel?`<div class="row"><span>Столбец количества</span><b style="max-width:55%;text-align:right">${esc(s.qtyLabel.slice(0,40))}</b></div>`:""}
+        </div>
+        ${susp?`<div class="warn-line"><span>⚠</span><div>Числа похожи на <b>суммы</b>, а не количество. ${lastGrid[wh]?`Нажмите «Изменить столбец»`:`Удалите остатки и загрузите файл`} и выберите столбец «Кол-во».</div></div>`:""}
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${remap}<button class="btn sm danger" onclick="clearStock('${wh}')">Удалить остатки</button></div>`;
+    }else{lab.textContent="не загружен";sum.innerHTML="";}
+  });
+  const anyLoaded=!!(stock.besplatny||stock.platny);
+  const cab=document.getElementById("btnClearAll");
+  if(cab)cab.style.display=anyLoaded?"inline-flex":"none";
+}
+function renderMapping_re(wh){
+  if(!lastGrid[wh])return;
+  const d=detect(lastGrid[wh]);
+  pending[wh]={grid:lastGrid[wh],...d};
+  renderMapping(wh);
+  document.getElementById("map-"+wh).scrollIntoView({behavior:"smooth",block:"center"});
+}
+function clearStock(wh){
+  const nm=wh==="besplatny"?"Бесплатный":"Платный";
+  if(!confirm("Удалить остатки склада «"+nm+"»?"))return;
+  stock[wh]=null; delete lastGrid[wh]; delete pending[wh];
+  document.getElementById("map-"+wh).innerHTML="";
+  save(LS.stock,stock); renderStock(); refreshCompose();
+  toast(nm+" склад: остатки удалены");
+}
+function clearAllStock(){
+  if(!confirm("Удалить остатки ОБОИХ складов?"))return;
+  stock={besplatny:null,platny:null};
+  ["besplatny","platny"].forEach(wh=>{delete lastGrid[wh];delete pending[wh];document.getElementById("map-"+wh).innerHTML="";});
+  save(LS.stock,stock); renderStock(); refreshCompose();
+  toast("Остатки удалены — можно загрузить заново");
+}
+
+/* =========================================================
+   UNIFIED NOMENCLATURE
+   ========================================================= */
+function norm(s){return s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();}
+function unified(){
+  const map=new Map();
+  ["besplatny","platny"].forEach(wh=>{
+    const s=stock[wh];if(!s)return;
+    s.items.forEach(it=>{
+      const k=norm(it.name);
+      if(!map.has(k))map.set(k,{name:it.name,unit:it.unit||"",besplatny:0,platny:0});
+      const e=map.get(k);
+      e[wh]=it.qty;
+      if(!e.unit&&it.unit)e.unit=it.unit;
+    });
+  });
+  return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+}
+
+/* =========================================================
+   COMPOSE
+   ========================================================= */
+function refreshCompose(){
+  const has=stock.besplatny||stock.platny;
+  document.getElementById("noStockWarn").style.display=has?"none":"block";
+  document.getElementById("composeBody").style.display=has?"block":"none";
+  if(!has)return;
+  // selects
+  const podrSel=document.getElementById("cPodr");
+  podrSel.innerHTML=cfg.podr.map(p=>`<option>${esc(p)}</option>`).join("");
+  const nurseSel=document.getElementById("cNurse");
+  nurseSel.innerHTML=cfg.nurses.map(n=>`<option>${esc(n)}</option>`).join("");
+  const thrSel=document.getElementById("cThrough");
+  thrSel.innerHTML=(cfg.pharmacists||[]).map(n=>`<option>${esc(n)}</option>`).join("");
+  if(!document.getElementById("cDate").value)document.getElementById("cDate").value=todayISO();
+  document.getElementById("numHint").textContent="№ "+cfg.nextNum+" · присваивается при сохранении";
+  lastSklad=document.getElementById("cSklad").value;
+  renderPicker();
+  renderCart();
+}
+
+function cartQty(name){const k=norm(name);const c=cart.find(x=>norm(x.name)===k);return c?c.qty:"";}
+function skladItems(wh){
+  const s=stock[wh];
+  if(!s)return null;
+  return s.items.map(it=>({name:it.name,unit:it.unit||"",qty:it.qty})).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+}
+let lastSklad="besplatny";
+function onSkladChange(){
+  const sel=document.getElementById("cSklad");
+  const nw=sel.value;
+  if(cart.length && nw!==lastSklad){
+    if(!confirm("Склад требования изменится на «"+(nw==="platny"?"Платный":"Бесплатный")+"». Состав текущего требования очистится. Продолжить?")){
+      sel.value=lastSklad; return;
+    }
+    cart=[]; renderCart();
+  }
+  lastSklad=nw;
+  renderPicker();
+}
+function renderPicker(){
+  const q=norm(document.getElementById("cSearch").value||"");
+  const sklad=document.getElementById("cSklad").value; // besplatny | platny
+  const box=document.getElementById("picker");
+  const label=sklad==="platny"?"Платный склад":"Бесплатный склад";
+  const all=skladItems(sklad);
+  if(all===null){
+    box.innerHTML=`<div class="empty-note">Остатки склада «${label}» не загружены.<br>Загрузите их на вкладке «Остатки складов».</div>`;box._list=[];return;
+  }
+  const list=all.filter(it=>!q||norm(it.name).includes(q)).slice(0,600);
+  if(!list.length){box.innerHTML=`<div class="empty-note">На складе «${label}» ничего не найдено</div>`;box._list=[];return;}
+  const hcls=sklad==="platny"?"paid-h":"free-h";
+  const cz=sklad==="platny"?"paid":"free";
+  const head=`<thead><tr>
+      <th class="nmh">Наименование ЛС и МИ</th>
+      <th class="${hcls}">В наличии · ${label}</th>
+      <th>Количество<br>запрашиваемое</th>
+    </tr></thead>`;
+  const rows=list.map((it,i)=>{
+    const zc=it.qty>0?cz:"zero";
+    const cur=cartQty(it.name);
+    return `<tr${cur?' class="picked"':''}>
+      <td class="nm">${esc(it.name)}<small>ед. изм.: ${esc(it.unit||"—")}</small></td>
+      <td class="stk ${zc}">${fmtQty(it.qty)}</td>
+      <td class="req"><input type="number" min="0" step="1" id="q-${i}" placeholder="0" value="${cur!==""?cur:""}" oninput="setReq(${i},this.value)"></td>
+    </tr>`;
+  }).join("");
+  box.innerHTML=`<table class="pick">${head}<tbody>${rows}</tbody></table>`;
+  box._list=list;
+}
+function setReq(i,val){
+  const it=document.getElementById("picker")._list[i];
+  if(!it)return;
+  const q=toNum(val);
+  const k=norm(it.name);
+  const idx=cart.findIndex(c=>norm(c.name)===k);
+  if(q>0){ if(idx>=0)cart[idx].qty=q; else cart.push({name:it.name,unit:it.unit,qty:q}); }
+  else { if(idx>=0)cart.splice(idx,1); }
+  // mark row as picked without rebuilding (keep input focus)
+  const inp=document.getElementById("q-"+i);
+  if(inp&&inp.closest("tr"))inp.closest("tr").classList.toggle("picked",q>0);
+  renderCart();
+}
+function renderCart(){
+  const tb=document.getElementById("composeRows");
+  const empty=document.getElementById("composeEmpty");
+  const tbl=document.getElementById("composeTbl");
+  if(!cart.length){empty.style.display="block";tbl.style.display="none";}
+  else{empty.style.display="none";tbl.style.display="table";}
+  tb.innerHTML=cart.map((c,i)=>`<tr>
+    <td>${i+1}</td>
+    <td>${esc(c.name)}</td>
+    <td>${esc(c.unit||"")}</td>
+    <td class="num"><input class="q" type="number" min="0" step="1" value="${c.qty}" onchange="editQty(${i},this.value)"></td>
+    <td><button class="x-btn" onclick="rmCart(${i})">×</button></td>
+  </tr>`).join("");
+  const totalQ=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById("composeSummary").innerHTML=
+    `<div class="row"><span>Позиций</span><b>${cart.length}</b></div>
+     <div class="row"><span>Суммарное количество</span><b>${fmtQty(totalQ)}</b></div>`;
+  document.getElementById("btnSavePrint").disabled=!cart.length;
+}
+function editQty(i,v){cart[i].qty=toNum(v);if(cart[i].qty<=0)cart.splice(i,1);renderCart();renderPicker();}
+function rmCart(i){cart.splice(i,1);renderCart();renderPicker();}
+function resetCompose(ask){
+  if(ask&&cart.length&&!confirm("Очистить состав требования?"))return;
+  cart=[];
+  document.getElementById("composeTitle").textContent="Новое требование";
+  renderCart();refreshCompose();
+}
+
+function saveAndPrint(){
+  if(!cart.length)return;
+  const num=cfg.nextNum;
+  const rec={
+    num, date:document.getElementById("cDate").value,
+    podr:document.getElementById("cPodr").value,
+    sklad:document.getElementById("cSklad").value,
+    nurse:document.getElementById("cNurse").value,
+    osn:document.getElementById("cOsn").value,
+    cherez:document.getElementById("cThrough").value, pharmPrefix:cfg.pharmPrefix,
+    org:cfg.org, prefix:cfg.prefix,
+    items:cart.map(c=>({name:c.name,unit:c.unit,qty:c.qty})),
+    printed:true, createdAt:Date.now()
+  };
+  journal.unshift(rec);
+  cfg.nextNum=num+1; save(LS.cfg,cfg);
+  save(LS.journal,journal);
+  buildForm(rec);
+  window.print();
+  toast("Требование № "+num+" сохранено и заблокировано");
+  cart=[];
+  document.getElementById("composeTitle").textContent="Новое требование";
+  renderCart();refreshCompose();
+}
+
+/* =========================================================
+   PRINT FORM
+   ========================================================= */
+/* ===== QR CODE GENERATOR (validated) ===== */
+// ===== Pure-JS QR Code encoder (byte mode, EC level M, versions 1..10) =====
+const QR=(function(){
+  // GF(256), primitive 0x11d
+  const EXP=new Uint8Array(512), LOG=new Uint8Array(256);
+  (function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d;}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];})();
+  function gmul(a,b){return (a===0||b===0)?0:EXP[LOG[a]+LOG[b]];}
+  function rsGen(n){let g=[1];for(let i=0;i<n;i++){const ng=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=gmul(g[j],EXP[i]);}g=ng;}return g;}
+  function rsEnc(data,n){const gen=rsGen(n);const res=data.concat(new Array(n).fill(0));for(let i=0;i<data.length;i++){const c=res[i];if(c)for(let j=0;j<gen.length;j++)res[i+j]^=gmul(gen[j],c);}return res.slice(data.length);}
+
+  // EC table for level M: [ecPerBlock, [ [count,dataPerBlock], ... ] ]
+  const ECM={
+    1:[10,[[1,16]]], 2:[16,[[1,28]]], 3:[26,[[1,44]]], 4:[18,[[2,32]]],
+    5:[24,[[2,43]]], 6:[16,[[4,27]]], 7:[18,[[4,31]]], 8:[22,[[2,38],[2,39]]],
+    9:[22,[[3,36],[2,37]]], 10:[26,[[4,43],[1,44]]]
+  };
+  function dataCodewords(v){const [ec,grp]=ECM[v];let n=0;grp.forEach(([c,d])=>n+=c*d);return n;}
+
+  // alignment pattern centers
+  const ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  // version info (v7..10), 18 bits
+  const VERINFO={7:0x07C94,8:0x085BC,9:0x09A99,10:0x0A4D3};
+
+  function utf8(str){const out=[];for(let i=0;i<str.length;i++){let c=str.charCodeAt(i);if(c<0x80)out.push(c);else if(c<0x800){out.push(0xC0|(c>>6),0x80|(c&0x3F));}else if(c>=0xD800&&c<0xDC00){const c2=str.charCodeAt(++i);const cp=0x10000+((c-0xD800)<<10)+(c2-0xDC00);out.push(0xF0|(cp>>18),0x80|((cp>>12)&0x3F),0x80|((cp>>6)&0x3F),0x80|(cp&0x3F));}else{out.push(0xE0|(c>>12),0x80|((c>>6)&0x3F),0x80|(c&0x3F));}}return out;}
+
+  function chooseVersion(byteLen){
+    for(let v=1;v<=10;v++){
+      const cap=dataCodewords(v);
+      const countBits=v<=9?8:16;
+      const need=4+countBits+byteLen*8; // mode+count+data bits
+      if(need<=cap*8) return v;
+    }
+    return -1;
+  }
+
+  function buildData(bytes,v){
+    const cap=dataCodewords(v)*8;
+    const bits=[];
+    const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1);};
+    push(0b0100,4); // byte mode
+    push(bytes.length, v<=9?8:16);
+    bytes.forEach(b=>push(b,8));
+    // terminator
+    let term=Math.min(4,cap-bits.length); for(let i=0;i<term;i++)bits.push(0);
+    // pad to byte boundary
+    while(bits.length%8)bits.push(0);
+    // pad bytes
+    const pad=[0xEC,0x11];let pi=0;
+    while(bits.length<cap){push(pad[pi%2],8);pi++;}
+    // to codewords
+    const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b);}
+    return cw;
+  }
+
+  function interleave(cw,v){
+    const [ecLen,grp]=ECM[v];
+    const blocks=[]; let idx=0;
+    grp.forEach(([cnt,dlen])=>{for(let b=0;b<cnt;b++){const d=cw.slice(idx,idx+dlen);idx+=dlen;blocks.push({d,e:rsEnc(d,ecLen)});}});
+    const maxD=Math.max(...blocks.map(b=>b.d.length));
+    const out=[];
+    for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b.d.length)out.push(b.d[i]);});
+    for(let i=0;i<ecLen;i++)blocks.forEach(b=>out.push(b.e[i]));
+    return out;
+  }
+
+  // matrix build
+  function makeMatrix(v){
+    const n=v*4+17;
+    const m=Array.from({length:n},()=>new Array(n).fill(null)); // null=empty
+    const res=Array.from({length:n},()=>new Array(n).fill(false)); // reserved (function)
+    function set(r,c,val){m[r][c]=val?1:0;res[r][c]=true;}
+    function finder(r,c){for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){const rr=r+dr,cc=c+dc;if(rr<0||cc<0||rr>=n||cc>=n)continue;const inRing=(dr>=0&&dr<=6&&dc>=0&&dc<=6);let val=false;if(inRing){const onBorder=(dr===0||dr===6||dc===0||dc===6);const inCenter=(dr>=2&&dr<=4&&dc>=2&&dc<=4);val=onBorder||inCenter;}set(rr,cc,val);}}
+    finder(0,0);finder(0,n-7);finder(n-7,0);
+    // timing
+    for(let i=8;i<n-8;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+    // alignment
+    const ac=ALIGN[v];
+    for(let i=0;i<ac.length;i++)for(let j=0;j<ac.length;j++){const r=ac[i],c=ac[j];if((r<=7&&c<=7)||(r<=7&&c>=n-8)||(r>=n-8&&c<=7))continue;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const onBorder=(Math.abs(dr)===2||Math.abs(dc)===2);const center=(dr===0&&dc===0);set(r+dr,c+dc,onBorder||center);}}
+    // dark module
+    set(n-8,8,true);
+    // reserve format areas
+    for(let i=0;i<9;i++){if(!res[8][i])set(8,i,false);if(!res[i][8])set(i,8,false);}
+    for(let i=0;i<8;i++){if(!res[8][n-1-i])set(8,n-1-i,false);if(!res[n-1-i][8])set(n-1-i,8,false);}
+    // reserve version info
+    if(v>=7){for(let i=0;i<6;i++)for(let j=0;j<3;j++){set(i,n-11+j,false);set(n-11+j,i,false);}}
+    return {m,res,n};
+  }
+
+  function placeData(M,bytes){
+    const {m,res,n}=M;
+    const bits=[];bytes.forEach(b=>{for(let i=7;i>=0;i--)bits.push((b>>i)&1);});
+    let bi=0;
+    for(let right=n-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<n;vert++){
+        for(let j=0;j<2;j++){
+          const x=right-j;
+          const upward=((right+1)&2)===0;
+          const y=upward?(n-1-vert):vert;
+          if(!res[y][x]) m[y][x]= bi<bits.length?bits[bi++]:0;
+        }
+      }
+    }
+  }
+
+  function maskFn(p){return [
+    (r,c)=>(r+c)%2===0,
+    (r,c)=>r%2===0,
+    (r,c)=>c%3===0,
+    (r,c)=>(r+c)%3===0,
+    (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
+    (r,c)=>((r*c)%2)+((r*c)%3)===0,
+    (r,c)=>(((r*c)%2)+((r*c)%3))%2===0,
+    (r,c)=>(((r+c)%2)+((r*c)%3))%2===0
+  ][p];}
+
+  function applyMask(M,p){const {m,res,n}=M;const f=maskFn(p);const out=m.map(r=>r.slice());for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!res[r][c]&&f(r,c))out[r][c]^=1;}return out;}
+
+  function fmtBits(ec,mask){ // ec: M=0b00; standard EC bits: M=0
+    const ecBits={L:0b01,M:0b00,Q:0b11,H:0b10}[ec];
+    let data=(ecBits<<3)|mask; // 5 bits
+    let d=data<<10;
+    const g=0b10100110111;
+    for(let i=14;i>=10;i--){if((d>>i)&1)d^=g<<(i-10);}
+    let bits=((data<<10)|d)^0b101010000010010;
+    return bits; // 15 bits
+  }
+  function placeFormat(grid,res,n,ec,mask){
+    const bits=fmtBits(ec,mask);
+    const get=i=>(bits>>i)&1;
+    // around top-left
+    for(let i=0;i<=5;i++)grid[8][i]=get(i);
+    grid[8][7]=get(6);grid[8][8]=get(7);grid[7][8]=get(8);
+    for(let i=9;i<=14;i++)grid[14-i][8]=get(i);
+    // around top-right / bottom-left
+    for(let i=0;i<=7;i++)grid[n-1-i][8]=get(i);
+    for(let i=8;i<=14;i++)grid[8][n-15+i]=get(i);
+    grid[n-8][8]=1; // dark
+  }
+  function placeVersion(grid,n,v){
+    if(v<7)return;const bits=VERINFO[v];
+    for(let i=0;i<18;i++){const b=(bits>>i)&1;const r=Math.floor(i/3),c=i%3;grid[r][n-11+c]=b;grid[n-11+c][r]=b;}
+  }
+
+  function penalty(g,n){
+    let p=0;
+    // rule 1: runs >=5
+    for(let r=0;r<n;r++){let run=1;for(let c=1;c<n;c++){if(g[r][c]===g[r][c-1]){run++;}else{if(run>=5)p+=3+(run-5);run=1;}}if(run>=5)p+=3+(run-5);}
+    for(let c=0;c<n;c++){let run=1;for(let r=1;r<n;r++){if(g[r][c]===g[r-1][c]){run++;}else{if(run>=5)p+=3+(run-5);run=1;}}if(run>=5)p+=3+(run-5);}
+    // rule 2: 2x2 blocks
+    for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){const v=g[r][c];if(v===g[r][c+1]&&v===g[r+1][c]&&v===g[r+1][c+1])p+=3;}
+    // rule 3: finder-like patterns
+    const pat1=[1,0,1,1,1,0,1,0,0,0,0],pat2=[0,0,0,0,1,0,1,1,1,0,1];
+    function match(arr,i){for(let k=0;k<11;k++)if(arr[i+k]!==pat1[k])return false;return true;}
+    function match2(arr,i){for(let k=0;k<11;k++)if(arr[i+k]!==pat2[k])return false;return true;}
+    for(let r=0;r<n;r++){const row=g[r];for(let c=0;c<=n-11;c++){if(match(row,c)||match2(row,c))p+=40;}}
+    for(let c=0;c<n;c++){const col=[];for(let r=0;r<n;r++)col.push(g[r][c]);for(let r=0;r<=n-11;r++){if(match(col,r)||match2(col,r))p+=40;}}
+    // rule 4: dark ratio
+    let dark=0;for(let r=0;r<n;r++)for(let c=0;c<n;c++)dark+=g[r][c];const ratio=dark/(n*n)*100;p+=Math.floor(Math.abs(ratio-50)/5)*10;
+    return p;
+  }
+
+  function encode(str){
+    const bytes=utf8(str);
+    const v=chooseVersion(bytes.length);
+    if(v<0)throw new Error("Слишком длинный текст для QR");
+    const cw=interleave(buildData(bytes,v),v);
+    const M=makeMatrix(v);
+    placeData(M,cw);
+    // try all masks, pick lowest penalty
+    let best=null,bestP=Infinity,bestMask=0;
+    for(let p=0;p<8;p++){
+      const grid=applyMask(M,p);
+      placeFormat(grid,M.res,M.n,"M",p);
+      placeVersion(grid,M.n,v);
+      const pen=penalty(grid,M.n);
+      if(pen<bestP){bestP=pen;best=grid;bestMask=p;}
+    }
+    return {modules:best,size:M.n,version:v,mask:bestMask};
+  }
+  return {encode};
+})();
+
+
+function qrSVG(text,mod){
+  mod=mod||3;
+  let q;
+  try{q=QR.encode(text);}catch(e){try{q=QR.encode((text||"").slice(0,70));}catch(_){return "";}}
+  const n=q.size,quiet=4,dim=(n+quiet*2)*mod;
+  let path="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.modules[r][c])path+=`M${(c+quiet)*mod} ${(r+quiet)*mod}h${mod}v${mod}h-${mod}z`;
+  return `<svg class="qr" width="${dim}" height="${dim}" viewBox="0 0 ${dim} ${dim}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+}
+
+function ruDate(iso){
+  if(!iso)return "";
+  const [y,m,d]=iso.split("-").map(Number);
+  return `«${String(d).padStart(2,"0")}» ${MONTHS[m-1]} ${y} г`;
+}
+function buildForm(rec){
+  const rows=rec.items.map((it,i)=>`<tr>
+    <td>${i+1}</td><td class="left">${esc(it.name)}</td><td>${esc(it.unit||"")}</td>
+    <td>${fmtQty(it.qty)}</td><td></td></tr>`).join("");
+  const skladTxt=rec.sklad==="platny"?"платный":"бесплатный";
+  document.getElementById("formDoc").innerHTML=`
+    <div class="org-row">
+      <div class="org">${esc(rec.org)}</div>
+      <div class="podr">${esc(rec.podr)}</div>
+    </div>
+    <div class="ttl">ТРЕБОВАНИЕ № ${rec.num} от ${ruDate(rec.date)}</div>
+    <div class="meta">
+      <p><b>От:</b> ${esc(rec.prefix)} <b>${esc(rec.nurse)}</b></p>
+      <p><b>Через:</b> ${esc(rec.cherez?((rec.pharmPrefix?rec.pharmPrefix+" ":"")+rec.cherez):(rec.pharm||""))}</p>
+      <p><b>Основание:</b> <u>${esc(rec.osn)}</u></p>
+      <p><b>Склад аптеки:</b> ${skladTxt}</p>
+    </div>
+    <table>
+      <thead>
+        <tr><td rowspan="2"><b>№<br>п/п</b></td><td rowspan="2"><b>Наименование ЛС и МИ<br>(дозировка, фасовка)</b></td>
+        <td rowspan="2"><b>Ед<br>изм</b></td><td colspan="2"><b>Количество</b></td></tr>
+        <tr><td><b>Затребовано</b></td><td><b>Отпущено</b></td></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="sign-row">
+      <div class="sign"><b>Затребовал:</b> ${esc(rec.prefix)} <b>${esc(rec.nurse)}</b></div>
+      <div class="qr-sign">${qrSVG(qrPayload(rec),2)}<div class="qr-cap">Электронная подпись</div></div>
+    </div>`;
+}
+function qrPayload(rec){
+  const skladTxt=rec.sklad==="platny"?"платный":"бесплатный";
+  return `№${rec.num} ${ruShort(rec.date)} | ${rec.prefix} ${rec.nurse} | ${rec.podr} | склад ${skladTxt} | поз.${rec.items.length}`;
+}
+function ruShort(iso){if(!iso)return"";const[y,m,d]=iso.split("-");return d+"."+m+"."+y;}
+
+/* =========================================================
+   JOURNAL
+   ========================================================= */
+function renderJournal(){
+  const box=document.getElementById("journalList");
+  if(!journal.length){box.innerHTML=`<div class="empty-state"><div class="big">Журнал пуст</div><div>Сохранённые требования появятся здесь</div></div>`;return;}
+  box.innerHTML=journal.map((j)=>`<div class="jrow">
+    <div class="jnum">№${j.num}</div>
+    <div class="jmeta">
+      <div>${esc(j.podr)} → склад ${j.sklad==="platny"?"платный":"бесплатный"} · ${j.items.length} поз. <span class="lock">🔒 распечатано</span></div>
+      <div class="t">${ruDate(j.date)} · ${esc(j.prefix)} ${esc(j.nurse)}</div>
+    </div>
+    <button class="btn sm" onclick="reprint(${j.num})">Печать</button>
+    <button class="btn sm" onclick="repeatReq(${j.num})">Повторить</button>
+  </div>`).join("");
+}
+function reprint(num){const j=journal.find(x=>x.num===num);if(!j)return;buildForm(j);window.print();}
+function repeatReq(num){
+  const j=journal.find(x=>x.num===num);if(!j)return;
+  cart=j.items.map(it=>({name:it.name,unit:it.unit,qty:it.qty}));
+  go("compose");
+  setTimeout(()=>{
+    document.getElementById("cPodr").value=j.podr;
+    document.getElementById("cSklad").value=j.sklad; lastSklad=j.sklad;
+    if([...document.getElementById("cNurse").options].some(o=>o.value===j.nurse))document.getElementById("cNurse").value=j.nurse;
+    document.getElementById("cDate").value=todayISO();
+    renderCart();renderPicker();
+    toast("Скопировано в новое требование — будет № "+cfg.nextNum);
+  },50);
+}
+function wipeJournal(){if(!confirm("Очистить ВЕСЬ журнал? Действие только для настройки/тестов и необратимо."))return;if(!confirm("Точно удалить все записи журнала?"))return;journal=[];save(LS.journal,journal);renderJournal();toast("Журнал очищен");}
+
+function exportJournalCSV(){
+  if(!journal.length){toast("Журнал пуст");return;}
+  let csv="№;Дата;Подразделение;Склад;Медсестра;Наименование;Ед;Затребовано\n";
+  journal.slice().reverse().forEach(j=>{
+    j.items.forEach(it=>{
+      csv+=[j.num,j.date,j.podr,j.sklad==="platny"?"платный":"бесплатный",j.nurse,'"'+it.name.replace(/"/g,'""')+'"',it.unit,it.qty].join(";")+"\n";
+    });
+  });
+  downloadBlob("\ufeff"+csv,"журнал_требований.csv","text/csv");
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function renderSettings(){
+  document.getElementById("sOrg").value=cfg.org;
+  document.getElementById("sPharmPrefix").value=cfg.pharmPrefix||"";
+  document.getElementById("sNextNum").value=cfg.nextNum;
+  document.getElementById("sPrefix").value=cfg.prefix;
+  renderTags();
+}
+function renderTags(){
+  document.getElementById("nurseTags").innerHTML=cfg.nurses.map((n,i)=>`<span class="tag">${esc(n)}<button onclick="rmNurse(${i})">×</button></span>`).join("")||"<span style='color:var(--muted);font-size:13px'>пусто</span>";
+  document.getElementById("podrTags").innerHTML=cfg.podr.map((n,i)=>`<span class="tag">${esc(n)}<button onclick="rmPodr(${i})">×</button></span>`).join("")||"<span style='color:var(--muted);font-size:13px'>пусто</span>";
+  const tt=document.getElementById("throughTags");
+  if(tt)tt.innerHTML=(cfg.pharmacists||[]).map((n,i)=>`<span class="tag">${esc(n)}<button onclick="rmThrough(${i})">×</button></span>`).join("")||"<span style='color:var(--muted);font-size:13px'>пусто</span>";
+}
+function addNurse(){const v=document.getElementById("newNurse").value.trim();if(!v)return;cfg.nurses.push(v);document.getElementById("newNurse").value="";save(LS.cfg,cfg);renderTags();}
+function rmNurse(i){cfg.nurses.splice(i,1);save(LS.cfg,cfg);renderTags();}
+function addPodr(){const v=document.getElementById("newPodr").value.trim();if(!v)return;cfg.podr.push(v);document.getElementById("newPodr").value="";save(LS.cfg,cfg);renderTags();}
+function rmPodr(i){cfg.podr.splice(i,1);save(LS.cfg,cfg);renderTags();}
+function addThrough(){const v=document.getElementById("newThrough").value.trim();if(!v)return;if(!Array.isArray(cfg.pharmacists))cfg.pharmacists=[];cfg.pharmacists.push(v);document.getElementById("newThrough").value="";save(LS.cfg,cfg);renderTags();}
+function rmThrough(i){cfg.pharmacists.splice(i,1);save(LS.cfg,cfg);renderTags();}
+function saveSettings(){
+  cfg.org=document.getElementById("sOrg").value.trim();
+  cfg.pharmPrefix=document.getElementById("sPharmPrefix").value.trim();
+  cfg.nextNum=Math.max(1,parseInt(document.getElementById("sNextNum").value)||1);
+  cfg.prefix=document.getElementById("sPrefix").value.trim();
+  save(LS.cfg,cfg);toast("Реквизиты сохранены");
+  refreshCompose();
+}
+function backup(){downloadBlob(JSON.stringify({cfg,journal},null,2),"требования_резерв.json","application/json");}
+document.getElementById("restoreFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+  fr.onload=()=>{try{const d=JSON.parse(fr.result);if(d.cfg)cfg=d.cfg;if(d.journal)journal=d.journal;save(LS.cfg,cfg);save(LS.journal,journal);renderSettings();renderJournal();toast("Восстановлено");}catch(err){toast("Файл повреждён");}};
+  fr.readAsText(f);
+});
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function esc(s){return (s==null?"":(""+s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmtQty(n){if(n==null)return"0";return Number.isInteger(n)?(""+n):n.toFixed(2).replace(/\.?0+$/,"");}
+function todayISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmtDateTime(ts){const d=new Date(ts);return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function downloadBlob(content,name,type){const b=new Blob([content],{type});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+
+/* init */
+renderStock();renderSettings();refreshCompose();
+</script>
+</body>
+</html>

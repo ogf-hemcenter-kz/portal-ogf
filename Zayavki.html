@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заявки на ЛС и МИ</title>
+<meta name="theme-color" content="#7b2ff2">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM3YjJmZjIiLz48cmVjdCB4PSIxNCIgeT0iMTYiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzOCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSIyMyIgeT0iOCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0iI2ZmZTE0ZCIvPjxyZWN0IHg9IjIxIiB5PSIyNyIgd2lkdGg9IjIyIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjN2IyZmYyIi8+PHJlY3QgeD0iMjEiIHk9IjM2IiB3aWR0aD0iMjIiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiM3YjJmZjIiLz48cmVjdCB4PSIyMSIgeT0iNDUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzdiMmZmMiIvPjwvc3ZnPg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM3YjJmZjIiLz48cmVjdCB4PSIxNCIgeT0iMTYiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzOCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSIyMyIgeT0iOCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0iI2ZmZTE0ZCIvPjxyZWN0IHg9IjIxIiB5PSIyNyIgd2lkdGg9IjIyIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjN2IyZmYyIi8+PHJlY3QgeD0iMjEiIHk9IjM2IiB3aWR0aD0iMjIiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiM3YjJmZjIiLz48cmVjdCB4PSIyMSIgeT0iNDUiIHdpZHRoPSIxNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzdiMmZmMiIvPjwvc3ZnPg==">
+<style>
+  :root{
+    --blue:#1a5f9e; --blue-dark:#124a7d; --blue-light:#e8f1fa;
+    --green:#2e7d4f; --red:#c0392b; --orange:#c47f17;
+    --border:#d3dce6; --bg:#f4f7fb; --text:#1f2d3d; --muted:#66788f;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:0;}
+  header{background:linear-gradient(90deg,var(--blue-dark),var(--blue));color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  header h1{font-size:18px;margin:0;font-weight:600;}
+  header .ver{font-size:11px;opacity:.75;}
+  .role-switch{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:6px;}
+  .role-label{font-size:12px;opacity:.85;}
+  .role-opt{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer;}
+  .role-opt.active{background:#fff;color:var(--blue-dark);font-weight:600;border-color:#fff;}
+  nav{display:flex;background:#fff;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  nav button{background:none;border:none;padding:12px 18px;font-size:14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;}
+  nav button.active{color:var(--blue-dark);border-bottom-color:var(--blue);font-weight:600;}
+  nav button:hover{background:var(--blue-light);}
+  main{padding:16px 20px 60px;max-width:1200px;margin:0 auto;}
+  .tab{display:none;}
+  .tab.active{display:block;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--blue-dark);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .field{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:12px;color:var(--muted);}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    padding:8px;border:1px solid var(--border);border-radius:5px;font-size:14px;background:#fff;color:var(--text);
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;}
+  .radio-group{display:flex;gap:16px;align-items:center;}
+  .radio-group label{display:flex;align-items:center;gap:5px;font-size:14px;cursor:pointer;}
+  button.btn{background:var(--blue);color:#fff;border:none;padding:9px 16px;border-radius:5px;font-size:13px;cursor:pointer;font-weight:500;}
+  button.btn:hover{background:var(--blue-dark);}
+  button.btn.secondary{background:#fff;color:var(--blue-dark);border:1px solid var(--blue);}
+  button.btn.secondary:hover{background:var(--blue-light);}
+  button.btn.danger{background:#fff;color:var(--red);border:1px solid var(--red);}
+  button.btn.danger:hover{background:#fdeceb;}
+  button.btn.small{padding:5px 10px;font-size:12px;}
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:middle;}
+  th{background:var(--blue-light);color:var(--blue-dark);font-weight:600;white-space:nowrap;}
+  tr:nth-child(even) td{background:#fafcff;}
+  td input[type=number]{width:70px;}
+  td input[type=text]{width:100%;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+  .badge.saved{background:#e3f4ea;color:var(--green);}
+  .badge.imported{background:#fff2e0;color:var(--orange);}
+  .badge.svod{background:#e8e0fb;color:#5b3fae;}
+  .badge.included{background:#eee;color:var(--muted);}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .search{flex:1;min-width:200px;}
+  .empty{color:var(--muted);font-style:italic;padding:20px;text-align:center;}
+  .msg{padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;}
+  .msg.ok{background:#e3f4ea;color:var(--green);border:1px solid #b7e2c7;}
+  .msg.err{background:#fdeceb;color:var(--red);border:1px solid #f3c2bc;}
+  .msg.info{background:var(--blue-light);color:var(--blue-dark);border:1px solid #bcd8ef;}
+  .num-display{font-size:22px;font-weight:700;color:var(--blue-dark);}
+  .locked-banner{background:#fff2e0;border:1px solid #f0d29a;color:var(--orange);padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:13px;}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(20,30,45,.5);z-index:100;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px;}
+  .modal-bg.active{display:flex;}
+  .modal{background:#fff;border-radius:8px;max-width:1200px;width:100%;padding:20px;position:relative;z-index:2;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+  .modal table{background:#fff;}
+  .modal-scroll{overflow-x:auto;width:100%;}
+  .modal-close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);}
+  .autocomplete-list{position:relative;}
+  .ac-items{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:5px;max-height:220px;overflow:auto;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+  .ac-item{padding:7px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0;}
+  .ac-item:hover{background:var(--blue-light);}
+  .print-only{display:none;}
+  @media print{ .col-actions{display:none !important;} }
+  .checkbox-cell{text-align:center;}
+  .sign-block{margin-top:34px;padding-top:14px;border-top:1px dashed var(--border);}
+  .sign-row{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;font-size:13px;}
+  .sign-label{font-weight:600;white-space:nowrap;}
+  .sign-line{min-width:150px;}
+  .sign-space{border-bottom:1px solid #333;height:20px;}
+  .sign-cap{font-size:10px;color:var(--muted);text-align:center;padding-top:2px;}
+  .sign-name{min-width:200px;border-bottom:1px solid #333;text-align:center;}
+  .sign-name .sign-cap{border:none;}
+  .sign-date{white-space:nowrap;}
+  .total-row td{font-weight:700;background:#eef4fa !important;}
+  .cat-wrap{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;}
+  .cat-wrap table{border-collapse:separate;border-spacing:0;}
+  .cat-wrap thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--border);}
+  #cat-table td input[type=number]{width:90px;}
+  #cat-table td input[type=text]{width:100%;}
+  tr.cat-in-draft td{background:#eaf6ee !important;}
+  .svod-tbl{font-size:12px;}
+  .svod-tbl th{white-space:nowrap;text-align:center;font-size:11px;}
+  .svod-tbl td{text-align:center;}
+  .svod-tbl td:nth-child(2){text-align:left;}
+  .svod-tbl input[type=number]{text-align:right;}
+  tr.svod-skf td{background:#fff9c4 !important;}
+  .sv-status.st-over{color:var(--red);font-weight:600;}
+  .sv-status.st-ok{color:var(--green);font-weight:600;}
+  .sv-status.st-none{color:var(--muted);}
+  .muted{color:var(--muted);font-size:12px;}
+  @media print{
+    header,nav,.no-print{display:none !important;}
+    body{background:#fff;}
+    /* когда открыто окно просмотра документа — печатаем только его */
+    body.printing-modal main{display:none !important;}
+    body.printing-modal .modal-bg{display:block !important;position:static;background:none;padding:0;}
+    body.printing-modal .modal{max-width:100%;padding:0;box-shadow:none;}
+    main{padding:0;max-width:100%;}
+    .card{border:none;padding:0;}
+    .print-only{display:block;}
+    .modal-bg{position:static;background:none;padding:0;}
+    .modal{max-width:100%;box-shadow:none;}
+    .svod-print{width:100%;border-collapse:collapse;font-size:14px;}
+    .svod-print th,.svod-print td{border:1px solid #333;padding:6px 8px;text-align:center;}
+    .svod-print th{background:#e8f1fa;}
+    .svod-print tr.svod-skf td{background:#fff9c4 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .svod-print tr.total-row td{font-weight:700;}
+  }
+  .svod-print{width:100%;border-collapse:collapse;font-size:14px;}
+  .svod-print th,.svod-print td{border:1px solid #d3dce6;padding:6px 8px;text-align:center;}
+  .svod-print th{background:var(--blue-light);color:var(--blue-dark);}
+  .svod-print tr.svod-skf td{background:#fff9c4 !important;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Заявки на ЛС и МИ</h1>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div class="role-switch no-print" id="role-switch">
+      <span class="role-label">Режим:</span>
+      <button class="role-opt" data-role="department">Структурное подразделение</button>
+      <button class="role-opt" data-role="pharmacy">Аптека</button>
+    </div>
+    <div class="ver">v1.1 · офлайн · данные хранятся локально в браузере</div>
+  </div>
+</header>
+
+<nav class="no-print">
+  <button class="tab-btn active" data-tab="request">Новая заявка</button>
+  <button class="tab-btn" data-tab="journal">Журнал заявок</button>
+  <button class="tab-btn" data-tab="nomen">Справочник</button>
+  <button class="tab-btn" data-tab="svod" id="tabbtn-svod">Сводная заявка</button>
+  <button class="tab-btn" data-tab="defect" id="tabbtn-defect">Дефектура</button>
+</nav>
+
+<main>
+
+<!-- ================= TAB: НОВАЯ ЗАЯВКА ================= -->
+<div class="tab active" id="tab-request">
+
+  <div id="req-msg-area"></div>
+
+  <div id="req-form-block" class="card">
+    <h2>Параметры заявки</h2>
+    <div class="row">
+      <div class="field">
+        <label>Филиал</label>
+        <select id="r-branch">
+          <option value="">— выберите —</option>
+          <option value="Астана">Астана</option>
+          <option value="Караганда">Караганда</option>
+          <option value="Усть-Каменогорск">Усть-Каменогорск</option>
+        </select>
+      </div>
+      <div class="field" style="min-width:240px;">
+        <label>Структурное подразделение</label>
+        <div style="display:flex;gap:6px;align-items:stretch;">
+          <select id="r-subdivision" style="flex:1;min-width:0;"><option value="">— выберите филиал —</option></select>
+          <button class="btn secondary small" id="r-subdiv-add" title="Добавить подразделение" style="flex:0 0 auto;white-space:nowrap;">+ подр.</button>
+        </div>
+      </div>
+      <div class="field" style="min-width:230px;">
+        <label>Тип заявки</label>
+        <div class="radio-group" style="padding-top:8px;">
+          <label><input type="radio" name="r-type" value="ГОБМП" checked> ГОБМП</label>
+          <label><input type="radio" name="r-type" value="Платные"> Платные услуги</label>
+        </div>
+      </div>
+      <div class="field" style="max-width:150px;">
+        <label>Период — месяц</label>
+        <select id="r-month">
+          <option value="">— месяц —</option>
+          <option value="Январь">Январь</option>
+          <option value="Февраль">Февраль</option>
+          <option value="Март">Март</option>
+          <option value="Апрель">Апрель</option>
+          <option value="Май">Май</option>
+          <option value="Июнь">Июнь</option>
+          <option value="Июль">Июль</option>
+          <option value="Август">Август</option>
+          <option value="Сентябрь">Сентябрь</option>
+          <option value="Октябрь">Октябрь</option>
+          <option value="Ноябрь">Ноябрь</option>
+          <option value="Декабрь">Декабрь</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:120px;">
+        <label>Период — год</label>
+        <select id="r-year"></select>
+      </div>
+      <div class="field" style="min-width:260px;">
+        <label>Заявку составил</label>
+        <div style="display:flex;gap:6px;align-items:stretch;">
+          <select id="r-employee" style="flex:1;min-width:0;"><option value="">— выберите сотрудника —</option></select>
+          <button class="btn secondary small" id="r-emp-add" title="Добавить сотрудника" style="flex:0 0 auto;white-space:nowrap;">+ сотр.</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Должность</label>
+        <input type="text" id="r-position" placeholder="подставится автоматически" readonly>
+      </div>
+      <input type="hidden" id="r-author">
+    </div>
+  </div>
+
+  <div id="req-add-block" class="card">
+    <h2>Справочник ЛС и МИ — выберите позиции</h2>
+    <div class="row">
+      <div class="field" style="flex:2;">
+        <label>Поиск (название или код)</label>
+        <input type="text" id="cat-search" autocomplete="off" placeholder="начните вводить — список ниже отфильтруется">
+      </div>
+      <div class="field" style="max-width:230px;justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:8px 0;">
+          <input type="checkbox" id="cat-only-selected"> показывать только добавленные
+        </label>
+      </div>
+    </div>
+    <div class="cat-wrap">
+      <table id="cat-table">
+        <thead><tr>
+          <th style="width:55px;">Код</th>
+          <th>Наименование</th>
+          <th>Лек. форма / характеристика</th>
+          <th style="width:80px;">Ед.изм.</th>
+          <th style="width:100px;">Кол-во</th>
+          <th style="width:140px;">Примечание</th>
+          <th style="width:120px;"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="cat-empty">Справочник пуст — загрузите его во вкладке «Справочник»</div>
+    </div>
+    <div class="muted" id="cat-count-hint" style="margin-top:6px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>Состав заявки (<span id="draft-count">0</span>)</h2>
+    <table id="draft-table">
+      <thead><tr><th>#</th><th>Наименование</th><th>Лек. форма</th><th>Ед.изм.</th><th style="width:90px;">Кол-во</th><th>Примечание</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="draft-empty">Список пуст — добавьте позиции из справочника выше</div>
+    <div class="row no-print" style="margin-top:14px;">
+      <button class="btn secondary" id="draft-clear-btn">Очистить форму</button>
+      <button class="btn" id="draft-save-btn" style="margin-left:auto;">Сохранить заявку</button>
+    </div>
+  </div>
+
+  <div id="req-result-block" class="card" style="display:none;"></div>
+</div>
+
+<!-- ================= TAB: ЖУРНАЛ ================= -->
+<div class="tab" id="tab-journal">
+  <div class="card">
+    <h2>Журнал заявок</h2>
+    <div class="toolbar no-print">
+      <input type="text" class="search" id="j-search" placeholder="Поиск по номеру, подразделению, автору...">
+      <select id="j-filter-type">
+        <option value="">Все типы</option>
+        <option value="ГОБМП">ГОБМП</option>
+        <option value="Платные">Платные услуги</option>
+      </select>
+      <span id="journal-pharmacy-tools" style="display:flex;gap:8px;">
+        <button class="btn secondary small" id="j-import-btn">📂 Загрузить заявку(и) из файла</button>
+        <input type="file" id="j-import-file" accept=".json" multiple style="display:none;">
+        <button class="btn danger small" id="j-clear-btn" title="Удалить все заявки из журнала">🗑 Очистить журнал</button>
+      </span>
+    </div>
+    <div id="j-msg-area"></div>
+    <table id="journal-table">
+      <thead><tr><th>№ заявки</th><th>Дата</th><th>Период</th><th>Тип</th><th>Филиал</th><th>Подразделение</th><th>Автор</th><th>Позиций</th><th>Статус</th><th class="col-actions">Действия</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="journal-empty">Журнал пуст</div>
+  </div>
+</div>
+
+<!-- ================= TAB: СПРАВОЧНИК ================= -->
+<div class="tab" id="tab-nomen">
+  <div class="card">
+    <h2>Добавить / изменить позицию справочника</h2>
+    <div class="row">
+      <div class="field"><label>Код</label><input type="text" id="n-code" placeholder="присвоится автоматически"></div>
+      <div class="field" style="flex:2;"><label>Наименование (МНН)</label><input type="text" id="n-name" placeholder="МНН / торговое наименование, дозировка"></div>
+      <div class="field" style="flex:1.3;"><label>Лек. форма</label><input type="text" id="n-form" placeholder="напр. таблетки; раствор для инъекций"></div>
+      <div class="field"><label>Ед. изм.</label><input type="text" id="n-unit" placeholder="уп., фл., шт."></div>
+      <div class="field" style="max-width:120px;"><label>Цена</label><input type="number" id="n-price" min="0" step="0.01" placeholder="необязат."></div>
+      <div class="field"><label>Примечание</label><input type="text" id="n-note" placeholder="необязательно"></div>
+      <div class="field" style="max-width:160px;justify-content:flex-end;">
+        <button class="btn" id="n-save-btn">Сохранить позицию</button>
+      </div>
+    </div>
+    <div class="muted" id="n-edit-hint"></div>
+  </div>
+
+  <div class="card">
+    <h2>Позиции справочника (<span id="n-count">0</span>)</h2>
+    <div class="toolbar">
+      <input type="text" class="search" id="n-search" placeholder="Поиск по коду или названию...">
+      <button class="btn secondary small" id="n-export-btn">💾 Экспорт справочника</button>
+      <button class="btn secondary small" id="n-import-btn">📂 Импорт справочника</button>
+      <input type="file" id="n-import-file" accept=".json" style="display:none;">
+    </div>
+    <div id="n-msg-area"></div>
+    <table id="nomen-table">
+      <thead><tr><th>Код</th><th>Наименование (МНН)</th><th>Лек. форма</th><th>Ед.изм.</th><th>Цена</th><th>Примечание</th><th>Действия</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="nomen-empty">Справочник пуст — добавьте первую позицию</div>
+  </div>
+</div>
+
+<!-- ================= TAB: СВОД ================= -->
+<div class="tab" id="tab-svod">
+
+  <div class="card">
+    <h2>Формирование сводной заявки</h2>
+    <div class="row">
+      <div class="field" style="max-width:260px;">
+        <label>Тип заявок для свода</label>
+        <select id="s-type">
+          <option value="ГОБМП">ГОБМП</option>
+          <option value="Платные">Платные услуги</option>
+        </select>
+      </div>
+      <div class="field" style="max-width:220px;justify-content:flex-end;">
+        <button class="btn secondary" id="s-import-btn">📂 Загрузить заявки из файлов</button>
+        <input type="file" id="s-import-file" accept=".json" multiple style="display:none;">
+      </div>
+    </div>
+    <div id="s-msg-area"></div>
+    <p class="muted">Отметьте заявки, которые нужно включить в сводную. В списке — сохранённые собственные заявки и заявки, загруженные из файлов, ещё не включённые ни в одну сводную.</p>
+    <table id="s-select-table">
+      <thead><tr><th class="checkbox-cell">✓</th><th>№ заявки</th><th>Филиал</th><th>Подразделение</th><th>Дата</th><th>Позиций</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="s-select-empty">Нет доступных заявок выбранного типа</div>
+    <div class="row no-print" style="margin-top:12px;">
+      <button class="btn" id="s-build-btn">Сформировать сводную таблицу</button>
+    </div>
+  </div>
+
+  <div class="card" id="s-preview-block" style="display:none;">
+    <h2>Предварительный просмотр сводной заявки</h2>
+    <div id="s-preview-table-wrap" style="overflow-x:auto;"></div>
+    <div class="row no-print" style="margin-top:14px;align-items:flex-end;">
+      <div class="field" style="max-width:320px;">
+        <label>Сводную заявку составил (сотрудник ОГФ)</label>
+        <div style="display:flex;gap:6px;align-items:stretch;">
+          <select id="s-employee" style="flex:1;min-width:0;"><option value="">— выберите сотрудника —</option></select>
+          <button class="btn secondary small" id="s-emp-add" title="Добавить сотрудника" style="flex:0 0 auto;white-space:nowrap;">+ сотр.</button>
+        </div>
+      </div>
+      <div class="field" style="max-width:220px;">
+        <label>Должность</label>
+        <input type="text" id="s-position" readonly placeholder="подставится автоматически">
+      </div>
+      <button class="btn" id="s-save-btn" style="margin-left:auto;">Сохранить сводную заявку</button>
+    </div>
+  </div>
+
+  <div id="s-result-block" class="card" style="display:none;"></div>
+</div>
+
+<!-- ================= TAB: ДЕФЕКТУРА ================= -->
+<div class="tab" id="tab-defect">
+  <div class="card">
+    <h2>Дефектура — позиции, требующие внимания</h2>
+    <p class="muted no-print" style="font-size:13px;">Сюда автоматически попадают позиции из сохранённых сводных заявок, по которым проставлено примечание (нет на рынке, поставщик не найден и т.п.). Список можно периодически просматривать и прорабатывать с поставщиками.</p>
+    <div class="toolbar no-print">
+      <input type="text" class="search" id="d-search" placeholder="Поиск по наименованию или примечанию...">
+      <select id="d-filter-period"><option value="">Все периоды</option></select>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+        <input type="checkbox" id="d-only-noprice"> только без цены
+      </label>
+      <button class="btn secondary small" id="d-xlsx-btn">📊 Выгрузить в Excel</button>
+      <button class="btn secondary small" id="d-print-btn">🖨️ Печать</button>
+    </div>
+    <div id="d-msg-area"></div>
+    <table id="defect-table">
+      <thead><tr>
+        <th>№</th><th>МНН / Наименование</th><th>Лек. форма / характеристика</th><th>Ед. изм.</th>
+        <th>Требуется</th><th>Цена справочная</th><th>Примечание</th><th>Период</th><th>Сводная заявка</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="defect-empty">Пока пусто — позиции появятся, когда в сводной заявке будут проставлены примечания</div>
+    <div class="muted" id="d-count-hint" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<datalist id="svod-note-presets">
+  <option value="Нет на рынке"></option>
+  <option value="Поставщик не найден"></option>
+  <option value="Временно отсутствует у поставщика"></option>
+  <option value="Снят с производства"></option>
+  <option value="Ожидается поставка"></option>
+  <option value="Закуп через СК-Фармацию"></option>
+  <option value="Требуется уточнение потребности"></option>
+  <option value="Исключено из заявки"></option>
+</datalist>
+
+<p class="muted no-print" style="text-align:center;margin-top:30px;">Заявки на ЛС и МИ · работает офлайн · данные не покидают ваш компьютер</p>
+
+</main>
+
+<!-- Modal for viewing a saved request -->
+<div class="modal-bg" id="view-modal">
+  <div class="modal">
+    <button class="modal-close no-print" id="view-modal-close">&times;</button>
+    <div id="view-modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- storage helpers ---------------- */
+const LS = {
+  nomen: 'zv_nomenclature',
+  journal: 'zv_journal',
+  counters: 'zv_counters',
+  settings: 'zv_settings',
+  subdivs: 'zv_subdivisions',
+  employees: 'zv_employees',
+  draft: 'zv_draft'
+};
+function load(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+let nomenclature = load(LS.nomen, []);
+let journal = load(LS.journal, []);
+let counters = load(LS.counters, {});
+let settings = load(LS.settings, {author:'', position:'', branch:'', subdivision:'', role:''});
+let employees = load(LS.employees, []);
+let subdivsRaw = load(LS.subdivs, null);
+const DEFAULT_SUBDIVS = {
+  'Астана': ['Кабинет забора','Дневной стационар','Кабинет разведения','Аптека'],
+  'Караганда': [],
+  'Усть-Каменогорск': []
+};
+let subdivs = {};
+Object.keys(DEFAULT_SUBDIVS).forEach(b=>{ subdivs[b] = DEFAULT_SUBDIVS[b].slice(); });
+if(subdivsRaw && !Array.isArray(subdivsRaw)){
+  Object.keys(subdivsRaw).forEach(b=>{
+    if(!subdivs[b]) subdivs[b]=[];
+    (subdivsRaw[b]||[]).forEach(s=>{ if(s && !subdivs[b].includes(s)) subdivs[b].push(s); });
+  });
+} else if(Array.isArray(subdivsRaw)){
+  subdivsRaw.forEach(s=>{ if(s && !subdivs['Астана'].includes(s)) subdivs['Астана'].push(s); });
+}
+save(LS.subdivs, subdivs);
+let draft = load(LS.draft, null);
+
+const BRANCH_CODE = {'Астана':'АСТ','Караганда':'КРГ','Усть-Каменогорск':'УКГ'};
+const TYPE_CODE = {'ГОБМП':'ГОБМП','Платные':'ПЛАТ'};
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  const p = n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+// заявка считается дублем, только если совпадают номер, подразделение, филиал и дата
+// если номер уже занят ДРУГОЙ заявкой — добавляем уточнение по подразделению
+function uniqueNumber(req){
+  let num = req.number;
+  if(!journal.some(x=>x.number===num)) return num;
+  const sc = subdivCode(req.subdivision);
+  let cand = num + '/' + sc;
+  let i = 2;
+  while(journal.some(x=>x.number===cand)){ cand = num + '/' + sc + '-' + i; i++; }
+  return cand;
+}
+function isSameRequest(req){
+  return journal.some(x=>
+    x.number===req.number &&
+    (x.subdivision||'')===(req.subdivision||'') &&
+    (x.branch||'')===(req.branch||'') &&
+    (x.date||'')===(req.date||'')
+  );
+}
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+function showMsg(areaId, text, type){
+  const el = document.getElementById(areaId);
+  el.innerHTML = `<div class="msg ${type}">${esc(text)}</div>`;
+  if(type==='ok' || type==='info'){
+    setTimeout(()=>{ if(el.firstChild) el.innerHTML=''; }, 5000);
+  }
+}
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='journal') renderJournal();
+    if(btn.dataset.tab==='nomen') renderNomen();
+    if(btn.dataset.tab==='svod') renderSvodSelect();
+    if(btn.dataset.tab==='defect') renderDefect();
+  });
+});
+
+/* ---------------- role (Подразделение / Аптека) ---------------- */
+function applyRole(){
+  const role = settings.role || 'department';
+  document.querySelectorAll('.role-opt').forEach(b=>{
+    b.classList.toggle('active', b.dataset.role===role);
+  });
+  const svodBtn = document.getElementById('tabbtn-svod');
+  const isPharmacy = role==='pharmacy';
+  svodBtn.style.display = isPharmacy ? '' : 'none';
+  const defBtn = document.getElementById('tabbtn-defect');
+  if(defBtn) defBtn.style.display = isPharmacy ? '' : 'none';
+  if(!isPharmacy && document.getElementById('tab-defect').classList.contains('active')){
+    document.querySelector('.tab-btn[data-tab="request"]').click();
+  }
+  const jTools = document.getElementById('journal-pharmacy-tools');
+  if(jTools) jTools.style.display = isPharmacy ? 'flex' : 'none';
+  // if currently on svod tab but switched to department — go back to request
+  if(!isPharmacy && document.getElementById('tab-svod').classList.contains('active')){
+    document.querySelector('.tab-btn[data-tab="request"]').click();
+  }
+}
+document.querySelectorAll('.role-opt').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const newRole = b.dataset.role;
+    if(settings.role === newRole){ return; }
+    if(newRole==='pharmacy' && !confirm('Переключить это приложение в режим «Аптека»?\nСтанет доступна вкладка «Сводная заявка» для сбора заявок от подразделений.')) return;
+    if(newRole==='department' && !confirm('Переключить это приложение в режим «Структурное подразделение»?\nВкладка «Сводная заявка» будет скрыта.')) return;
+    settings.role = newRole;
+    save(LS.settings, settings);
+    applyRole();
+  });
+});
+
+/* ==================================================================
+   СПРАВОЧНИК (nomenclature)
+   ================================================================== */
+let editingCode = null;
+
+function renderSubdivList(){
+  const branch = document.getElementById('r-branch').value;
+  const sel = document.getElementById('r-subdivision');
+  const cur = sel.value;
+  if(!branch){
+    sel.innerHTML = '<option value="">— сначала выберите филиал —</option>';
+    return;
+  }
+  const list = (subdivs[branch]||[]).slice().sort((a,b)=>a.localeCompare(b,'ru'));
+  sel.innerHTML = '<option value="">— выберите подразделение —</option>' +
+    list.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if(list.includes(cur)) sel.value = cur;
+  else if(list.includes(draft.subdivision)) sel.value = draft.subdivision;
+}
+/* ---------------- справочник сотрудников ---------------- */
+function renderEmployeeList(){
+  const sel = document.getElementById('r-employee');
+  if(!sel) return;
+  const cur = sel.value;
+  const list = employees.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ru'));
+  sel.innerHTML = '<option value="">— выберите сотрудника —</option>' +
+    list.map(e=>`<option value="${esc(e.name)}" data-pos="${esc(e.position||'')}">${esc(e.name)}${e.position?' — '+esc(e.position):''}</option>`).join('');
+  if(list.some(e=>e.name===cur)) sel.value = cur;
+  else if(list.some(e=>e.name===draft.author)) sel.value = draft.author;
+}
+function applyEmployeeSelection(){
+  const sel = document.getElementById('r-employee');
+  const opt = sel.options[sel.selectedIndex];
+  const name = sel.value || '';
+  const pos = opt ? (opt.getAttribute('data-pos')||'') : '';
+  document.getElementById('r-author').value = name;
+  document.getElementById('r-position').value = pos;
+  draft.author = name; draft.position = pos;
+  persistDraft();
+}
+document.getElementById('r-emp-add').addEventListener('click', ()=>{
+  const name = (prompt('ФИО сотрудника:')||'').trim();
+  if(!name) return;
+  const position = (prompt('Должность сотрудника (например: старшая медсестра, провизор ОГФ):')||'').trim();
+  const idx = employees.findIndex(e=>e.name===name);
+  if(idx>=0) employees[idx] = {name, position};
+  else employees.push({name, position});
+  save(LS.employees, employees);
+  renderEmployeeList();
+  document.getElementById('r-employee').value = name;
+  applyEmployeeSelection();
+});
+document.getElementById('r-employee').addEventListener('change', applyEmployeeSelection);
+
+document.getElementById('r-subdiv-add').addEventListener('click', ()=>{
+  const branch = document.getElementById('r-branch').value;
+  if(!branch){ showMsg('req-msg-area','Сначала выберите филиал.','err'); return; }
+  const name = (prompt('Название нового структурного подразделения для филиала «'+branch+'»:')||'').trim();
+  if(!name) return;
+  if(!subdivs[branch]) subdivs[branch]=[];
+  if(!subdivs[branch].includes(name)) subdivs[branch].push(name);
+  save(LS.subdivs, subdivs);
+  renderSubdivList();
+  document.getElementById('r-subdivision').value = name;
+  draft.subdivision = name; persistDraft();
+});
+document.getElementById('r-branch').addEventListener('change', renderSubdivList);
+
+function renderNomen(){
+  const q = (document.getElementById('n-search').value||'').trim().toLowerCase();
+  const tbody = document.querySelector('#nomen-table tbody');
+  const list = nomenclature.filter(it=>{
+    if(!q) return true;
+    return it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q);
+  }).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  document.getElementById('n-count').textContent = nomenclature.length;
+  document.getElementById('nomen-empty').style.display = nomenclature.length? 'none':'block';
+  tbody.innerHTML = list.map(it=>`
+    <tr>
+      <td>${esc(it.code)}</td>
+      <td>${esc(it.name)}</td>
+      <td>${esc(it.form||'')}</td>
+      <td>${esc(it.unit)}</td>
+      <td>${it.price!==''&&it.price!=null? esc(it.price) : ''}</td>
+      <td>${esc(it.note||'')}</td>
+      <td>
+        <button class="btn secondary small" data-edit="${esc(it.code)}">Изм.</button>
+        <button class="btn danger small" data-del="${esc(it.code)}">Удал.</button>
+      </td>
+    </tr>`).join('');
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click', ()=>startEditNomen(b.dataset.edit)));
+  tbody.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>deleteNomen(b.dataset.del)));
+}
+
+function startEditNomen(code){
+  const it = nomenclature.find(x=>x.code===code);
+  if(!it) return;
+  editingCode = code;
+  document.getElementById('n-code').value = it.code;
+  document.getElementById('n-code').disabled = true;
+  document.getElementById('n-name').value = it.name;
+  document.getElementById('n-form').value = it.form||'';
+  document.getElementById('n-unit').value = it.unit;
+  document.getElementById('n-price').value = (it.price!==''&&it.price!=null)? it.price : '';
+  document.getElementById('n-note').value = it.note||'';
+  document.getElementById('n-edit-hint').textContent = 'Редактирование позиции «'+it.name+'». Нажмите «Сохранить позицию» или измените код поля вручную для отмены.';
+  document.getElementById('n-name').focus();
+}
+
+function deleteNomen(code){
+  if(!confirm('Удалить позицию из справочника?')) return;
+  nomenclature = nomenclature.filter(x=>x.code!==code);
+  save(LS.nomen, nomenclature);
+  renderNomen();
+  showMsg('n-msg-area','Позиция удалена.','ok');
+}
+
+document.getElementById('n-save-btn').addEventListener('click', ()=>{
+  let code = document.getElementById('n-code').value.trim();
+  const name = document.getElementById('n-name').value.trim();
+  const form = document.getElementById('n-form').value.trim();
+  const unit = document.getElementById('n-unit').value.trim();
+  const priceRaw = document.getElementById('n-price').value.trim();
+  const price = priceRaw==='' ? '' : (parseFloat(priceRaw)||0);
+  const note = document.getElementById('n-note').value.trim();
+  // код присваивается автоматически, если не указан вручную
+  if(!code && !editingCode){
+    let maxNum = 0;
+    nomenclature.forEach(x=>{
+      const n = parseInt(String(x.code).replace(/\D/g,''),10);
+      if(!isNaN(n) && n>maxNum) maxNum = n;
+    });
+    code = String(maxNum+1);
+    while(nomenclature.some(x=>String(x.code)===code)){
+      code = String(parseInt(code,10)+1);
+    }
+  }
+  if(!name || !unit){
+    showMsg('n-msg-area','Заполните наименование и единицу измерения.','err');
+    return;
+  }
+  const existingIdx = nomenclature.findIndex(x=>x.code===code);
+  if(existingIdx>=0 && !editingCode){
+    showMsg('n-msg-area','Позиция с таким кодом уже существует. Используйте «Изм.» в таблице.','err');
+    return;
+  }
+  const rec = {code, name, form, unit, price, note, updated: new Date().toISOString()};
+  if(existingIdx>=0){ nomenclature[existingIdx] = rec; }
+  else { nomenclature.push(rec); }
+  save(LS.nomen, nomenclature);
+  editingCode = null;
+  document.getElementById('n-code').disabled = false;
+  document.getElementById('n-code').value = '';
+  document.getElementById('n-name').value = '';
+  document.getElementById('n-form').value = '';
+  document.getElementById('n-unit').value = '';
+  document.getElementById('n-price').value = '';
+  document.getElementById('n-note').value = '';
+  document.getElementById('n-edit-hint').textContent = '';
+  renderNomen();
+  if(typeof renderCatalog==='function') renderCatalog();
+  showMsg('n-msg-area','Позиция сохранена.','ok');
+});
+
+document.getElementById('n-search').addEventListener('input', renderNomen);
+
+document.getElementById('n-export-btn').addEventListener('click', ()=>{
+  const payload = {kind:'nomenclature', exportedAt: new Date().toISOString(), items: nomenclature};
+  downloadJSON(payload, `Nomenklatura_${dateStamp()}.json`);
+});
+
+document.getElementById('n-import-btn').addEventListener('click', ()=>{
+  document.getElementById('n-import-file').click();
+});
+document.getElementById('n-import-file').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      const items = data.items || data;
+      if(!Array.isArray(items)) throw new Error('bad format');
+      const mode = confirm('ОК — объединить с текущим справочником (обновить совпадающие коды, добавить новые).\nОтмена — полностью заменить справочник загруженным файлом.') ? 'merge' : 'replace';
+      if(mode==='replace'){
+        nomenclature = items;
+      } else {
+        items.forEach(it=>{
+          const idx = nomenclature.findIndex(x=>x.code===it.code);
+          if(idx>=0) nomenclature[idx]=it; else nomenclature.push(it);
+        });
+      }
+      save(LS.nomen, nomenclature);
+      renderNomen(); renderCatalog();
+      showMsg('n-msg-area', `Справочник обновлён (${mode==='replace'?'заменён':'объединён'}), позиций: ${nomenclature.length}.`, 'ok');
+    }catch(err){
+      showMsg('n-msg-area','Ошибка чтения файла справочника: '+err.message,'err');
+    }
+    e.target.value='';
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function dateStamp(){
+  const d = new Date();
+  const p = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+
+/* ==================================================================
+   НОВАЯ ЗАЯВКА (draft + finalize)
+   ================================================================== */
+function emptyDraft(){
+  return {branch: settings.branch||'', subdivision: settings.subdivision||'', type:'ГОБМП', author: settings.author||'', position: settings.position||'', month:'', year:'', items:[]};
+}
+if(!draft) draft = emptyDraft();
+
+// populate year dropdown (current year ±1 range, current year and next few)
+(function fillYears(){
+  const sel = document.getElementById('r-year');
+  const cur = new Date().getFullYear();
+  let html = '<option value="">— год —</option>';
+  for(let y=cur-1; y<=cur+2; y++){ html += `<option value="${y}">${y}</option>`; }
+  sel.innerHTML = html;
+})();
+
+function initRequestForm(){
+  document.getElementById('r-branch').value = draft.branch||'';
+  renderSubdivList();
+  document.getElementById('r-subdivision').value = draft.subdivision||'';
+  renderEmployeeList();
+  document.getElementById('r-employee').value = draft.author||'';
+  document.getElementById('r-author').value = draft.author||'';
+  document.getElementById('r-position').value = draft.position||'';
+  document.getElementById('r-month').value = draft.month||'';
+  document.getElementById('r-year').value = draft.year||'';
+  document.querySelectorAll('input[name=r-type]').forEach(r=>{ r.checked = (r.value===draft.type); });
+  renderDraftTable();
+  renderCatalog();
+}
+
+function syncParamFields(){
+  draft.branch = document.getElementById('r-branch').value;
+  draft.subdivision = document.getElementById('r-subdivision').value;
+  draft.author = document.getElementById('r-author').value;
+  draft.position = document.getElementById('r-position').value;
+  draft.month = document.getElementById('r-month').value;
+  draft.year = document.getElementById('r-year').value;
+  persistDraft();
+}
+['r-branch','r-subdivision','r-month','r-year'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', syncParamFields);
+  document.getElementById(id).addEventListener('change', syncParamFields);
+});
+document.querySelectorAll('input[name=r-type]').forEach(r=>{
+  r.addEventListener('change', ()=>{
+    draft.type = document.querySelector('input[name=r-type]:checked').value;
+    persistDraft();
+  });
+});
+
+function persistDraft(){ save(LS.draft, draft); }
+
+/* catalog table (1С-style visible list) */
+const catSearch = document.getElementById('cat-search');
+const catOnlySel = document.getElementById('cat-only-selected');
+// per-row entered values kept until added
+let catInputs = {}; // code -> {qty, note}
+
+function renderCatalog(){
+  const q = (catSearch.value||'').trim().toLowerCase();
+  const onlySel = catOnlySel.checked;
+  const tbody = document.querySelector('#cat-table tbody');
+  let list = nomenclature.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  if(q) list = list.filter(it=> it.name.toLowerCase().includes(q) || (it.form||'').toLowerCase().includes(q) || it.code.toLowerCase().includes(q));
+  if(onlySel) list = list.filter(it=> draft.items.some(d=>d.code===it.code));
+  document.getElementById('cat-empty').style.display = nomenclature.length? 'none':'block';
+  document.getElementById('cat-count-hint').textContent =
+    nomenclature.length ? `Показано позиций: ${list.length} из ${nomenclature.length}. В заявке: ${draft.items.length}.` : '';
+  tbody.innerHTML = list.map(it=>{
+    const inDraft = draft.items.find(d=>d.code===it.code);
+    const stored = catInputs[it.code] || {};
+    const qtyVal = inDraft ? inDraft.qty : (stored.qty!=null? stored.qty : 1);
+    const noteVal = inDraft ? (inDraft.note||'') : (stored.note||'');
+    return `<tr class="${inDraft?'cat-in-draft':''}">
+      <td>${esc(it.code)}</td>
+      <td>${esc(it.name)}</td>
+      <td style="text-align:left;">${esc(it.form||'')}</td>
+      <td>${esc(it.unit)}</td>
+      <td><input type="number" min="0.01" step="0.01" value="${qtyVal}" data-cqty="${esc(it.code)}"></td>
+      <td><input type="text" value="${esc(noteVal)}" data-cnote="${esc(it.code)}" placeholder="—"></td>
+      <td>${ inDraft
+        ? `<span class="badge saved">в заявке</span> <button class="btn danger small" data-cremove="${esc(it.code)}">✕</button>`
+        : `<button class="btn small" data-cadd="${esc(it.code)}">+ Добавить</button>` }</td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('[data-cqty]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const code = inp.dataset.cqty;
+      const v = parseFloat(inp.value);
+      const inDraft = draft.items.find(d=>d.code===code);
+      if(inDraft){ if(v>0){ inDraft.qty = v; persistDraft(); renderDraftTable(); } }
+      else { catInputs[code] = catInputs[code]||{}; catInputs[code].qty = inp.value; }
+    });
+  });
+  tbody.querySelectorAll('[data-cnote]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const code = inp.dataset.cnote;
+      const inDraft = draft.items.find(d=>d.code===code);
+      if(inDraft){ inDraft.note = inp.value; persistDraft(); renderDraftTable(); }
+      else { catInputs[code] = catInputs[code]||{}; catInputs[code].note = inp.value; }
+    });
+  });
+  tbody.querySelectorAll('[data-cadd]').forEach(btn=>{
+    btn.addEventListener('click', ()=> addFromCatalog(btn.dataset.cadd));
+  });
+  tbody.querySelectorAll('[data-cremove]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      draft.items = draft.items.filter(d=>d.code!==btn.dataset.cremove);
+      persistDraft(); renderDraftTable(); renderCatalog();
+    });
+  });
+}
+
+function addFromCatalog(code){
+  const it = nomenclature.find(x=>x.code===code);
+  if(!it) return;
+  const stored = catInputs[code] || {};
+  const qty = parseFloat(stored.qty!=null ? stored.qty : 1);
+  if(!qty || qty<=0){ showMsg('req-msg-area','Укажите корректное количество для позиции «'+it.name+'».','err'); return; }
+  const note = (stored.note||'').trim();
+  if(!draft.items.some(d=>d.code===code)){
+    draft.items.push({code:it.code, name:it.name, form:it.form||'', unit:it.unit, price:(it.price!==''&&it.price!=null?it.price:''), channel:it.channel||'', qty:+qty.toFixed(3), note});
+    persistDraft();
+    renderDraftTable();
+    renderCatalog();
+  }
+}
+
+catSearch.addEventListener('input', renderCatalog);
+catOnlySel.addEventListener('change', renderCatalog);
+
+
+function renderDraftTable(){
+  const tbody = document.querySelector('#draft-table tbody');
+  document.getElementById('draft-count').textContent = draft.items.length;
+  document.getElementById('draft-empty').style.display = draft.items.length ? 'none':'block';
+  tbody.innerHTML = draft.items.map((it,idx)=>`
+    <tr>
+      <td>${idx+1}</td>
+      <td>${esc(it.name)}</td>
+      <td style="text-align:left;">${esc(it.form||'')}</td>
+      <td>${esc(it.unit)}</td>
+      <td><input type="number" min="0.01" step="0.01" value="${it.qty}" data-qty="${idx}"></td>
+      <td><input type="text" value="${esc(it.note||'')}" data-note="${idx}"></td>
+      <td><button class="btn danger small" data-remove="${idx}">✕</button></td>
+    </tr>`).join('');
+  tbody.querySelectorAll('[data-qty]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const idx = +inp.dataset.qty;
+      const v = parseFloat(inp.value);
+      draft.items[idx].qty = v>0 ? v : draft.items[idx].qty;
+      persistDraft();
+    });
+  });
+  tbody.querySelectorAll('[data-note]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      draft.items[+inp.dataset.note].note = inp.value;
+      persistDraft();
+    });
+  });
+  tbody.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      draft.items.splice(+btn.dataset.remove,1);
+      persistDraft();
+      renderDraftTable();
+      renderCatalog();
+    });
+  });
+}
+
+document.getElementById('draft-clear-btn').addEventListener('click', ()=>{
+  if(!draft.items.length && !draft.subdivision && !draft.author) return;
+  if(!confirm('Очистить форму заявки? Несохранённые данные будут удалены.')) return;
+  draft = emptyDraft();
+  persistDraft();
+  initRequestForm();
+});
+
+// короткий код подразделения по первым буквам слов (Кабинет разведения -> КР)
+function subdivCode(subdivision){
+  const words = String(subdivision||'').trim().split(/[\s-]+/).filter(Boolean);
+  if(!words.length) return 'XX';
+  let code = words.map(w=>w[0]).join('').toUpperCase();
+  if(code.length===1 && words[0].length>1) code = words[0].slice(0,2).toUpperCase();
+  return code.slice(0,4);
+}
+function assignNumber(branch, type, subdivision){
+  const sc = subdivCode(subdivision);
+  const key = BRANCH_CODE[branch] + '_' + sc + '_' + TYPE_CODE[type];
+  counters[key] = (counters[key]||0) + 1;
+  save(LS.counters, counters);
+  return `${BRANCH_CODE[branch]}-${sc}-${TYPE_CODE[type]}-${String(counters[key]).padStart(4,'0')}`;
+}
+
+document.getElementById('draft-save-btn').addEventListener('click', ()=>{
+  draft.branch = document.getElementById('r-branch').value;
+  draft.subdivision = document.getElementById('r-subdivision').value.trim();
+  draft.author = document.getElementById('r-author').value.trim();
+  draft.position = document.getElementById('r-position').value.trim();
+  draft.month = document.getElementById('r-month').value;
+  draft.year = document.getElementById('r-year').value;
+  draft.type = document.querySelector('input[name=r-type]:checked').value;
+
+  if(!draft.branch){ showMsg('req-msg-area','Выберите филиал.','err'); return; }
+  if(!draft.subdivision){ showMsg('req-msg-area','Выберите структурное подразделение.','err'); return; }
+  if(!draft.month || !draft.year){ showMsg('req-msg-area','Выберите период заявки — месяц и год.','err'); return; }
+  if(!draft.author){ showMsg('req-msg-area','Выберите сотрудника, составившего заявку (или добавьте его кнопкой «+ сотр.»).','err'); return; }
+  if(!draft.items.length){ showMsg('req-msg-area','Добавьте хотя бы одну позицию в заявку.','err'); return; }
+
+  const number = assignNumber(draft.branch, draft.type, draft.subdivision);
+  if(!confirm(`Сохранить заявку № ${number}?\nПосле сохранения редактирование будет невозможно — при необходимости изменений нужно будет создать новую заявку.`)){
+    // roll back counter increment since user cancelled
+    const key = BRANCH_CODE[draft.branch] + '_' + subdivCode(draft.subdivision) + '_' + TYPE_CODE[draft.type];
+    counters[key] -= 1;
+    save(LS.counters, counters);
+    return;
+  }
+
+  const record = {
+    id: uid(),
+    number,
+    type: draft.type,
+    branch: draft.branch,
+    subdivision: draft.subdivision,
+    author: draft.author,
+    position: draft.position||'',
+    month: draft.month||'',
+    year: draft.year||'',
+    date: new Date().toISOString(),
+    items: draft.items.map(i=>({...i})),
+    status: 'Сохранена',
+    isSvod: false,
+    sourceNumbers: [],
+    includedIn: null
+  };
+  journal.push(record);
+  save(LS.journal, journal);
+
+  // remember subdivision + settings for convenience
+  if(!subdivs[record.branch]) subdivs[record.branch]=[];
+  if(!subdivs[record.branch].includes(record.subdivision)){ subdivs[record.branch].push(record.subdivision); save(LS.subdivs, subdivs); }
+  settings = {author: record.author, position: record.position, branch: record.branch, subdivision: record.subdivision};
+  save(LS.settings, settings);
+
+  draft = emptyDraft();
+  save(LS.draft, draft);
+  initRequestForm();
+
+  showSavedRequest(record);
+});
+
+function showSavedRequest(record){
+  const block = document.getElementById('req-result-block');
+  block.style.display='block';
+  block.innerHTML = `
+    <h2>Заявка сохранена</h2>
+    <div class="locked-banner">Заявка зафиксирована и больше не может быть изменена. Для внесения изменений создайте новую заявку.</div>
+    <p>Номер заявки: <span class="num-display">${esc(record.number)}</span></p>
+    <p>Тип: <b>${esc(record.type)}</b> · Филиал: <b>${esc(record.branch)}</b> · Подразделение: <b>${esc(record.subdivision)}</b>${record.month?' · Период: <b>'+esc(record.month)+' '+esc(record.year)+'</b>':''}<br>Составил: ${esc(record.author)}${record.position? ', '+esc(record.position):''} · Дата: ${fmtDate(record.date)} · Позиций: ${record.items.length}</p>
+    <div class="row no-print">
+      <button class="btn secondary" id="res-download-btn">💾 Скачать файл заявки</button>
+      <button class="btn secondary" id="res-print-btn">🖨️ Печать</button>
+      <button class="btn" id="res-new-btn">+ Новая заявка</button>
+    </div>
+  `;
+  document.getElementById('res-download-btn').addEventListener('click', ()=> downloadRequestFile(record));
+  document.getElementById('res-print-btn').addEventListener('click', ()=> openViewModal(record, true));
+  document.getElementById('res-new-btn').addEventListener('click', ()=>{ block.style.display='none'; block.innerHTML=''; document.getElementById('req-msg-area').innerHTML=''; });
+  block.scrollIntoView({behavior:'smooth'});
+}
+
+function downloadRequestFile(record){
+  const payload = {kind:'zayavka', number:record.number, exportedAt:new Date().toISOString(), request: record};
+  downloadJSON(payload, `Zayavka_${record.number}.json`);
+}
+
+initRequestForm();
+
+/* ==================================================================
+   ЖУРНАЛ
+   ================================================================== */
+function renderJournal(){
+  const q = (document.getElementById('j-search').value||'').trim().toLowerCase();
+  const ftype = document.getElementById('j-filter-type').value;
+  const tbody = document.querySelector('#journal-table tbody');
+  let list = journal.slice().sort((a,b)=> new Date(b.date)-new Date(a.date));
+  if(ftype) list = list.filter(r=>r.type===ftype);
+  if(q) list = list.filter(r=> r.number.toLowerCase().includes(q) || (r.subdivision||'').toLowerCase().includes(q) || (r.author||'').toLowerCase().includes(q));
+  document.getElementById('journal-empty').style.display = journal.length? 'none':'block';
+  tbody.innerHTML = list.map(r=>{
+    let badge = r.isSvod ? '<span class="badge svod">Сводная</span>' : r.includedIn ? '<span class="badge included">В своде '+esc(r.includedIn)+'</span>' : '<span class="badge saved">'+esc(r.status)+'</span>';
+    return `<tr>
+      <td><b>${esc(r.number)}</b></td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.month? esc(r.month)+' '+esc(r.year||'') : '—'}</td>
+      <td>${esc(r.type)}</td>
+      <td>${esc(r.branch||'—')}</td>
+      <td>${esc(r.subdivision||'—')}</td>
+      <td>${esc(r.author||'—')}</td>
+      <td>${r.items.length}</td>
+      <td>${badge}</td>
+      <td class="col-actions">
+        <button class="btn secondary small" data-view="${r.id}">Просмотр</button>
+        <button class="btn secondary small" data-dl="${r.id}">Скачать</button>
+        <button class="btn danger small" data-del="${r.id}">Удалить</button>
+      </td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click', ()=>{
+    const r = journal.find(x=>x.id===b.dataset.view); if(r) openViewModal(r,false);
+  }));
+  tbody.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click', ()=>{
+    const r = journal.find(x=>x.id===b.dataset.dl); if(r) downloadRequestFile(r);
+  }));
+  tbody.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>deleteJournalRecord(b.dataset.del)));
+}
+
+function deleteJournalRecord(id){
+  const r = journal.find(x=>x.id===id);
+  if(!r) return;
+  if(r.isSvod){
+    if(!confirm(`Удалить сводную заявку № ${r.number}?\nВходившие в неё заявки снова станут доступны для включения в новый свод.`)) return;
+    // free the source requests that were locked by this svod
+    journal.forEach(x=>{ if(x.includedIn===r.number) x.includedIn=null; });
+    journal = journal.filter(x=>x.id!==id);
+  } else {
+    if(r.includedIn){
+      if(!confirm(`Заявка № ${r.number} уже включена в сводную ${r.includedIn}.\nВсё равно удалить её из журнала? (Сводная заявка при этом не изменится.)`)) return;
+    } else {
+      if(!confirm(`Удалить заявку № ${r.number}?`)) return;
+    }
+    journal = journal.filter(x=>x.id!==id);
+  }
+  save(LS.journal, journal);
+  renderJournal();
+  renderSvodSelect();
+  showMsg('j-msg-area', `Заявка № ${r.number} удалена.`, 'ok');
+}
+document.getElementById('j-search').addEventListener('input', renderJournal);
+document.getElementById('j-filter-type').addEventListener('change', renderJournal);
+
+document.getElementById('j-clear-btn').addEventListener('click', ()=>{
+  if(!journal.length){ showMsg('j-msg-area','Журнал уже пуст.','info'); return; }
+  if(!confirm(`Удалить ВСЕ заявки из журнала (${journal.length} шт.)?\nСправочник и настройки нумерации сохранятся. Действие необратимо.`)) return;
+  if(!confirm('Подтвердите ещё раз: очистить журнал заявок полностью?')) return;
+  journal = [];
+  save(LS.journal, journal);
+  renderJournal();
+  renderSvodSelect();
+  showMsg('j-msg-area','Журнал очищен.','ok');
+});
+document.getElementById('j-import-btn').addEventListener('click', ()=> document.getElementById('j-import-file').click());
+document.getElementById('j-import-file').addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files||[]);
+  let added=0, dup=0, bad=0;
+  let pending = files.length;
+  if(!pending) return;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        const req = data.request || data;
+        if(!req || !req.number || !Array.isArray(req.items)) throw new Error('bad');
+        if(isSameRequest(req)){ dup++; }
+        else { journal.push({...req, number: uniqueNumber(req), id: req.id||uid()}); added++; }
+      }catch(err){ bad++; }
+      pending--;
+      if(pending===0){
+        save(LS.journal, journal);
+        renderJournal();
+        let msg = `Загружено заявок: ${added}.`;
+        if(dup) msg += ` Пропущено дубликатов: ${dup}.`;
+        if(bad) msg += ` Ошибок чтения: ${bad}.`;
+        showMsg('j-msg-area', msg, bad? 'err':'ok');
+      }
+    };
+    reader.readAsText(file,'utf-8');
+  });
+  e.target.value='';
+});
+
+/* view modal */
+function openViewModal(record, autoPrint){
+  const isSvod = record.isSvod;
+  let bodyHtml = `
+    <div class="print-only">
+      <h2 style="margin-bottom:0;">${isSvod? 'Сводная заявка':'Заявка'} на ЛС и МИ</h2>
+      <p style="margin-top:4px;">№ <b>${esc(record.number)}</b> от ${fmtDate(record.date)} · Тип: <b>${esc(record.type)}</b>${record.month?' · Период: <b>'+esc(record.month)+' '+esc(record.year)+'</b>':''}</p>
+      ${isSvod ? '' : `<p>Филиал: <b>${esc(record.branch)}</b> · Структурное подразделение: <b>${esc(record.subdivision)}</b></p>`}
+      ${isSvod ? `<p>Структурное подразделение: <b>ОГФ (отдел госпитальной фармации)</b></p><p>Включены заявки: ${record.sourceNumbers.map(esc).join(', ')}</p>` : ''}
+    </div>
+    <div class="no-print">
+      <h2>№ ${esc(record.number)}</h2>
+      <p>${isSvod? 'Сводная заявка · тип: '+esc(record.type) : 'Тип: '+esc(record.type)+' · Филиал: '+esc(record.branch)+' · Подразделение: '+esc(record.subdivision)}${record.month?' · Период: '+esc(record.month)+' '+esc(record.year):''}</p>
+      <p class="muted">Дата: ${fmtDate(record.date)} · Статус: ${esc(record.status)}</p>
+    </div>
+  `;
+  if(isSvod && record.breakdown){
+    bodyHtml += '<div class="no-print modal-scroll">' + renderSvodTableHTML(record.breakdown, record.columns) + '</div>';
+    bodyHtml += '<div class="print-only">' + renderSvodPrintHTML(record.breakdown, record.columns) + '</div>';
+  } else {
+    bodyHtml += `<table><thead><tr><th>#</th><th>Наименование</th><th>Лек. форма / характеристика</th><th>Ед.изм.</th><th>Кол-во</th><th>Примечание</th></tr></thead><tbody>`+
+      record.items.map((it,idx)=>`<tr><td>${idx+1}</td><td>${esc(it.name)}</td><td>${esc(it.form||'')}</td><td>${esc(it.unit)}</td><td>${it.qty}</td><td>${esc(it.note||'')}</td></tr>`).join('')+
+      `</tbody></table>`;
+  }
+  bodyHtml += `
+    <div class="sign-block">
+      <div class="sign-row">
+        <div class="sign-label">${isSvod? 'Сводную заявку составил (сотрудник ОГФ):' : 'Заявку составил:'}</div>
+        <div class="sign-line">
+          <div class="sign-space"></div>
+          <div class="sign-cap">подпись</div>
+        </div>
+        <div class="sign-name">
+          <div>${esc(record.author||'')}</div>
+          <div class="sign-cap">${esc(record.position||'должность, Ф.И.О.')}</div>
+        </div>
+        <div class="sign-date">Дата: ${fmtDate(record.date).split(' ')[0]}</div>
+      </div>
+    </div>
+    <div class="row no-print" style="margin-top:16px;">
+      <button class="btn secondary" id="modal-dl-btn">💾 Скачать файл</button>
+      ${isSvod? '<button class="btn secondary" id="modal-xlsx-btn">📊 Выгрузить в Excel</button>':''}
+      <button class="btn" id="modal-print-btn">🖨️ Печать</button>
+      <button class="btn secondary" id="modal-pdf-btn" title="Откроется окно печати — выберите «Сохранить как PDF»">⤓ Сохранить в PDF</button>
+    </div>
+  `;
+  document.getElementById('view-modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-dl-btn').addEventListener('click', ()=> isSvod? downloadSvodFile(record) : downloadRequestFile(record));
+  if(isSvod){ const xb=document.getElementById('modal-xlsx-btn'); if(xb) xb.addEventListener('click', ()=> exportSvodXlsx(record)); }
+  // формируем понятное имя файла для сохранения в PDF
+  function printWithName(){
+    const d = new Date(record.date);
+    const pad = n=>String(n).padStart(2,'0');
+    const dateStr = isNaN(d) ? '' : `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+    const parts = [];
+    parts.push(isSvod ? 'Сводная заявка ЛС и МИ' : 'Заявка ЛС и МИ');
+    if(!isSvod){
+      if(record.branch) parts.push(record.branch);
+      if(record.subdivision) parts.push(record.subdivision);
+    } else {
+      parts.push('ОГФ');
+    }
+    if(record.type) parts.push(record.type);
+    if(record.number) parts.push('№ '+record.number);
+    if(record.period) parts.push(record.period);
+    else if(record.month) parts.push(record.month+' '+(record.year||''));
+    if(dateStr) parts.push('от '+dateStr);
+    // недопустимые для имени файла символы убираем
+    const title = parts.join(' ').replace(/[\\/:*?"<>|]/g,'-').replace(/\s{2,}/g,' ').trim();
+    const prev = document.title;
+    document.title = title;
+    document.body.classList.add('printing-modal');
+    window.print();
+    setTimeout(()=>{ document.title = prev; document.body.classList.remove('printing-modal'); }, 1500);
+  }
+  document.getElementById('modal-print-btn').addEventListener('click', printWithName);
+  const pdfBtn = document.getElementById('modal-pdf-btn');
+  if(pdfBtn) pdfBtn.addEventListener('click', ()=>{
+    alert('Откроется окно печати.\nВ поле «Принтер» выберите «Сохранить как PDF», нажмите «Сохранить» и укажите папку «Загрузки».\nИмя файла подставится автоматически.');
+    printWithName();
+  });
+  document.getElementById('view-modal').classList.add('active');
+  if(autoPrint){ /* leave to user to click print */ }
+}
+document.getElementById('view-modal-close').addEventListener('click', ()=>{
+  document.getElementById('view-modal').classList.remove('active');
+});
+document.getElementById('view-modal').addEventListener('click', (e)=>{
+  if(e.target.id==='view-modal') document.getElementById('view-modal').classList.remove('active');
+});
+
+/* ==================================================================
+   СВОД ПО АПТЕКЕ
+   ================================================================== */
+document.getElementById('s-type').addEventListener('change', renderSvodSelect);
+
+document.getElementById('s-import-btn').addEventListener('click', ()=> document.getElementById('s-import-file').click());
+document.getElementById('s-import-file').addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files||[]);
+  let added=0, dup=0, bad=0, pending=files.length;
+  if(!pending) return;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        const req = data.request || data;
+        if(!req || !req.number || !Array.isArray(req.items)) throw new Error('bad');
+        if(isSameRequest(req)){ dup++; }
+        else { journal.push({...req, number: uniqueNumber(req), id: req.id||uid()}); added++; }
+      }catch(err){ bad++; }
+      pending--;
+      if(pending===0){
+        save(LS.journal, journal);
+        renderSvodSelect();
+        let msg = `Загружено заявок: ${added}.`;
+        if(dup) msg += ` Пропущено дубликатов: ${dup}.`;
+        if(bad) msg += ` Ошибок чтения: ${bad}.`;
+        showMsg('s-msg-area', msg, bad?'err':'ok');
+      }
+    };
+    reader.readAsText(file,'utf-8');
+  });
+  e.target.value='';
+});
+
+function renderSvodSelect(){
+  const type = document.getElementById('s-type').value;
+  const tbody = document.querySelector('#s-select-table tbody');
+  const list = journal.filter(r=> !r.isSvod && r.type===type && !r.includedIn).sort((a,b)=> new Date(a.date)-new Date(b.date));
+  document.getElementById('s-select-empty').style.display = list.length? 'none':'block';
+  tbody.innerHTML = list.map(r=>`
+    <tr>
+      <td class="checkbox-cell"><input type="checkbox" class="s-check" data-id="${r.id}" checked></td>
+      <td><b>${esc(r.number)}</b></td>
+      <td>${esc(r.branch||'—')}</td>
+      <td>${esc(r.subdivision||'—')}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.items.length}</td>
+    </tr>`).join('');
+  document.getElementById('s-preview-block').style.display='none';
+  document.getElementById('s-result-block').style.display='none';
+}
+
+let currentSvodBreakdown = null;
+let currentSvodColumns = null;
+let currentSvodSourceIds = null;
+let currentSvodPeriod = '';
+
+function renderSvodEmployeeList(){
+  const sel = document.getElementById('s-employee');
+  if(!sel) return;
+  const list = employees.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ru'));
+  sel.innerHTML = '<option value="">— выберите сотрудника —</option>' +
+    list.map(e=>`<option value="${esc(e.name)}" data-pos="${esc(e.position||'')}">${esc(e.name)}${e.position?' — '+esc(e.position):''}</option>`).join('');
+  if(settings.svodAuthor && list.some(e=>e.name===settings.svodAuthor)){
+    sel.value = settings.svodAuthor;
+  }
+  applySvodEmployee();
+}
+function applySvodEmployee(){
+  const sel = document.getElementById('s-employee');
+  if(!sel) return;
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('s-position').value = opt ? (opt.getAttribute('data-pos')||'') : '';
+}
+
+document.getElementById('s-build-btn').addEventListener('click', ()=>{
+  const type = document.getElementById('s-type').value;
+  const checked = Array.from(document.querySelectorAll('.s-check:checked')).map(c=>c.dataset.id);
+  if(!checked.length){ showMsg('s-msg-area','Отметьте хотя бы одну заявку для формирования свода.','err'); return; }
+  const reqs = journal.filter(r=> checked.includes(r.id));
+
+  // columns = one per SUBDIVISION (not per request); qty from several requests of same subdivision sum together
+  const subs = [];
+  reqs.forEach(r=>{ const key = (r.branch||'')+'|'+(r.subdivision||''); if(!subs.some(s=>s.key===key)) subs.push({key, label: r.subdivision + (reqs.some(x=> x.subdivision===r.subdivision && x.branch!==r.branch)?' ('+(BRANCH_CODE[r.branch]||r.branch)+')':''), branch:r.branch, subdivision:r.subdivision}); });
+
+  // breakdown keyed by nomenclature code, per-subdivision qty
+  const breakdown = {};
+  reqs.forEach(r=>{
+    const key = (r.branch||'')+'|'+(r.subdivision||'');
+    r.items.forEach(it=>{
+      if(!breakdown[it.code]){
+        const nom = nomenclature.find(n=>n.code===it.code) || {};
+        const form = it.form || nom.form || '';
+        const price = (it.price!==''&&it.price!=null) ? it.price : ((nom.price!==''&&nom.price!=null)? nom.price : '');
+        const channel = it.channel || nom.channel || '';
+        breakdown[it.code] = {code:it.code, name:it.name, unit:it.unit, form, price, channel, perSub:{}, ostatok:'', factPrice:'', note:''};
+      }
+      breakdown[it.code].perSub[key] = (breakdown[it.code].perSub[key]||0) + Number(it.qty);
+    });
+  });
+
+  currentSvodBreakdown = breakdown;
+  currentSvodColumns = subs;      // now subdivisions
+  currentSvodSourceIds = checked;
+
+  // period label for header — take from first request
+  currentSvodPeriod = reqs[0] && reqs[0].month ? (reqs[0].month+' '+(reqs[0].year||'')) : '';
+
+  renderSvodEmployeeList();
+  document.getElementById('s-preview-table-wrap').innerHTML = renderSvodTableHTML(breakdown, subs, true);
+  wireSvodEditable();
+  document.getElementById('s-preview-block').style.display='block';
+  document.getElementById('s-preview-block').scrollIntoView({behavior:'smooth'});
+});
+
+function svodRowTotals(r, columns){
+  const zayavleno = columns.reduce((s,c)=> s + (r.perSub[c.key]||0), 0);
+  const ost = parseFloat(r.ostatok)||0;
+  const itogo = Math.max(0, +(zayavleno - ost).toFixed(3));
+  const etalon = parseFloat(r.price);              // справочная цена (СКФ или Приказ-77)
+  const fact = parseFloat(r.factPrice);            // фактическая цена поставщика
+  const hasEtalon = !isNaN(etalon);
+  const hasFact = !isNaN(fact);
+  // сумма считается по фактической, если введена; иначе по эталонной
+  const priceForSum = hasFact ? fact : (hasEtalon ? etalon : NaN);
+  const summa = (!isNaN(priceForSum)) ? +(itogo*priceForSum).toFixed(2) : '';
+  // источник эталона
+  const src = (r.channel||'')==='СКФ' ? 'СКФ' : (hasEtalon ? 'Приказ-77' : '');
+  // статус
+  let status='', overrun='';
+  if(hasFact && hasEtalon){
+    if(fact > etalon){ status='превышение'; overrun = +((fact-etalon)*itogo).toFixed(2); }
+    else { status='в пределах'; }
+  } else if(hasFact && !hasEtalon){
+    status='без проверки';
+  }
+  return {zayavleno:+zayavleno.toFixed(3), itogo, summa, hasPrice: !isNaN(priceForSum),
+          etalon:hasEtalon?etalon:'', hasEtalon, fact:hasFact?fact:'', hasFact, status, overrun, src};
+}
+
+function renderSvodPrintHTML(breakdown, columns){
+  const rows = Object.values(breakdown).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  let html = `<table class="svod-print"><thead><tr>
+    <th>№</th><th>МНН / Наименование</th><th>Лек. форма / характеристика</th><th>Ед. изм.</th><th>Цена справ.</th><th>ИТОГО заявлено</th><th>Цена поставщика</th><th>Статус</th><th>Сумма</th><th>Примечание</th>
+    </tr></thead><tbody>`;
+  let sumSumma=0, anyPrice=false;
+  rows.forEach((r,idx)=>{
+    const t = svodRowTotals(r, columns);
+    if(t.hasPrice){ anyPrice=true; sumSumma += t.summa||0; }
+    const isSkf = (r.channel||'')==='СКФ' || (r.channel||'').toUpperCase().indexOf('СКФ')===0;
+    const statusTxt = t.status ? (t.status + (t.src && t.status!=='без проверки' ? ' ('+t.src+')' : '')) : '';
+    html += `<tr class="${isSkf?'svod-skf':''}">
+      <td>${idx+1}</td>
+      <td style="text-align:left;">${esc(r.name)}</td>
+      <td style="text-align:left;">${esc(r.form||'')}</td>
+      <td>${esc(r.unit)}</td>
+      <td>${r.price!==''&&r.price!=null? r.price : ''}</td>
+      <td><b>${t.itogo}</b></td>
+      <td>${t.hasFact? t.fact : ''}</td>
+      <td>${esc(statusTxt)}</td>
+      <td>${t.summa!==''? t.summa : ''}</td>
+      <td style="text-align:left;">${esc(r.note||'')}</td>
+    </tr>`;
+  });
+  html += `<tr class="total-row"><td colspan="8" style="text-align:right;">Итого позиций: ${rows.length} · Общая сумма:</td><td><b>${anyPrice? +sumSumma.toFixed(2):''}</b></td><td></td></tr>`;
+  html += `</tbody></table>`;
+  return html;
+}
+
+function renderSvodTableHTML(breakdown, columns, editable){
+  const rows = Object.values(breakdown).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  let html = `<table class="svod-tbl"><thead>
+    <tr>
+      <th rowspan="2">№</th><th rowspan="2">МНН</th><th rowspan="2">Лек. форма</th><th rowspan="2">Ед. изм.</th><th rowspan="2">Цена<br>справочная</th>`;
+  columns.forEach(c=> html += `<th>${esc(c.label)}</th>`);
+  html += `<th rowspan="2">Заявлено<br>отделениями</th><th rowspan="2">Остаток<br>на 1-е число</th><th rowspan="2">ИТОГО<br>заявлено</th><th rowspan="2">Цена<br>поставщика</th><th rowspan="2">Статус</th><th rowspan="2">Перерасход</th><th rowspan="2">Сумма</th><th rowspan="2">Примечание</th></tr><tr>`;
+  columns.forEach(()=> html += `<th>кол-во</th>`);
+  html += `</tr></thead><tbody>`;
+  let sumSumma = 0, anyPrice=false, sumOverrun=0;
+  rows.forEach((r,idx)=>{
+    const t = svodRowTotals(r, columns);
+    if(t.hasPrice){ anyPrice=true; sumSumma += t.summa||0; }
+    if(t.overrun!=='') sumOverrun += t.overrun||0;
+    const isSkf = (r.channel||'')==='СКФ' || (r.channel||'').toUpperCase().indexOf('СКФ')===0;
+    const statusCls = t.status==='превышение'?'st-over':(t.status==='в пределах'?'st-ok':(t.status==='без проверки'?'st-none':''));
+    const statusTxt = t.status ? (t.status + (t.src && t.status!=='без проверки' ? ' ('+t.src+')' : '')) : '';
+    html += `<tr class="${isSkf?'svod-skf':''}">
+      <td>${idx+1}</td>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.form||'')}</td>
+      <td>${esc(r.unit)}</td>
+      <td>${ editable
+        ? `<input type="number" min="0" step="0.01" class="sv-etalon" data-code="${esc(r.code)}" value="${r.price!==''&&r.price!=null?r.price:''}" placeholder="—" title="Справочная цена. Изменение сохранится в справочнике." style="width:85px;">`
+        : (r.price!==''&&r.price!=null? r.price : '—') }</td>`;
+    columns.forEach(c=> html += `<td>${r.perSub[c.key]? +(+r.perSub[c.key]).toFixed(3) : ''}</td>`);
+    html += `<td><b>${t.zayavleno||''}</b></td>
+      <td>${ editable
+        ? `<input type="number" min="0" step="0.01" class="sv-ost" data-code="${esc(r.code)}" value="${r.ostatok!==''&&r.ostatok!=null?r.ostatok:''}" placeholder="0" style="width:70px;">`
+        : (r.ostatok!==''&&r.ostatok!=null? r.ostatok : '') }</td>
+      <td><b>${t.itogo}</b></td>
+      <td>${ editable
+        ? `<input type="number" min="0" step="0.01" class="sv-fact" data-code="${esc(r.code)}" value="${r.factPrice!==''&&r.factPrice!=null?r.factPrice:''}" placeholder="—" style="width:80px;">`
+        : (r.factPrice!==''&&r.factPrice!=null? r.factPrice : '') }</td>
+      <td class="sv-status ${statusCls}">${esc(statusTxt)}</td>
+      <td class="sv-overrun">${t.overrun!==''? t.overrun : ''}</td>
+      <td>${t.summa!==''? t.summa : ''}</td>
+      <td>${ editable
+        ? `<input type="text" class="sv-note" data-code="${esc(r.code)}" list="svod-note-presets" value="${esc(r.note||'')}" placeholder="—" style="width:150px;">`
+        : esc(r.note||'') }</td>
+    </tr>`;
+  });
+  html += `<tr class="total-row"><td colspan="4">Итого позиций: ${rows.length}</td><td></td>`;
+  columns.forEach(()=> html += `<td></td>`);
+  html += `<td></td><td></td><td></td><td></td><td></td><td><b>${sumOverrun? +sumOverrun.toFixed(2):''}</b></td><td><b>${anyPrice? +sumSumma.toFixed(2):''}</b></td><td></td></tr>`;
+  html += `</tbody></table>`;
+  return html;
+}
+
+function wireSvodEditable(){
+  document.querySelectorAll('.sv-ost').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const b = currentSvodBreakdown[inp.dataset.code];
+      if(b){ b.ostatok = inp.value; refreshSvodTable(); }
+    });
+  });
+  document.querySelectorAll('.sv-fact').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const b = currentSvodBreakdown[inp.dataset.code];
+      if(b){ b.factPrice = inp.value; refreshSvodTable(); }
+    });
+  });
+  document.querySelectorAll('.sv-etalon').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const b = currentSvodBreakdown[inp.dataset.code];
+      if(!b) return;
+      b.price = inp.value;
+      refreshSvodTable();
+    });
+    // при уходе из поля — записываем цену в справочник
+    inp.addEventListener('change', ()=>{
+      const b = currentSvodBreakdown[inp.dataset.code];
+      if(!b) return;
+      const val = inp.value.trim();
+      if(val==='') return;
+      let nom = nomenclature.find(n=>String(n.code)===String(b.code));
+      if(!nom){
+        // позиции нет в справочнике аптеки — ищем по наименованию и форме
+        const nn = (b.name||'').trim().toLowerCase();
+        const nf = (b.form||'').trim().toLowerCase();
+        nom = nomenclature.find(n=> (n.name||'').trim().toLowerCase()===nn && (n.form||'').trim().toLowerCase()===nf );
+      }
+      if(nom){
+        nom.price = parseFloat(val)||0;
+        nom.updated = new Date().toISOString();
+      } else {
+        // добавляем новую позицию в справочник аптеки
+        let maxNum = 0;
+        nomenclature.forEach(x=>{ const n=parseInt(String(x.code).replace(/\D/g,''),10); if(!isNaN(n)&&n>maxNum) maxNum=n; });
+        let newCode = String(maxNum+1);
+        while(nomenclature.some(x=>String(x.code)===newCode)) newCode = String(parseInt(newCode,10)+1);
+        nomenclature.push({
+          code:newCode, name:b.name||'', form:b.form||'', unit:b.unit||'',
+          price: parseFloat(val)||0, channel: b.channel||'', note:'',
+          updated: new Date().toISOString()
+        });
+      }
+      save(LS.nomen, nomenclature);
+      renderNomen();
+      if(typeof renderCatalog==='function') renderCatalog();
+      showMsg('s-msg-area', `Цена по позиции «${b.name}» сохранена в справочник.`, 'ok');
+    });
+  });
+  document.querySelectorAll('.sv-note').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const b = currentSvodBreakdown[inp.dataset.code];
+      if(b){ b.note = inp.value; }
+    });
+  });
+}
+function refreshSvodTable(){
+  const rows = Object.values(currentSvodBreakdown).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const trs = document.querySelectorAll('#s-preview-table-wrap tbody tr');
+  let sumSumma=0, anyPrice=false, sumOverrun=0;
+  rows.forEach((r,idx)=>{
+    const t = svodRowTotals(r, currentSvodColumns);
+    if(t.hasPrice){ anyPrice=true; sumSumma += t.summa||0; }
+    if(t.overrun!=='') sumOverrun += t.overrun||0;
+    const tr = trs[idx]; if(!tr) return;
+    const tds = tr.querySelectorAll('td');
+    const n = tds.length;
+    // order at end: ИТОГО(n-5), Цена поставщика input(n-4), Статус(n-3), Перерасход(n-2), Сумма(n-1)
+    tds[n-6].innerHTML = `<b>${t.itogo}</b>`;
+    const statusCls = t.status==='превышение'?'st-over':(t.status==='в пределах'?'st-ok':(t.status==='без проверки'?'st-none':''));
+    const statusTxt = t.status ? (t.status + (t.src && t.status!=='без проверки' ? ' ('+t.src+')' : '')) : '';
+    tds[n-4].className = 'sv-status '+statusCls;
+    tds[n-4].textContent = statusTxt;
+    tds[n-3].textContent = t.overrun!==''? t.overrun : '';
+    tds[n-2].textContent = t.summa!==''? t.summa : '';
+  });
+  const totalTr = document.querySelector('#s-preview-table-wrap tr.total-row');
+  if(totalTr){ const tds=totalTr.querySelectorAll('td'); tds[tds.length-2].innerHTML = '<b>'+(anyPrice? +sumSumma.toFixed(2):'')+'</b>'; tds[tds.length-3].innerHTML='<b>'+(sumOverrun? +sumOverrun.toFixed(2):'')+'</b>'; }
+}
+
+document.getElementById('s-save-btn').addEventListener('click', ()=>{
+  if(!currentSvodBreakdown || !Object.keys(currentSvodBreakdown).length){ return; }
+  const type = document.getElementById('s-type').value;
+  const key = 'СВОД_' + TYPE_CODE[type];
+  counters[key] = (counters[key]||0)+1;
+  const number = `СВОД-${TYPE_CODE[type]}-${String(counters[key]).padStart(4,'0')}`;
+  if(!confirm(`Сохранить сводную заявку № ${number}?\nВключённые заявки будут отмечены как учтённые в своде и не смогут попасть в другой свод.\nПосле сохранения сводная заявка недоступна для редактирования.`)){
+    counters[key] -= 1;
+    return;
+  }
+  save(LS.counters, counters);
+
+  const sourceReqs = journal.filter(r=> currentSvodSourceIds.includes(r.id));
+  // build items list (ИТОГО заявлено per position) for compatibility/print
+  const items = Object.values(currentSvodBreakdown).map(b=>{
+    const t = svodRowTotals(b, currentSvodColumns);
+    return {code:b.code, name:b.name, unit:b.unit, form:b.form||'', channel:b.channel||'', price:(b.price!==''&&b.price!=null?b.price:''), factPrice:(b.factPrice!==''&&b.factPrice!=null?b.factPrice:''), ostatok:(b.ostatok!==''&&b.ostatok!=null?b.ostatok:''), zayavleno:t.zayavleno, qty:t.itogo, status:t.status, overrun:t.overrun, summa:t.summa, note:(b.note||'')};
+  });
+  const posCount = items.length;
+  const svodAuthor = (document.getElementById('s-employee').value||'').trim();
+  const svodPosition = (document.getElementById('s-position').value||'').trim();
+  if(svodAuthor){ settings.svodAuthor = svodAuthor; save(LS.settings, settings); }
+  const record = {
+    id: uid(),
+    number,
+    type,
+    branch: null,
+    subdivision: 'ОГФ',
+    author: svodAuthor || settings.author || '',
+    position: svodPosition || '',
+    period: currentSvodPeriod || '',
+    date: new Date().toISOString(),
+    items,
+    status: 'Сводная',
+    isSvod: true,
+    sourceNumbers: sourceReqs.map(r=>r.number),
+    columns: currentSvodColumns,
+    breakdown: currentSvodBreakdown,
+    includedIn: null
+  };
+  journal.push(record);
+  sourceReqs.forEach(r=>{ r.includedIn = number; });
+  save(LS.journal, journal);
+
+  document.getElementById('s-preview-block').style.display='none';
+  const block = document.getElementById('s-result-block');
+  block.style.display='block';
+  block.innerHTML = `
+    <h2>Сводная заявка сохранена</h2>
+    <div class="locked-banner">Сводная заявка зафиксирована. Для изменений сформируйте новую сводную заявку.</div>
+    <p>Номер: <span class="num-display">${esc(number)}</span> · Тип: <b>${esc(type)}</b>${record.period?' · Период: <b>'+esc(record.period)+'</b>':''} · Позиций: ${posCount}</p>
+    <p class="muted">Включённые заявки: ${esc(record.sourceNumbers.join(', '))}</p>
+    <div class="row no-print">
+      <button class="btn secondary" id="svod-dl-btn">💾 Скачать файл сводной</button>
+      <button class="btn secondary" id="svod-xlsx-btn">📊 Выгрузить в Excel</button>
+      <button class="btn secondary" id="svod-print-btn">🖨️ Печать</button>
+    </div>
+  `;
+  document.getElementById('svod-dl-btn').addEventListener('click', ()=> downloadSvodFile(record));
+  document.getElementById('svod-xlsx-btn').addEventListener('click', ()=> exportSvodXlsx(record));
+  document.getElementById('svod-print-btn').addEventListener('click', ()=> openViewModal(record, false));
+  renderSvodSelect();
+});
+
+function downloadSvodFile(record){
+  const payload = {kind:'svod', number:record.number, exportedAt:new Date().toISOString(), request: record};
+  downloadJSON(payload, `Svod_${record.number}.json`);
+}
+
+// ---- minimal pure-JS .xlsx writer (real OOXML zip, no external libs) ----
+function _crc32(bytes){
+  let c, crc=0^(-1);
+  for(let i=0;i<bytes.length;i++){
+    c=(crc^bytes[i])&0xFF;
+    for(let k=0;k<8;k++) c = c&1 ? (0xEDB88320^(c>>>1)) : (c>>>1);
+    crc=(crc>>>8)^c;
+  }
+  return (crc^(-1))>>>0;
+}
+function _strBytes(s){ return new TextEncoder().encode(s); }
+function _makeZip(files){
+  // files: [{name, data(Uint8Array)}]  — stored (no compression)
+  const chunks=[]; const central=[]; let offset=0;
+  function u16(n){ return [n&0xFF,(n>>>8)&0xFF]; }
+  function u32(n){ return [n&0xFF,(n>>>8)&0xFF,(n>>>16)&0xFF,(n>>>24)&0xFF]; }
+  files.forEach(f=>{
+    const nameB=_strBytes(f.name); const data=f.data; const crc=_crc32(data);
+    const local=[].concat([0x50,0x4b,0x03,0x04],u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(nameB.length),u16(0));
+    chunks.push(new Uint8Array(local)); chunks.push(nameB); chunks.push(data);
+    const cen=[].concat([0x50,0x4b,0x01,0x02],u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(nameB.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset));
+    central.push(new Uint8Array(cen)); central.push(nameB);
+    offset += local.length+nameB.length+data.length;
+  });
+  let cenSize=0; central.forEach(c=>cenSize+=c.length);
+  const cenStart=offset;
+  const end=[].concat([0x50,0x4b,0x05,0x06],u16(0),u16(0),u16(files.length),u16(files.length),
+    u32(cenSize),u32(cenStart),u16(0));
+  const all=[...chunks,...central,new Uint8Array(end)];
+  let total=0; all.forEach(a=>total+=a.length);
+  const out=new Uint8Array(total); let p=0;
+  all.forEach(a=>{ out.set(a,p); p+=a.length; });
+  return out;
+}
+function _xmlEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])); }
+
+function exportSvodXlsx(record){
+  const cols = record.columns||[];
+  const rows = Object.values(record.breakdown||{}).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  // header labels
+  const header = ['№','МНН / Наименование','Лек. форма / характеристика','Ед. изм.','Цена справочная']
+    .concat(cols.map(c=>c.label))
+    .concat(['Заявлено отделениями','Остаток на 1-е число','ИТОГО заявлено','Цена поставщика','Статус','Перерасход','Сумма','Примечание']);
+
+  // build rows as arrays of {v, t:'n'|'s', skf:bool}
+  const dataRows=[];
+  dataRows.push(header.map(h=>({v:h,t:'s',hdr:true})));
+  let sumSumma=0, anyPrice=false, sumOverrun=0;
+  rows.forEach((r,idx)=>{
+    const t=svodRowTotals(r,cols);
+    if(t.hasPrice){ anyPrice=true; sumSumma+=t.summa||0; }
+    if(t.overrun!=='') sumOverrun += t.overrun||0;
+    const skf=((r.channel||'')==='СКФ' || (r.channel||'').toUpperCase().indexOf('СКФ')===0);
+    const statusTxt = t.status ? (t.status + (t.src && t.status!=='без проверки' ? ' ('+t.src+')' : '')) : '';
+    const row=[];
+    row.push({v:idx+1,t:'n',skf});
+    row.push({v:r.name,t:'s',skf});
+    row.push({v:r.form||'',t:'s',skf});
+    row.push({v:r.unit,t:'s',skf});
+    row.push({v:(r.price!==''&&r.price!=null)?r.price:'',t:(r.price!==''&&r.price!=null)?'n':'s',skf});
+    cols.forEach(c=> row.push({v:r.perSub[c.key]? +(+r.perSub[c.key]).toFixed(3):'',t:r.perSub[c.key]?'n':'s',skf}));
+    row.push({v:t.zayavleno||0,t:'n',skf});
+    row.push({v:(r.ostatok!==''&&r.ostatok!=null)?(parseFloat(r.ostatok)||0):'',t:(r.ostatok!==''&&r.ostatok!=null)?'n':'s',skf});
+    row.push({v:t.itogo,t:'n',skf});
+    row.push({v:t.hasFact? t.fact : '', t:t.hasFact?'n':'s', skf});
+    row.push({v:statusTxt,t:'s',skf});
+    row.push({v:(t.overrun!=='')?t.overrun:'',t:(t.overrun!=='')?'n':'s',skf});
+    row.push({v:(t.summa!=='')?t.summa:'',t:(t.summa!=='')?'n':'s',skf});
+    row.push({v:r.note||'',t:'s',skf});
+    dataRows.push(row);
+  });
+
+  writeXlsx(dataRows, 'Сводная', `Svodnaya_zayavka_${record.number}.xlsx`);
+}
+
+// универсальная запись .xlsx (используется сводной заявкой и дефектурой)
+function writeXlsx(dataRows, sheetName, filename){
+  function colLetter(n){ let s=''; n++; while(n>0){ let m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; }
+  let sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  sheet+='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  dataRows.forEach((row,ri)=>{
+    sheet+=`<row r="${ri+1}">`;
+    row.forEach((cellObj,ci)=>{
+      const ref=colLetter(ci)+(ri+1);
+      let style = cellObj.hdr? ' s="2"' : (cellObj.skf? ' s="1"':'');
+      if(cellObj.v===''||cellObj.v==null){ sheet+=`<c r="${ref}"${style}/>`; return; }
+      if(cellObj.t==='n'){ sheet+=`<c r="${ref}"${style}><v>${cellObj.v}</v></c>`; }
+      else { sheet+=`<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${_xmlEsc(cellObj.v)}</t></is></c>`; }
+    });
+    sheet+='</row>';
+  });
+  sheet+='</sheetData></worksheet>';
+
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+   '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+   '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+   '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+   '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF9C4"/></patternFill></fill>'+
+   '<fill><patternFill patternType="solid"><fgColor rgb="FFE8F1FA"/></patternFill></fill></fills>'+
+   '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+   '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+   '<cellXfs count="3">'+
+   '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+   '<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>'+
+   '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFill="1" applyFont="1"/>'+
+   '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+  const files=[
+   {name:'[Content_Types].xml', data:_strBytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
+   {name:'_rels/.rels', data:_strBytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+   {name:'xl/workbook.xml', data:_strBytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+_xmlEsc(sheetName||'Лист1')+'" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+   {name:'xl/_rels/workbook.xml.rels', data:_strBytes('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+   {name:'xl/styles.xml', data:_strBytes(styles)},
+   {name:'xl/worksheets/sheet1.xml', data:_strBytes(sheet)},
+  ];
+  const zip=_makeZip(files);
+  const blob=new Blob([zip], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('s-employee').addEventListener('change', applySvodEmployee);
+document.getElementById('s-emp-add').addEventListener('click', ()=>{
+  const name = (prompt('ФИО сотрудника ОГФ:')||'').trim();
+  if(!name) return;
+  const position = (prompt('Должность (например: провизор ОГФ, фармацевт ОГФ):')||'').trim();
+  const idx = employees.findIndex(e=>e.name===name);
+  if(idx>=0) employees[idx] = {name, position};
+  else employees.push({name, position});
+  save(LS.employees, employees);
+  renderEmployeeList();
+  renderSvodEmployeeList();
+  document.getElementById('s-employee').value = name;
+  applySvodEmployee();
+});
+
+// разовое наполнение справочника сотрудников из ранее созданных заявок
+(function seedEmployees(){
+  let changed=false;
+  journal.forEach(r=>{
+    const nm=(r.author||'').trim();
+    if(!nm) return;
+    if(!employees.some(e=>e.name===nm)){
+      employees.push({name:nm, position:(r.position||'').trim()});
+      changed=true;
+    }
+  });
+  if(changed) save(LS.employees, employees);
+})();
+
+/* ==================================================================
+   ДЕФЕКТУРА — позиции с примечаниями из сохранённых сводных заявок
+   ================================================================== */
+function collectDefect(){
+  const out = [];
+  journal.filter(r=>r.isSvod).forEach(sv=>{
+    (sv.items||[]).forEach(it=>{
+      const note = (it.note||'').trim();
+      if(!note) return;
+      out.push({
+        name: it.name||'',
+        form: it.form||'',
+        unit: it.unit||'',
+        qty: it.qty,
+        price: (it.price!==''&&it.price!=null) ? it.price : '',
+        note,
+        period: sv.period||'',
+        svodNumber: sv.number||'',
+        date: sv.date||''
+      });
+    });
+  });
+  // свежие сверху
+  out.sort((a,b)=> new Date(b.date)-new Date(a.date) || a.name.localeCompare(b.name,'ru'));
+  return out;
+}
+
+function renderDefect(){
+  const all = collectDefect();
+  // список периодов в фильтр
+  const perSel = document.getElementById('d-filter-period');
+  const periods = [];
+  all.forEach(x=>{ if(x.period && !periods.includes(x.period)) periods.push(x.period); });
+  const curPeriod = perSel.value;
+  perSel.innerHTML = '<option value="">Все периоды</option>' + periods.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  if(periods.includes(curPeriod)) perSel.value = curPeriod;
+
+  const q = (document.getElementById('d-search').value||'').trim().toLowerCase();
+  const onlyNoPrice = document.getElementById('d-only-noprice').checked;
+  let list = all;
+  if(perSel.value) list = list.filter(x=>x.period===perSel.value);
+  if(onlyNoPrice) list = list.filter(x=> x.price===''||x.price==null);
+  if(q) list = list.filter(x=> x.name.toLowerCase().includes(q) || (x.form||'').toLowerCase().includes(q) || x.note.toLowerCase().includes(q));
+
+  const tbody = document.querySelector('#defect-table tbody');
+  document.getElementById('defect-empty').style.display = all.length? 'none':'block';
+  tbody.innerHTML = list.map((x,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${esc(x.name)}</td>
+      <td>${esc(x.form)}</td>
+      <td>${esc(x.unit)}</td>
+      <td><b>${x.qty!=null?x.qty:''}</b></td>
+      <td>${x.price!==''? x.price : '<span class="badge nocheck">нет цены</span>'}</td>
+      <td>${esc(x.note)}</td>
+      <td>${esc(x.period)}</td>
+      <td>${esc(x.svodNumber)}</td>
+    </tr>`).join('');
+  document.getElementById('d-count-hint').textContent =
+    all.length ? `Показано позиций: ${list.length} из ${all.length}.` : '';
+  window._defectList = list;
+}
+
+document.getElementById('d-search').addEventListener('input', renderDefect);
+document.getElementById('d-filter-period').addEventListener('change', renderDefect);
+document.getElementById('d-only-noprice').addEventListener('change', renderDefect);
+
+document.getElementById('d-print-btn').addEventListener('click', ()=>{
+  const prev = document.title;
+  const d = new Date(); const pad=n=>String(n).padStart(2,'0');
+  document.title = `Дефектура ОГФ от ${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+  window.print();
+  setTimeout(()=>{ document.title = prev; }, 1500);
+});
+
+document.getElementById('d-xlsx-btn').addEventListener('click', ()=>{
+  const list = window._defectList || collectDefect();
+  if(!list.length){ showMsg('d-msg-area','Список дефектуры пуст — выгружать нечего.','info'); return; }
+  const header = ['№','МНН / Наименование','Лек. форма / характеристика','Ед. изм.','Требуется','Цена справочная','Примечание','Период','Сводная заявка'];
+  const dataRows = [header.map(h=>({v:h,t:'s',hdr:true}))];
+  list.forEach((x,i)=>{
+    dataRows.push([
+      {v:i+1,t:'n'}, {v:x.name,t:'s'}, {v:x.form,t:'s'}, {v:x.unit,t:'s'},
+      {v:(x.qty!=null&&x.qty!=='')?x.qty:'', t:(x.qty!=null&&x.qty!=='')?'n':'s'},
+      {v:(x.price!==''&&x.price!=null)?x.price:'', t:(x.price!==''&&x.price!=null)?'n':'s'},
+      {v:x.note,t:'s'}, {v:x.period,t:'s'}, {v:x.svodNumber,t:'s'}
+    ]);
+  });
+  const d = new Date(); const pad=n=>String(n).padStart(2,'0');
+  writeXlsx(dataRows, 'Дефектура', `Defektura_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.xlsx`);
+});
+
+/* init */
+renderNomen();
+renderJournal();
+renderSvodSelect();
+if(!settings.role){
+  settings.role = confirm('Это приложение будет использоваться в АПТЕКЕ?\n\nОК — режим «Аптека» (есть сводная заявка).\nОтмена — режим «Структурное подразделение» (только свои заявки).\n\nРежим можно сменить в любой момент кнопкой вверху справа.') ? 'pharmacy' : 'department';
+  save(LS.settings, settings);
+}
+applyRole();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анализ остатков — позиции без движения</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTJjMmEwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjc4MjBhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTUiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxMyIgeT0iMzMiIHdpZHRoPSI4LjUiIGhlaWdodD0iMTciIHJ4PSIyLjUiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSIyNy41IiB5PSIyNCIgd2lkdGg9IjguNSIgaGVpZ2h0PSIyNiIgcng9IjIuNSIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjQyIiB5PSIxNSIgd2lkdGg9IjguNSIgaGVpZ2h0PSIzNSIgcng9IjIuNSIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjExIiB5PSI1MC41IiB3aWR0aD0iNDIiIGhlaWdodD0iMy4yIiByeD0iMS42IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjkiLz48L3N2Zz4K">
+<style>
+:root{
+  --paper:#eceff4; --card:#ffffff; --ink:#0f1b2d; --muted:#61708a;
+  --teal:#0d9488; --teal-d:#0f766e; --teal-l:#e3f3f1; --line:#e2e8f1;
+  --amber:#c2620f; --amber-l:#fbeede; --green:#15803d; --red:#c22a2a;
+  --shadow:0 1px 2px rgba(15,27,45,.05),0 6px 22px rgba(15,27,45,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:700;letter-spacing:-.2px}
+.rep h1,.rep h2,.rep h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.2px}
+.num{font-family:Consolas,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 80px}
+header.top{background:linear-gradient(120deg,#0f766e 0%,#0c5750 55%,#0a423c 100%);color:#eef5f2;padding:26px 0 22px;border-bottom:3px solid var(--amber)}
+header.top .wrap{padding-bottom:0}
+header.top h1{margin:0 0 4px;color:#fff;font-size:26px}
+header.top p{margin:0;color:#bcd3cd;font-size:13.5px}
+.tabs{display:flex;gap:2px;margin:18px 0 0;flex-wrap:wrap}
+.tabs button{background:transparent;border:none;color:#bcd3cd;padding:9px 16px;cursor:pointer;
+  font-size:14px;border-radius:7px 7px 0 0;font-weight:600}
+.tabs button.active{background:var(--paper);color:var(--teal-d)}
+.tabs button:hover:not(.active){color:#fff;background:rgba(255,255,255,.08)}
+.panel{display:none;animation:fade .25s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:19px;color:var(--teal-d)}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--teal)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:14px}
+.btn{background:var(--teal);color:#fff;border:none;padding:10px 18px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 1px 2px rgba(13,148,136,.25);transition:.15s}
+.btn:hover{background:var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--teal-d);border:1px solid var(--teal)}
+.btn.ghost:hover{background:var(--teal-l)}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted);background:#f5f8fa;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d)}
+.drop b{color:var(--teal-d)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--teal-l);color:var(--teal-d);font-weight:600;font-size:12.5px;position:sticky;top:0}
+td.r,th.r{text-align:right}
+tr:hover td{background:#eef5f4}
+tr.total td{background:var(--teal-l)!important;font-weight:700;color:var(--teal-d)}
+.tbl-wrap{max-height:540px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.apteka{background:var(--teal-l);color:var(--teal-d)}
+.pill.kr{background:#efe7f5;color:#5b3b78}
+.pill.k24{background:#e7eef5;color:#33547a}
+.pill.day{background:#f5f0e0;color:#7a5e1f}
+.pill.other{background:#eee;color:#555}
+.pill.ls{background:#e6f1e8;color:var(--green)}
+.pill.mi{background:#f3e9e0;color:var(--amber)}
+.tag{font-size:11px;color:var(--muted)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:6px 0 16px}
+.stat{background:linear-gradient(180deg,#f3f8f7,#eef4f3);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .v{font-size:24px;font-weight:700;font-family:Consolas,monospace;color:var(--teal-d)}
+.stat .v.warn{color:var(--amber)}
+.stat .k{font-size:12px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.ds-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:#f6f9fb;flex-wrap:wrap}
+.ds-item .meta{flex:1;min-width:160px}
+.ds-item .meta b{font-size:14px}
+.ds-item .meta .l{font-size:12px;color:var(--muted)}
+.note{background:var(--amber-l);border-left:3px solid var(--amber);padding:12px 15px;border-radius:0 8px 8px 0;font-size:13.5px;margin:14px 0;white-space:pre-line}
+.parse-result{margin-top:14px;padding:14px;border-radius:9px;background:var(--teal-l);border:1px solid var(--teal);display:none}
+.parse-result.err{background:#fbecec;border-color:var(--red);color:var(--red)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.toolbar .f{min-width:150px;flex:1}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+#printArea{display:none}
+.rep{font-family:Georgia,"Times New Roman",serif;color:#000}
+.rep-head{border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}
+.rep-org{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#444}
+.rep h1{font-size:20px;margin:6px 0 8px}
+.rep-meta{font-size:13px;color:#222}
+.rep-date{font-size:12px;color:#555;margin-top:4px}
+.rep-sum{font-size:14px;margin:10px 0 12px}
+.rep-tbl{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:11px}
+.rep-tbl th,.rep-tbl td{border:1px solid #999;padding:4px 6px;text-align:left}
+.rep-tbl th{background:#eee;font-weight:700}
+.rep-tbl td.r,.rep-tbl th.r{text-align:right}
+.rep-tbl tbody tr:nth-child(even){background:#f6f6f6}
+.rep-note{font-size:11px;color:#444;margin-top:8px}
+.rep-sign{margin-top:34px;font-family:Arial,sans-serif;font-size:12px}
+.rep-line{margin-top:26px}
+.rep-cap{font-size:10px;color:#666;margin-top:2px}
+@media print{
+  @page{margin:14mm}
+  body.printing > *:not(#printArea){display:none!important}
+  body.printing #printArea{display:block!important}
+  body:not(.printing) header.top{background:#fff;color:#000;border-bottom:2px solid #000}
+  body:not(.printing) header.top h1,body:not(.printing) header.top p{color:#000}
+  body:not(.printing) .tabs,body:not(.printing) .drop,body:not(.printing) .btn,body:not(.printing) #addCard,body:not(.printing) .toolbar,body:not(.printing) .row{display:none!important}
+  body:not(.printing) .panel:not(.active){display:none!important}
+  body:not(.printing) .panel.active{display:block!important}
+  .card{box-shadow:none;break-inside:avoid}
+  .rep-tbl tr{break-inside:avoid}
+  .rep-tbl thead{display:table-header-group}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Анализ остатков <span style="font-size:12px;font-weight:400;opacity:.75">· сборка 28.09 · перемещения между филиалами</span></h1>
+    <p>Позиции без движения по оборотным ведомостям 1С · по подразделениям и по филиалу в целом · ЛС и МИ</p>
+    <div class="tabs" id="tabs">
+      <button data-tab="load" class="active">Данные</button>
+      <button data-tab="svod">Свод</button>
+      <button data-tab="bd">Без расхода</button>
+      <button data-tab="stuck">Залежавшиеся</button>
+      <button data-tab="match">Совпадения подразделений</button>
+      <button data-tab="mv">Перемещения</button>
+      <button data-tab="report">Итоговый отчёт</button>
+      <button data-tab="acts">Акты списания</button>
+      <button data-tab="exp">Сроки годности</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ДАННЫЕ -->
+  <section class="panel active" id="tab-load">
+    <div class="card" id="addCard">
+      <h2>Загрузить оборотку</h2>
+      <p class="sub">Файл .xlsx из 1С — одно подразделение за один месяц. Можно отдельно по ЛС и МИ либо одним файлом. Шапка и «Итого» определяются автоматически.</p>
+      <div class="row">
+        <div><label>Филиал</label><input id="f-branch" placeholder="например, Караганда" list="branches"><datalist id="branches"></datalist></div>
+        <div><label>Подразделение</label><select id="f-sub">
+          <option>Аптека</option>
+          <option>Кабинет разведения</option>
+          <option>Круглосуточный стационар</option>
+          <option>Дневной стационар</option>
+          <option value="__other">Другое…</option>
+        </select></div>
+        <div><label>Тип</label><select id="f-type">
+          <option value="ЛС + МИ">ЛС + МИ (одним файлом)</option>
+          <option value="ЛС">ЛС</option>
+          <option value="МИ">МИ</option>
+        </select></div>
+        <div><label>Месяц</label><select id="f-month"></select></div>
+        <div><label>Год</label><select id="f-year"></select></div>
+      </div>
+      <div id="otherWrap" style="display:none;margin-bottom:14px"><label>Название подразделения</label><input id="f-other" placeholder="введите название"></div>
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx" hidden>
+        <div><b>Выберите файл .xlsx</b> или перетащите сюда</div>
+        <div class="tag" id="fileName" style="margin-top:6px"></div>
+      </div>
+      <div class="parse-result" id="parseRes"></div>
+      <div style="margin-top:14px"><button class="btn" id="saveBtn" disabled>Сохранить в анализ</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Загруженные данные</h2>
+      <p class="sub">Хранятся локально в этом браузере. Добавляйте месяцы и подразделения — анализ обновится сам.</p>
+      <div id="dsList"></div>
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="exportAll">Выгрузить всё (CSV)</button>
+        <button class="btn ghost sm" id="clearAll" style="color:var(--red);border-color:var(--red)">Очистить всё</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Резервная копия данных</h2>
+      <p class="sub">Новая версия приложения — это отдельный файл, и браузер не переносит в неё ранее загруженные данные. Сохраните данные в файл и восстановите их в новой версии — не придётся загружать заново.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="backupSave">💾 Сохранить данные в файл</button>
+        <input type="file" id="backupFile" accept=".json" hidden>
+        <button class="btn ghost" id="backupLoad">↺ Восстановить из файла</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- СВОД -->
+  <section class="panel" id="tab-svod">
+    <div class="card">
+      <h2>Свод по месяцам</h2>
+      <p class="sub">Остаток, сумма без движения и её доля — по каждому подразделению и итогом по филиалу.</p>
+      <div class="toolbar">
+        <div class="f"><label>Филиал</label><select id="svod-branch"></select></div>
+        <div class="f"><label>Тип</label><select id="svod-type"></select></div>
+        <button class="btn ghost sm" id="svod-csv">CSV</button>
+        <button class="btn ghost sm" id="svod-print">Печать / PDF</button>
+      </div>
+      <div id="svodBody"></div>
+    </div>
+  </section>
+
+  <!-- БЕЗ ДВИЖЕНИЯ -->
+  <section class="panel" id="tab-bd">
+    <div class="card">
+      <h2>Позиции без расхода</h2>
+      <p class="sub">За период не было расхода, а остаток на конец есть. «Без движения» — расхода не было: либо не было прихода, либо товар закупили при нулевом начальном остатке (просто ещё не двигался). «Закуп без последующего расхода (потенциально избыточный закуп)» — на начало уже был остаток, но позицию всё равно закупили, а расхода так и не было. Отсутствие расхода само по себе не доказывает ошибку: причину (изменение потребности, страховой запас, отмена лечения и т. п.) нужно разобрать. На уровне филиала позиция считается по сумме всех подразделений.</p>
+      <div class="toolbar">
+        <div class="f"><label>Уровень</label><select id="bd-level"><option value="sub">По подразделению</option><option value="branch">Филиал в целом</option></select></div>
+        <div class="f"><label>Филиал</label><select id="bd-branch"></select></div>
+        <div class="f" id="bd-sub-wrap"><label>Подразделение</label><select id="bd-sub"></select></div>
+        <div class="f"><label>Тип</label><select id="bd-type"></select></div>
+        <div class="f"><label>Категория</label><select id="bd-cat">
+          <option value="all">Все без расхода</option>
+          <option value="bd">Только без движения</option>
+          <option value="over">Только избыточный закуп</option>
+        </select></div>
+        <div class="f"><label>Период</label><select id="bd-period"></select></div>
+        <button class="btn ghost sm" id="bd-csv">CSV</button>
+        <button class="btn sm" id="bd-print">Печать / PDF</button>
+      </div>
+      <div id="bdBody"></div>
+    </div>
+  </section>
+
+  <!-- ЗАЛЕЖАВШИЕСЯ -->
+  <section class="panel" id="tab-stuck">
+    <div class="card">
+      <h2>Залежавшиеся позиции</h2>
+      <p class="sub">Позиции без движения на протяжении всего выбранного окна (минимум 2 месяца). Окно задаётся фильтром «Период».</p>
+      <div class="toolbar">
+        <div class="f"><label>Период (окно)</label><select id="stuck-period"></select></div>
+        <div class="f"><label>Уровень</label><select id="stuck-level"><option value="sub">По подразделению</option><option value="branch">Филиал в целом</option></select></div>
+        <div class="f"><label>Филиал</label><select id="stuck-branch"></select></div>
+        <div class="f" id="stuck-sub-wrap"><label>Подразделение</label><select id="stuck-sub"></select></div>
+        <div class="f"><label>Тип</label><select id="stuck-type"></select></div>
+        <button class="btn ghost sm" id="stuck-csv">CSV</button>
+        <button class="btn sm" id="stuck-print">Печать / PDF</button>
+      </div>
+      <div id="stuckBody"></div>
+    </div>
+  </section>
+
+  <!-- СОВПАДЕНИЯ -->
+  <section class="panel" id="tab-match">
+    <div class="card">
+      <h2>Совпадения между подразделениями</h2>
+      <p class="sub">Позиции, не используемые одновременно в нескольких подразделениях одного филиала. Режим «за один период» — без движения в выбранном месяце; «устойчивые» — без движения во всех загруженных месяцах (нужно ≥2 периода).</p>
+      <div class="toolbar">
+        <div class="f"><label>Режим</label><select id="match-mode">
+          <option value="single">За один период</option>
+          <option value="persist">Устойчивые (во всех месяцах)</option>
+        </select></div>
+        <div class="f"><label>Филиал</label><select id="match-branch"></select></div>
+        <div class="f" id="match-period-wrap"><label>Период</label><select id="match-period"></select></div>
+        <div class="f"><label>Тип</label><select id="match-type"></select></div>
+        <button class="btn ghost sm" id="match-csv">CSV</button>
+        <button class="btn sm" id="match-print">Печать / PDF</button>
+      </div>
+      <div id="matchBody"></div>
+    </div>
+  </section>
+
+  <!-- СРАВНЕНИЕ ФИЛИАЛОВ -->
+  <!-- СРАВНЕНИЕ ФИЛИАЛОВ: убрано в версии для филиалов -->
+
+  <!-- ПЕРЕМЕЩЕНИЯ МЕЖДУ ФИЛИАЛАМИ -->
+  <section class="panel" id="tab-mv">
+    <div class="card">
+      <h2>Перемещения между филиалами</h2>
+      <p class="sub">Сопоставление остатков, расхода и сроков годности всех загруженных филиалов. Предлагается количество, которое филиал-получатель успеет израсходовать до истечения срока с учётом доставки. При данных двух и более филиалов рекомендации рассчитываются здесь; в версии филиала — показываются готовые цифры из файла, выгруженного руководителем отдела.</p>
+      <div class="toolbar" id="mv-xbar">
+        <button class="btn sm" id="mv-export">📤 Выгрузить для филиалов</button>
+        <input type="file" id="mv-file" accept=".json" hidden>
+        <button class="btn ghost sm" id="mv-import">📥 Загрузить из файла</button>
+        <button class="btn ghost sm" id="mv-snap-clear" style="color:var(--red);border-color:var(--red)">Удалить загруженные</button>
+      </div>
+      <div id="mv-banner"></div>
+      <div class="toolbar">
+        <div class="f"><label>Тип</label><select id="mv-type"></select></div>
+        <div class="f"><label>Откуда</label><select id="mv-from"></select></div>
+        <div class="f"><label>Куда</label><select id="mv-to"></select></div>
+        <div class="f"><label>Отбор</label><select id="mv-only">
+          <option value="__all">Все рекомендации</option>
+          <option value="risk">Спасающие от списания</option>
+          <option value="dead">Неходовой товар донора</option></select></div>
+      </div>
+      <div class="toolbar" id="mv-setbar">
+        <div class="f"><label>Средний расход</label><select id="mv-avg">
+          <option value="3">за 3 месяца</option><option value="6">за 6 месяцев</option><option value="0">за весь период</option></select></div>
+        <div class="f"><label>Расход считать по</label><select id="mv-out">
+          <option value="term">подразделениям списания (без аптеки)</option>
+          <option value="all">всем подразделениям</option>
+          <option value="apteka">только аптеке</option></select></div>
+        <div class="f"><label>Запас донора, мес.</label><input type="number" step="0.5" min="0" id="mv-keep"></div>
+        <div class="f"><label>Запас получателя, мес.</label><input type="number" step="0.5" min="0" id="mv-target"></div>
+        <div class="f"><label>Доставка, дней</label><input type="number" step="1" min="0" id="mv-transit"></div>
+        <div class="f"><label>Резерв по сроку, мес.</label><input type="number" step="0.5" min="0" id="mv-safety"></div>
+        <button class="btn ghost sm" id="mv-csv">CSV</button>
+        <button class="btn sm" id="mv-print">Печать / PDF</button>
+      </div>
+      <div id="mvBody"></div>
+    </div>
+  </section>
+
+  <!-- ИТОГОВЫЙ ОТЧЁТ -->
+  <section class="panel" id="tab-report">
+    <div class="card">
+      <h2>Итоговый отчёт</h2>
+      <p class="sub">Текстовая аналитическая записка по выбранному охвату: ключевые цифры, проблемные позиции, динамика и диаграмма. Готова к сохранению в PDF.</p>
+      <div class="toolbar">
+        <div class="f"><label>Период</label><select id="report-period"></select></div>
+        <div class="f"><label>Филиал</label><select id="report-branch"></select></div>
+        <div class="f"><label>Подразделение</label><select id="report-sub"></select></div>
+        <div class="f"><label>Тип</label><select id="report-type"></select></div>
+        <button class="btn sm" id="report-print">Печать / PDF</button>
+      </div>
+      <div id="reportBody"></div>
+    </div>
+  </section>
+
+  <!-- АКТЫ СПИСАНИЯ -->
+  <section class="panel" id="tab-acts">
+    <div class="card" id="actAddCard">
+      <h2>Акты списания</h2>
+      <p class="sub">Загрузите акт списания .xlsx (из аптеки). Филиал, дата и позиции определяются автоматически. Сумма списания учитывается в анализе филиала как отдельная метрика убытка.</p>
+      <div class="row">
+        <div><label>Филиал</label><input id="a-branch" list="branches" placeholder="определится из акта"></div>
+        <div><label>Месяц</label><select id="a-month"></select></div>
+        <div><label>Год</label><select id="a-year"></select></div>
+      </div>
+      <div class="drop" id="aDrop">
+        <input type="file" id="aFile" accept=".xlsx" hidden>
+        <div><b>Выберите акт .xlsx</b> или перетащите сюда</div>
+        <div class="tag" id="aFileName" style="margin-top:6px"></div>
+      </div>
+      <div class="parse-result" id="aParseRes"></div>
+      <div style="margin-top:14px"><button class="btn" id="aSaveBtn" disabled>Сохранить акт</button></div>
+    </div>
+    <div class="card">
+      <h2>Загруженные акты</h2>
+      <p class="sub">Списание суммируется по филиалу и попадает в сравнительную оценку и итоговый отчёт.</p>
+      <div id="actsList"></div>
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="actsCsv">CSV</button>
+        <button class="btn ghost sm" id="actsClear" style="color:var(--red);border-color:var(--red)">Очистить акты</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- СРОКИ ГОДНОСТИ -->
+  <section class="panel" id="tab-exp">
+    <div class="card" id="expAddCard">
+      <h2>Сроки годности</h2>
+      <p class="sub">Загрузите отчёт по срокам годности .xlsx. Филиал и подразделение определяются из файла. В свод-файле (несколько подразделений) подразделения берутся строго из файла — поле «Подразделение» оставляйте «(из файла)». <b style="color:var(--teal-d)">Версия 02.11 · новый формат (реальные даты + серии), коды складов, дата из имени файла</b></p>
+      <div class="row">
+        <div><label>Филиал</label><input id="e-branch-in" list="branches" placeholder="из файла"></div>
+        <div><label>Подразделение</label><select id="e-sub-in">
+          <option value="">(из файла)</option>
+          <option>Аптека</option>
+          <option>Кабинет разведения</option>
+          <option>Круглосуточный стационар</option>
+          <option>Дневной стационар</option>
+        </select></div>
+      </div>
+      <div class="drop" id="eDrop">
+        <input type="file" id="eFile" accept=".xlsx" hidden>
+        <div><b>Выберите отчёт .xlsx</b> или перетащите сюда</div>
+        <div class="tag" id="eFileName" style="margin-top:6px"></div>
+      </div>
+      <div class="parse-result" id="eParseRes"></div>
+      <div style="margin-top:14px"><button class="btn" id="eSaveBtn" disabled>Сохранить отчёт</button></div>
+    </div>
+    <div class="card">
+      <h2>Остатки по срокам годности</h2>
+      <p class="sub">По горизонтам до окончания срока (относительно даты отчёта) и с движением за последний месяц. «Истекают и не расходуются» — приоритет на выработку, перераспределение или возврат.</p>
+      <div class="toolbar">
+        <div class="f"><label>Период (на дату)</label><select id="exp-period"></select></div>
+        <div class="f"><label>Филиал</label><select id="exp-branch"></select></div>
+        <div class="f"><label>Подразделение</label><select id="exp-sub"></select></div>
+        <button class="btn sm" id="exp-print">Печать / PDF</button>
+      </div>
+      <div id="expBody"></div>
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="expCsv">CSV</button>
+        <button class="btn ghost sm" id="expClear" style="color:var(--red);border-color:var(--red)">Очистить</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Свод и обмен данными между филиалами</h2>
+      <p class="sub">Каждый филиал сохраняет свои данные по срокам годности в файл и присылает вам. Кнопкой «Добавить из файла (свод)» вы собираете свод по всем филиалам — данные накапливаются (повторная загрузка того же месяца/филиала обновляет его). Формат файла совпадает с отдельным приложением «Сроки годности».</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="expBackupSave">💾 Сохранить данные в файл</button>
+        <input type="file" id="expBackupFile" accept=".json" hidden>
+        <button class="btn ghost" id="expBackupMerge">➕ Добавить из файла (свод)</button>
+        <button class="btn ghost" id="expBackupReplace" style="color:var(--red);border-color:var(--red)">↺ Заменить все данные</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Анализ остатков · работает офлайн · данные не покидают ваш компьютер</div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+function SIGNER(){var s=null;try{s=localStorage.getItem("ogf_signer")}catch(e){}
+if(s===null){s=prompt("ФИО руководителя ОГФ для строки подписи в отчётах (сохранится на этом компьютере):","")||"";try{localStorage.setItem("ogf_signer",s)}catch(e){}}
+return s||"________________";}
+</script>
+<script>
+"use strict";
+const LS_KEY="analiz_ostatkov_v2";
+const LS_ACTS="analiz_acts_v1";
+const LS_EXP="analiz_exp_v1";
+const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+let DB=load();
+let ACTS=loadActs();
+let EXP=loadExp();
+let pending=null;
+
+function load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){return[]}}
+function loadActs(){try{return JSON.parse(localStorage.getItem(LS_ACTS))||[]}catch(e){return[]}}
+function saveActs(){localStorage.setItem(LS_ACTS,JSON.stringify(ACTS))}
+function loadExp(){try{return JSON.parse(localStorage.getItem(LS_EXP))||[]}catch(e){return[]}}
+function saveExp(){localStorage.setItem(LS_EXP,JSON.stringify(EXP))}
+const ENMON={JANUARY:1,FEBRUARY:2,MARCH:3,APRIL:4,MAY:5,JUNE:6,JULY:7,AUGUST:8,SEPTEMBER:9,OCTOBER:10,NOVEMBER:11,DECEMBER:12};
+const RUMON={ЯНВАРЬ:1,ФЕВРАЛЬ:2,МАРТ:3,АПРЕЛЬ:4,МАЙ:5,ИЮНЬ:6,ИЮЛЬ:7,АВГУСТ:8,СЕНТЯБРЬ:9,ОКТЯБРЬ:10,НОЯБРЬ:11,ДЕКАБРЬ:12};
+const EXPHOR=["Истёк","≤3 мес","≤6 мес","≤12 мес",">12 мес"];
+const EXP_BASE_KEY="2026-06"; // отсчёт движения остатков по срокам годности ведём с июня 2026 (июнь — базовый месяц)
+function expBucket(m){return m==null?">12 мес":m<0?"Истёк":m<=3?"≤3 мес":m<=6?"≤6 мес":m<=12?"≤12 мес":">12 мес";}
+function movStatus(it){return it.moved==null?"начальный остаток":it.moved>0?"расходуется":it.moved<0?"поступление":"без движения";}
+function expPrevLookup(it){
+  let best=null;
+  EXP.forEach(rep=>{if(rep.snapKey>=it.snapKey||rep.snapKey<EXP_BASE_KEY)return;
+    rep.items.forEach(p=>{if(p.branch===it.branch&&p.sub===it.sub&&p.name===it.name){
+      if(!best||rep.snapKey>best.snapKey)best={snapKey:rep.snapKey,snapLabel:rep.snapLabel,qty:p.qty,sum:p.sum};}});});
+  return best;
+}
+function expEnrich(items){
+  return items.map(it=>{
+    if(it.hasPrev)return it;
+    const pr=expPrevLookup(it);
+    if(pr)return {...it,prevQty:pr.qty,prevSum:pr.sum,moved:pr.qty-it.qty,movedSum:(pr.sum||0)-it.sum,prevDate:pr.snapLabel,lastDate:it.lastDate||it.snapLabel,hasPrev:true};
+    // точного совпадения в прошлом отчёте нет
+    const earlier=EXP.filter(rep=>rep.snapKey<it.snapKey&&rep.snapKey>=EXP_BASE_KEY&&rep.items.some(p=>p.branch===it.branch&&p.sub===it.sub))
+      .sort((a,b)=>b.snapKey.localeCompare(a.snapKey));
+    if(earlier.length){ // учёт по этому подразделению ведётся, позиции не было -> новое поступление
+      return {...it,prevQty:0,prevSum:0,moved:-it.qty,movedSum:-(it.sum||0),prevDate:earlier[0].snapLabel,lastDate:it.lastDate||it.snapLabel,hasPrev:true,isNew:true};
+    }
+    return {...it,prevQty:null,prevSum:null,moved:null,baseline:true}; // первый месяц учёта
+  });
+}
+function expNote(items,brF,subF){
+  if(!items.length)return"";
+  const total=items.reduce((s,x)=>s+x.sum,0);
+  const h3=items.filter(x=>x.months!=null&&x.months<=3).reduce((s,x)=>s+x.sum,0);
+  const h6=items.filter(x=>x.months!=null&&x.months>3&&x.months<=6).reduce((s,x)=>s+x.sum,0);
+  const h12=items.filter(x=>x.months!=null&&x.months>6&&x.months<=12).reduce((s,x)=>s+x.sum,0);
+  const exp0=items.filter(x=>x.months!=null&&x.months<0).reduce((s,x)=>s+x.sum,0);
+  const crit=items.filter(x=>x.months!=null&&x.months<=12&&x.moved!=null&&x.moved<=0);
+  const critSum=crit.reduce((s,x)=>s+x.sum,0);
+  const unknown=items.filter(x=>x.months!=null&&x.months<=12&&x.moved==null).length;
+  const newcnt=items.filter(x=>x.months!=null&&x.months<=12&&x.isNew).length;
+  const brs=[...new Set(items.map(x=>x.branch))];
+  let worstTxt="";
+  if(brs.length>=2){
+    const byBr=brs.map(b=>({b,s:items.filter(x=>x.branch===b&&x.months!=null&&x.months<=12&&x.moved!=null&&x.moved<=0).reduce((a,x)=>a+x.sum,0)})).sort((a,b)=>b.s-a.s);
+    worstTxt=` Наибольший риск списания — у «${esc(byBr[0].b)}» (${fmt0(byBr[0].s)} тг не расходуется).`;
+  }
+  let t=`<b>Аналитическая записка по срокам годности.</b> Срез: ${brF==="__all"?"все филиалы":esc(brF)}${subF==="__all"?"":" · "+esc(subF)}. `+
+    `Истекает в ближайшие 3 мес — <b>${fmt0(h3)} тг</b>, 3–6 мес — ${fmt0(h6)} тг, 6–12 мес — ${fmt0(h12)} тг`+(exp0>0?`; уже просрочено — <b>${fmt0(exp0)} тг</b>`:"")+`.`+
+    `<br>Под риском списания (истекает ≤12 мес <b>и не расходуется</b> за последний месяц) — <b>${fmt0(critSum)} тг</b> в ${crit.length} позициях.`+worstTxt+
+    (newcnt?`<br>Новых поступлений в этом месяце (не было в предыдущем) — ${newcnt} позиций.`:"")+
+    (unknown?`<br>Для ${unknown} позиций это первый учётный месяц — движение появится со следующего периода (после загрузки данных за следующий месяц).`:"")+
+    `<br><b>Вывод:</b> по позициям, которые истекают и не расходуются, — приоритет на перераспределение между филиалами/подразделениями, возврат поставщику или своевременное списание; закуп по ним приостановить.`;
+  return `<div class="note">${t}</div>`;
+}
+function expGrouped(items,rowFn,colspan){
+  const groups={};items.forEach(x=>{(groups[x.expKey]=groups[x.expKey]||[]).push(x);});
+  let n=0;
+  return Object.keys(groups).sort().map(gk=>{
+    const grp=groups[gk],lbl=grp[0].expLabel;
+    const gsum=grp.reduce((s,x)=>s+x.sum,0), gnot=grp.filter(x=>x.moved!=null&&x.moved<=0).reduce((s,x)=>s+x.sum,0);
+    const hdr=`<tr style="background:#eef3f1;font-weight:700"><td colspan="${colspan}">Срок: ${esc(lbl)} — ${grp.length} поз.</td></tr>`;
+    const body=grp.map(x=>{n++;return rowFn(x,n);}).join("");
+    const sub=`<tr style="background:#eef3f1;font-weight:700"><td colspan="${colspan-1}" style="text-align:right">Итого ${esc(lbl)}${gnot?` (не расходуется ${fmt0(gnot)} тг)`:""}:</td><td style="text-align:right">${fmt(gsum)}</td></tr>`;
+    return hdr+body+sub;
+  }).join("");
+}
+function normSub(s){
+  const t=String(s||"").trim();
+  if(/^кс$|кругл/i.test(t))return "Круглосуточный стационар";
+  if(/^дс$|дневн/i.test(t))return "Дневной стационар";
+  if(/развед|^кр$|каб/i.test(t))return "Кабинет разведения";
+  if(/аптек/i.test(t))return "Аптека";
+  return t;
+}
+function isSubLoc(s){const t=String(s||"").trim();return /аптек|развед|стационар|\bцентр|каб|кругл|дневн/i.test(t)||/^(кс|дс|кр)$/i.test(t);}
+function detectBranch(fileName){
+  if(!fileName)return null;
+  const norm=fileName.toLowerCase().replace(/[._\-]+/g," ");
+  const flat=norm.replace(/\s/g,"");
+  for(const b of [...new Set(DB.map(d=>d.branch))]){
+    const nb=b.toLowerCase();
+    if(norm.includes(nb)||flat.includes(nb.replace(/[\s-]/g,"")))return b;
+  }
+  if(/астан/.test(norm))return "Астана";
+  if(/караганд/.test(norm))return "Караганда";
+  if(/каменогорск|усть.?кам|\bвко\b|\bуск\b/.test(norm))return "Усть-Каменогорск";
+  return null;
+}
+function expNum(v){if(v==null)return 0;const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isNaN(n)?0:n;}
+// распознавание подразделения по значению (в т.ч. по кодам КС/ДС/КР)
+function subOf(v){const t=String(v==null?"":v);if(!t.trim())return null;
+  if(/кругл/i.test(t))return "Круглосуточный стационар";
+  if(/дневн/i.test(t))return "Дневной стационар";
+  if(/развед/i.test(t))return "Кабинет разведения";
+  if(/аптек/i.test(t))return "Аптека";
+  const toks=t.toLowerCase().split(/[^а-яёa-z0-9]+/);
+  if(toks.includes("кс"))return "Круглосуточный стационар";
+  if(toks.includes("дс"))return "Дневной стационар";
+  if(toks.includes("кр"))return "Кабинет разведения";
+  return null;}
+// филиал по значению (в т.ч. по кодам КГ/АСТ/УК)
+function branchOf(s){const b=detectBranch(s);if(b)return b;
+  const toks=String(s||"").toLowerCase().split(/[^а-яёa-z0-9]+/);
+  if(toks.includes("кг")||toks.includes("крг"))return "Караганда";
+  if(toks.includes("аст"))return "Астана";
+  if(toks.includes("ук")||toks.includes("уск")||toks.includes("вко"))return "Усть-Каменогорск";
+  return null;}
+// срок годности: число-дата Excel, ISO-дата-время или текст ДД.ММ.ГГГГ → {d,m,y}
+function expDMY(v){
+  if(typeof v==="number"&&isFinite(v)&&v>1){
+    const dt=new Date(Math.round((v-25569)*86400000));
+    if(!isNaN(dt))return {d:dt.getUTCDate(),m:dt.getUTCMonth()+1,y:dt.getUTCFullYear()};
+  }
+  const s=String(v==null?"":v);
+  let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return {d:+m[3],m:+m[2],y:+m[1]};
+  m=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);if(m)return {d:+m[1],m:+m[2],y:+m[3]};
+  return null;}
+// последний снимок по каждому (филиал,подразделение), с учётом фильтров
+function expLatest(brF,subF,periodSel){
+  const all=[];EXP.forEach(rep=>rep.items.forEach(it=>all.push(it)));
+  let f=all.filter(it=>(!brF||brF==="__all"||it.branch===brF)&&(!subF||subF==="__all"||it.sub===subF));
+  if(periodSel&&periodSel!=="__last"){return f.filter(it=>it.snapKey===periodSel);}
+  const maxKey={};f.forEach(it=>{const k=it.branch+"||"+it.sub;if(!maxKey[k]||it.snapKey>maxKey[k])maxKey[k]=it.snapKey;});
+  return f.filter(it=>it.snapKey===maxKey[it.branch+"||"+it.sub]);
+}
+function actPeriod(v){
+  if(typeof v==="string"){const m=v.trim().match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);
+    if(m){let mo=+m[2],yr=+m[3];if(yr<100)yr+=2000;if(mo>=1&&mo<=12)return {key:yr+"-"+String(mo).padStart(2,"0"),label:MONTHS[mo-1]+" "+yr,mo:mo-1,yr};}}
+  else if(typeof v==="number"&&v>20000&&v<60000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+    return {key:d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0"),label:MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear(),mo:d.getUTCMonth(),yr:d.getUTCFullYear()};}
+  return null;
+}
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(DB))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmt(n){if(n==null||isNaN(n))return"—";return n.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt0(n){if(n==null||isNaN(n))return"—";return Math.round(n).toLocaleString("ru-RU")}
+function pct(n){return(n||0).toFixed(2).replace(".",",")+"%"}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- XLSX офлайн ---------- */
+async function inflateRaw(bytes){
+  const ds=new DecompressionStream("deflate-raw");
+  const s=new Blob([bytes]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+function readZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);
+  let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error("Не похоже на .xlsx (нет ZIP)");
+  const cdOff=dv.getUint32(e+16,true),cdCnt=dv.getUint16(e+10,true),en={};
+  let p=cdOff;
+  for(let n=0;n<cdCnt;n++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),compSize=dv.getUint32(p+20,true),
+      fn=dv.getUint16(p+28,true),ex=dv.getUint16(p+30,true),cm=dv.getUint16(p+32,true),
+      lo=dv.getUint32(p+42,true),
+      name=new TextDecoder("utf-8").decode(u8.subarray(p+46,p+46+fn));
+    en[name]={method,compSize,lo};p+=46+fn+ex+cm;
+  }
+  return {dv,u8,en};
+}
+async function readEntry(z,name){
+  const e=z.en[name];if(!e)return null;
+  const {dv,u8}=z,lo=e.lo;
+  if(dv.getUint32(lo,true)!==0x04034b50)throw new Error("Повреждён ZIP");
+  const fn=dv.getUint16(lo+26,true),ex=dv.getUint16(lo+28,true),ds=lo+30+fn+ex;
+  const comp=u8.subarray(ds,ds+e.compSize);
+  let raw;
+  if(e.method===0)raw=comp;else if(e.method===8)raw=await inflateRaw(comp);
+  else throw new Error("Неизвестное сжатие "+e.method);
+  return new TextDecoder("utf-8").decode(raw);
+}
+function colIdx(ref){const m=ref.match(/^([A-Z]+)/);let c=0;for(const ch of m[1])c=c*26+(ch.charCodeAt(0)-64);return c-1}
+function parseShared(xml){
+  if(!xml)return[];const doc=new DOMParser().parseFromString(xml,"application/xml");
+  const out=[],sis=doc.getElementsByTagName("si");
+  for(const si of sis){let s="";const ts=si.getElementsByTagName("t");for(const t of ts)s+=t.textContent;out.push(s)}
+  return out;
+}
+function parseSheet(xml,shared){
+  const doc=new DOMParser().parseFromString(xml,"application/xml"),rows=[],rEls=doc.getElementsByTagName("row");
+  for(const r of rEls){
+    const cells=[],cEls=r.getElementsByTagName("c");
+    for(const c of cEls){
+      const ref=c.getAttribute("r");if(!ref)continue;
+      const t=c.getAttribute("t"),idx=colIdx(ref),v=c.getElementsByTagName("v")[0];
+      let val=null;
+      if(t==="s"){if(v)val=shared[parseInt(v.textContent)]}
+      else if(t==="inlineStr"){const is=c.getElementsByTagName("t")[0];if(is)val=is.textContent}
+      else if(t==="str"){if(v)val=v.textContent}
+      else{if(v)val=parseFloat(v.textContent)}
+      cells[idx]=val;
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+async function readXlsx(file){
+  const ab=await file.arrayBuffer();
+  const z=readZip(ab);
+  const shared=parseShared(await readEntry(z,"xl/sharedStrings.xml"));
+  const names=Object.keys(z.en).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+    .sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));
+  if(!names.length)throw new Error("Нет листов в файле");
+  return parseSheet(await readEntry(z,names[0]),shared);
+}
+
+/* ---------- разбор оборотки 1С ---------- */
+function trim(c){return typeof c==="string"?c.trim():c}
+function parseOborotka(rows){
+  let numRow=-1,numCol=0,nameCol=1,unitCol=2;
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const r=rows[i]||[];const j=r.findIndex(c=>typeof c==="string"&&c.trim()==="№ п/п");
+    if(j>=0){numRow=i;numCol=j;
+      nameCol=r.findIndex(c=>typeof c==="string"&&/Номенклатур/i.test(c));
+      unitCol=r.findIndex(c=>typeof c==="string"&&/Ед\.?\s*изм/i.test(c));
+      break;}
+  }
+  if(numRow<0)throw new Error("Не найдена шапка «№ п/п» — это оборотка из 1С?");
+  if(nameCol<0)nameCol=numCol+1; if(unitCol<0)unitCol=numCol+2;
+  let gRow=-1;
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const r=(rows[i]||[]).map(trim);
+    if(r.includes("Начальный остаток")&&r.includes("Конечный остаток")){gRow=i;break}
+  }
+  if(gRow<0)throw new Error("Не найдены группы «Начальный/Конечный остаток»");
+  const gr=(rows[gRow]||[]).map(trim),sub=(rows[gRow+1]||[]).map(trim);
+  const sG=gr.indexOf("Начальный остаток"),iG=gr.indexOf("Итого приход"),
+        oG=gr.indexOf("Итого расход"),eG=gr.indexOf("Конечный остаток");
+  const find=(a,b,lbl)=>{for(let c=a;c<b;c++)if(sub[c]===lbl)return c;return -1};
+  const m={
+    nQty:find(sG,iG,"Количество"),nSum:find(sG,iG,"Сумма"),
+    inQty:find(iG,oG,"Количество"),inSum:find(iG,oG,"Сумма"),
+    outQty:find(oG,eG,"Количество"),outSum:find(oG,eG,"Сумма"),
+    eQty:find(eG,gr.length,"Количество"),eSum:find(eG,gr.length,"Сумма")
+  };
+  const items=[];
+  for(let i=numRow+1;i<rows.length;i++){
+    const r=rows[i]||[],name=r[nameCol];
+    if(typeof name!=="string"||!name.trim())continue;
+    if(typeof r[numCol]==="string"&&/^итого/i.test(r[numCol].trim()))break;
+    const num=(c)=>{const v=+r[c];return isNaN(v)?0:v};
+    items.push({
+      name:name.trim(),unit:(r[unitCol]||"").toString().trim(),
+      nQty:num(m.nQty),nSum:num(m.nSum),inQty:num(m.inQty),inSum:num(m.inSum),
+      outQty:num(m.outQty),outSum:num(m.outSum),eQty:num(m.eQty),eSum:num(m.eSum)
+    });
+  }
+  if(!items.length)throw new Error("Не найдено ни одной позиции");
+  return items;
+}
+function parseAct(rows){
+  let hr=-1,nameCol=-1;
+  for(let r=0;r<Math.min(rows.length,25)&&hr<0;r++){
+    const row=rows[r]||[];
+    for(let c=0;c<row.length;c++){if(typeof row[c]==="string"&&row[c].trim()==="Наименование"){hr=r;nameCol=c;break;}}
+  }
+  if(hr<0)throw new Error("Не найден столбец «Наименование» — это акт списания?");
+  const colby=(re)=>{const row=rows[hr]||[];for(let c=0;c<row.length;c++){if(typeof row[c]==="string"&&re.test(row[c].trim()))return c;}return -1;};
+  const unitCol=colby(/Ед\.?\s*изм/), qtyCol=colby(/^Кол/i), sumCol=colby(/^Сумма/i);
+  if(qtyCol<0||sumCol<0)throw new Error("Не найдены столбцы «Количество»/«Сумма»");
+  const findCell=(test)=>{for(let r=0;r<rows.length;r++){const row=rows[r]||[];for(let c=0;c<row.length;c++){if(typeof row[c]==="string"&&test(row[c].trim()))return [r,c];}}return null;};
+  const cellBelow=(loc)=>loc?((rows[loc[0]+1]||[])[loc[1]]):null;
+  let branch=cellBelow(findCell(s=>s.indexOf("Предприятие")>-1));branch=branch!=null?String(branch).trim():"";
+  const dateVal=cellBelow(findCell(s=>s.indexOf("Дата составления")>-1));
+  let docNo=cellBelow(findCell(s=>s.indexOf("Номер документа")>-1));docNo=docNo!=null?String(docNo).trim():"";
+  const num=(r,c)=>{const v=(rows[r]||[])[c];const n=parseFloat(v);return isNaN(n)?0:n;};
+  const items=[];
+  for(let r=hr+1;r<rows.length;r++){
+    const row=rows[r]||[];
+    if(row.some(v=>typeof v==="string"&&v.trim().indexOf("Итого")===0))break;
+    const name=row[nameCol];
+    if(typeof name!=="string"||!name.trim())continue;
+    items.push({name:name.trim(),unit:(row[unitCol]||"").toString().trim(),qty:num(r,qtyCol),sum:num(r,sumCol)});
+  }
+  if(!items.length)throw new Error("В акте не найдено позиций");
+  return {branch,docNo,dateVal,period:actPeriod(dateVal),items,total:items.reduce((s,x)=>s+x.sum,0)};
+}
+function parseExpiry(rows,fileName){
+  // формат «Отчёт по срокам годности» с колонкой «Срок годности» (реальные даты и серии) — отдельный разбор
+  if(rows.some(r=>(r||[]).some(v=>typeof v==="string"&&/^Срок годности$/i.test(String(v).trim()))))
+    return parseExpiryDated(rows,fileName);
+  let snap=null,bestKey="";
+  for(let i=0;i<rows.length;i++)for(const v of rows[i]||[]){
+    if(typeof v!=="string")continue;
+    let m,re=/на\s+(\d{2})\.(\d{2})\.(\d{4})/g;
+    while((m=re.exec(v))){const key=m[3]+"-"+m[2]+"-"+m[1];if(key>bestKey){bestKey=key;snap={y:+m[3],m:+m[2]};}}
+  }
+  let brTitle=null,subTitle=null;
+  for(let i=0;i<Math.min(rows.length,3);i++)for(const v of rows[i]||[]){
+    if(typeof v==="string"){const m=v.trim().match(/[—-]\s*([А-ЯЁ][А-Яа-яЁё-]+)\s*$/);if(m)brTitle=m[1];
+      if(/только\s+аптека|\(аптека/i.test(v))subTitle="Аптека";}}
+  let cur=null,hdr=null;const items=[];const branches=new Set();
+  for(let r=0;r<rows.length;r++){
+    const row=rows[r]||[];
+    for(const v of row){if(typeof v==="string"){const s=v.trim();
+      let mm=s.match(/^(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+(\d{4})$/i);
+      if(mm){cur={y:+mm[2],m:ENMON[mm[1].toUpperCase()]};}
+      else{const rm=s.match(/^([А-Яа-яЁё]+)\s+(\d{4})(?:\s*г\.?)?$/);if(rm&&RUMON[rm[1].toUpperCase()])cur={y:+rm[2],m:RUMON[rm[1].toUpperCase()]};}}}
+    if(row.some(v=>typeof v==="string"&&v.trim()==="Наименование")){
+      hdr={rest:[],restDates:[],restKeys:[]};
+      row.forEach((v,c)=>{if(typeof v!=="string")return;const s=v.trim();
+        if(s==="Местонахождение"||s==="Место хранения")hdr.loc=c;
+        else if(s==="Наименование")hdr.name=c;
+        else if(/^Ед/.test(s))hdr.unit=c;
+        else if(/^Остаток на/.test(s)){hdr.rest.push(c);const dm=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);hdr.restDates.push(dm?(MONTHS[+dm[2]-1]+" "+dm[3]):"");hdr.restKeys.push(dm?(dm[3]+"-"+dm[2]):"");}});
+      continue;
+    }
+    if(hdr&&cur){
+      const name=row[hdr.name];
+      if(typeof name!=="string"||!name.trim())continue;
+      const rc=hdr.rest;if(!rc.length)continue;
+      // текущий остаток — графа, совпадающая с датой отчёта (иначе последняя графа)
+      const snapKey2=snap?snap.y+"-"+String(snap.m).padStart(2,"0"):"";
+      let ci=rc.length-1;
+      for(let k=0;k<rc.length;k++){if(hdr.restKeys&&hdr.restKeys[k]===snapKey2){ci=k;break;}}
+      const lastC=rc[ci];
+      const lastQty=expNum(row[lastC]);
+      if(lastQty===0)continue; // нет текущего остатка
+      const lastSum=expNum(row[lastC+1]);
+      // движение считаем с июня 2026: предыдущая графа берётся только если она не раньше базового месяца
+      let pi=-1;
+      for(let k=0;k<ci;k++){const kk=hdr.restKeys?hdr.restKeys[k]:"";
+        if(kk&&kk<hdr.restKeys[ci]&&kk>=EXP_BASE_KEY&&(pi<0||kk>hdr.restKeys[pi]))pi=k;}
+      const prevC=pi>=0?rc[pi]:null;
+      const hasPrev=prevC!=null;
+      const prevQty=hasPrev?expNum(row[prevC]):null, prevSum=hasPrev?expNum(row[prevC+1]):null;
+      const loc=hdr.loc!=null?String(row[hdr.loc]||"").trim():"";
+      const brFile=detectBranch(fileName), brResolved=brTitle||brFile;
+      const locIsSub=isSubLoc(loc);
+      let branch,sub;
+      if(locIsSub){branch=brResolved||loc;sub=normSub(loc);}
+      else{branch=loc;sub=subTitle||"Аптека";}
+      const months=snap?(cur.y*12+cur.m)-(snap.y*12+snap.m):null;
+      branches.add(branch);
+      items.push({branch,sub,name:name.trim(),unit:String(row[hdr.unit]||"").trim(),
+        qty:lastQty,sum:lastSum,prevQty,prevSum,hasPrev,moved:hasPrev?prevQty-lastQty:null,movedSum:hasPrev?prevSum-lastSum:null,
+        lastDate:hdr.restDates[ci]||"",prevDate:hasPrev?(hdr.restDates[pi]||""):"",
+        expKey:cur.y+"-"+String(cur.m).padStart(2,"0"),expLabel:MONTHS[cur.m-1]+" "+cur.y,months});
+    }
+  }
+  if(!snap)throw new Error("Не найдена дата отчёта («на ДД.ММ.ГГГГ»)");
+  if(!items.length)throw new Error("Не найдено позиций со сроком годности");
+  const distinctSubs=[...new Set(items.map(it=>it.sub))];
+  if(distinctSubs.length>1)subTitle=null; // файл охватывает несколько подразделений — подпись из заголовка не навязываем
+  const brResolved=brTitle||detectBranch(fileName);
+  const subGuess=distinctSubs.length===1?distinctSubs[0]:(subTitle||"");
+  return {snap,snapKey:snap.y+"-"+String(snap.m).padStart(2,"0"),snapLabel:MONTHS[snap.m-1]+" "+snap.y,brTitle,subTitle,brResolved,subGuess,branches:[...branches],items};
+}
+// Новый формат: «Отчёт по срокам годности» с колонкой «Срок годности» (реальные даты и серии).
+// Дата отчёта берётся из имени файла; филиал/подразделение — из строки, заголовка группы, заголовка отчёта или имени файла.
+function parseExpiryDated(rows,fileName){
+  let snap=null;const fm=String(fileName||"").match(/(\d{1,2})[._-](\d{1,2})[._-](\d{2,4})/);
+  if(fm){let y=+fm[3];if(y<100)y+=2000;snap={y,m:+fm[2]};}
+  if(!snap)throw new Error("Не удалось определить дату отчёта. Добавьте её в имя файла, напр. _01_09_2026");
+  let nameC=-1,expC=-1,unitC=-1,qtyC=-1,sumC=-1,numC=-1,hdrRow=-1;
+  for(let r=0;r<Math.min(rows.length,14);r++){(rows[r]||[]).forEach((v,c)=>{
+    if(typeof v!=="string")return;const s=v.trim().toLowerCase();
+    if(s==="серия"||s==="номенклатура"||s==="наименование")nameC=c;
+    else if(s==="срок годности"){expC=c;hdrRow=r;}
+    else if(/^ед/.test(s))unitC=c;
+    else if(s==="количество")qtyC=c;
+    else if(s==="сумма")sumC=c;
+    else if(/№ в группе|^склад$|^№$/.test(s)){if(numC<0)numC=c;}
+  });}
+  if(expC<0||nameC<0)throw new Error("Не найдены колонки «Серия/Наименование» и «Срок годности»");
+  if(qtyC<0)qtyC=expC+2;if(sumC<0)sumC=qtyC+1;if(numC<0)numC=0;
+  let titleSub=null,titleBranch=null;
+  for(let r=0;r<rows.length;r++){for(const v of (rows[r]||[])){
+    if(typeof v==="string"&&v.trim().length>18&&/отч[её]т/i.test(v)&&/годност/i.test(v)){
+      titleSub=titleSub||subOf(v);titleBranch=titleBranch||branchOf(v);
+    }
+  }}
+  const brFile=branchOf(fileName),fileSub=subOf(fileName);
+  let curBranch=brFile,curSub="";const items=[],branches=new Set();
+  for(let r=hdrRow+1;r<rows.length;r++){
+    const row=rows[r]||[];const a=row[numC],exp=row[expC];const ed=expDMY(exp);
+    const isItem=(typeof a==="number"||/^\d+$/.test(String(a==null?"":a).trim()))&&!!ed;
+    if(!isItem){
+      const ta=String(a==null?"":a).trim();
+      const isSubtotal=/^\s*(итого|всего|total)/i.test(ta);
+      if(ta&&!/^\d+$/.test(ta)&&!isSubtotal){
+        const b=branchOf(ta),su=subOf(ta);
+        if(b||su){if(b)curBranch=b;else if(!curBranch)curBranch=brFile;curSub=su||normSub(ta);}
+      }
+      continue;
+    }
+    const raw=String(row[nameC]||"");
+    const ser=(raw.match(/Серия:\s*([^.,;]+)/i)||[])[1];
+    const name=raw.split(/,?\s*Серия:/i)[0].replace(/[\s,;]+$/,"").trim();
+    if(!name)continue;
+    const qty=expNum(row[qtyC]);if(qty===0)continue;
+    const sum=expNum(row[sumC]);const ey=ed.y,em=ed.m;
+    const months=(ey*12+em)-(snap.y*12+snap.m);
+    let sub=null;
+    for(let c=0;c<row.length;c++){if(c===nameC||c===expC||c===unitC||c===qtyC||c===sumC||c===numC)continue;const cs=subOf(row[c]);if(cs){sub=cs;break;}}
+    if(!sub)sub=curSub||titleSub||fileSub||"(подразделение не определено)";
+    const branch=curBranch||brFile||titleBranch||"(филиал не определён)";
+    branches.add(branch);
+    items.push({branch,sub,name,series:(ser||"").trim(),unit:String(row[unitC]||"").trim(),
+      qty,sum,prevQty:null,prevSum:null,hasPrev:false,moved:null,movedSum:null,
+      lastDate:MONTHS[snap.m-1]+" "+snap.y,prevDate:"",
+      expDate:String(ed.d).padStart(2,"0")+"."+String(ed.m).padStart(2,"0")+"."+ed.y,
+      expKey:ey+"-"+String(em).padStart(2,"0"),expLabel:MONTHS[em-1]+" "+ey,months});
+  }
+  if(!items.length)throw new Error("Не найдено позиций со сроком годности");
+  const distinctSubs=[...new Set(items.map(it=>it.sub))];
+  return {snap,snapKey:snap.y+"-"+String(snap.m).padStart(2,"0"),snapLabel:MONTHS[snap.m-1]+" "+snap.y,
+    brTitle:null,subTitle:null,brResolved:curBranch||brFile||titleBranch,
+    subGuess:distinctSubs.length===1?distinctSubs[0]:"",branches:[...branches],items};
+}
+const isBD=it=>it.outQty===0&&it.eQty>0&&!(it.nQty>0&&it.inQty>0); // без движения: нет расхода и это НЕ ошибка закупа (нет прихода ИЛИ нулевой нач. остаток)
+const noOut=it=>it.outQty===0&&it.eQty>0;                          // нет расхода (с остатком на конец)
+const isOverBuy=it=>it.nQty>0&&it.inQty>0&&it.outQty===0&&it.eQty>0; // ошибка закупа: был остаток на начало И докупили, без расхода
+const catOf=it=>(it.nQty>0&&it.inQty>0)?"Закуп без расхода":"Без движения";
+function statsOf(items){
+  const total=items.reduce((s,x)=>s+x.eSum,0);
+  const bd=items.filter(isBD);
+  const bdSum=bd.reduce((s,x)=>s+x.eSum,0);
+  const nc=items.filter(noOut);                                    // все позиции без расхода
+  const ncSum=nc.reduce((s,x)=>s+x.eSum,0);
+  return {total,bd,bdSum,bdCnt:bd.length,pct:total?bdSum/total*100:0,nc,ncSum,ncCnt:nc.length,ncPct:total?ncSum/total*100:0};
+}
+// доля без расхода ЕДИНЫМ способом — по местам хранения: номенклатуру между подразделениями НЕ объединяем
+function locStatsFromRecs(recs){
+  const groups={};recs.forEach(d=>{const k=d.branch+"|"+d.sub;(groups[k]=groups[k]||[]).push(d);});
+  let total=0,ncSum=0,bdSum=0,overSum=0;
+  Object.values(groups).forEach(g=>{const m=mergeItems(g),st=statsOf(m);total+=st.total;ncSum+=st.ncSum;bdSum+=st.bdSum;overSum+=m.filter(isOverBuy).reduce((s,x)=>s+x.eSum,0);});
+  return {total,ncSum,bdSum,overSum,ncPct:total?ncSum/total*100:0};
+}
+function mergeItems(datasets){
+  const map={};
+  datasets.forEach(d=>d.items.forEach(it=>{
+    const k=it.name+"||"+it.unit;
+    if(!map[k])map[k]={name:it.name,unit:it.unit,nQty:0,nSum:0,inQty:0,inSum:0,outQty:0,outSum:0,eQty:0,eSum:0};
+    const m=map[k];["nQty","nSum","inQty","inSum","outQty","outSum","eQty","eSum"].forEach(f=>m[f]+=it[f]);
+  }));
+  return Object.values(map);
+}
+// объединение по времени (месяцы → квартал): приход/расход суммируем, начало берём из первого месяца, конец — из последнего
+function mergeOverTime(datasets){
+  const sorted=[...datasets].sort((a,b)=>(a.periodKey||"").localeCompare(b.periodKey||""));
+  const fMap={},lMap={};
+  (sorted[0].items||[]).forEach(it=>fMap[it.name+"||"+it.unit]=it);
+  (sorted[sorted.length-1].items||[]).forEach(it=>lMap[it.name+"||"+it.unit]=it);
+  const map={};
+  sorted.forEach(d=>d.items.forEach(it=>{
+    const k=it.name+"||"+it.unit;
+    if(!map[k])map[k]={name:it.name,unit:it.unit,nQty:0,nSum:0,inQty:0,inSum:0,outQty:0,outSum:0,eQty:0,eSum:0};
+    map[k].inQty+=it.inQty;map[k].inSum+=it.inSum;map[k].outQty+=it.outQty;map[k].outSum+=it.outSum;
+  }));
+  Object.keys(map).forEach(k=>{const f=fMap[k],l=lMap[k];if(f){map[k].nQty=f.nQty;map[k].nSum=f.nSum;}if(l){map[k].eQty=l.eQty;map[k].eSum=l.eSum;}});
+  return Object.values(map);
+}
+const ROMANQ=["","I","II","III","IV"];
+function qOf(pk){const p=pk.split("-");return {y:+p[0],q:Math.ceil((+p[1])/3)};}
+function qKey(y,q){return "Q:"+y+"-"+q;}
+function qLabel(y,q){return ROMANQ[q]+" квартал "+y;}
+function qMonths(y,q){const a=[];for(let m=(q-1)*3+1;m<=q*3;m++)a.push(y+"-"+String(m).padStart(2,"0"));return a;}
+function periodSortKey(label){const m=label.match(/^(\S+)\s+(\d{4})$/);if(m){const mi=MONTHS.indexOf(m[1]);if(mi>=0)return m[2]+"-"+String(mi+1).padStart(2,"0");}return "z"+label;}
+
+/* ---------- SVG-диаграммы (офлайн, без библиотек) ---------- */
+const PALETTE=["#0e574f","#b4500f","#33547a","#7a5e1f","#5b3b78","#2f6e3b","#9c2a2a"];
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;const m=n<=1?1:n<=2?2:n<=5?5:10;return m*p}
+function chartAxes(W,H,pad,maxV,yFmt){
+  let g="";const t=4;
+  for(let i=0;i<=t;i++){const val=maxV*i/t,yy=pad.t+(H-pad.t-pad.b)*(1-i/t);
+    g+=`<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#e2e0d8"/>`;
+    g+=`<text x="${pad.l-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#777">${yFmt?yFmt(val):Math.round(val)}</text>`;}
+  g+=`<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#aaa"/>`;
+  g+=`<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#aaa"/>`;
+  return g;
+}
+function legend(series,pad,W){
+  let lg="",x=pad.l,y=4;
+  series.forEach(s=>{const w=Math.min(170,8+10+s.name.length*5.4);
+    if(x+w>W-pad.r){x=pad.l;y+=14;}
+    lg+=`<rect x="${x}" y="${y}" width="10" height="10" fill="${s.color}"/><text x="${x+14}" y="${y+9}" font-size="10" fill="#333">${esc(s.name)}</text>`;
+    x+=w+12;});
+  return {lg,rows:Math.ceil((y-4)/14)+1};
+}
+function svgLine(o){
+  const W=o.width||580,H=o.height||250,L=legend(o.series,{l:50,r:14},W);
+  const pad={l:54,r:14,t:8+L.rows*14,b:38};
+  const labels=o.labels,series=o.series;
+  const maxV=niceMax(Math.max(1,...series.flatMap(s=>s.values.filter(v=>v!=null))));
+  const ih=H-pad.t-pad.b;
+  const X=i=>pad.l+(labels.length<=1?(W-pad.l-pad.r)/2:(W-pad.l-pad.r)*i/(labels.length-1));
+  const Y=v=>pad.t+ih-(v/maxV)*ih;
+  let g=chartAxes(W,H,pad,maxV,o.yFmt);
+  labels.forEach((lb,i)=>g+=`<text x="${X(i)}" y="${H-pad.b+14}" text-anchor="middle" font-size="9" fill="#555">${esc(lb)}</text>`);
+  series.forEach(s=>{
+    const pts=s.values.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);
+    if(pts.length>1)g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${pts.join(" ")}"/>`;
+    s.values.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${s.color}"/>`});
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;height:auto;font-family:Arial,sans-serif">${L.lg}${g}</svg>`;
+}
+function svgBar(o){
+  const W=o.width||580,H=o.height||250,L=legend(o.legendItems||o.series,{l:50,r:14},W);
+  const pad={l:54,r:14,t:6+L.rows*14,b:46};
+  const labels=o.labels,series=o.series;
+  const maxV=niceMax(Math.max(1,...series.flatMap(s=>s.values)));
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b,gw=iw/Math.max(1,labels.length);
+  const Y=v=>pad.t+ih-(v/maxV)*ih;
+  const bw=Math.max(6,Math.min(34,gw/(series.length+0.6)));
+  let g=chartAxes(W,H,pad,maxV,o.yFmt);
+  labels.forEach((lb,i)=>{
+    const gx=pad.l+gw*i+gw/2;
+    g+=`<text x="${gx}" y="${H-pad.b+14}" text-anchor="middle" font-size="9" fill="#555">${esc(lb)}</text>`;
+    series.forEach((s,si)=>{const v=s.values[i]||0,bx=gx-(series.length*bw)/2+si*bw;
+      const fill=(o.barColors&&series.length===1)?o.barColors[i%o.barColors.length]:s.color;
+      g+=`<rect x="${bx}" y="${Y(v)}" width="${bw-2}" height="${Math.max(0,pad.t+ih-Y(v))}" fill="${fill}"/>`;});
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;height:auto;font-family:Arial,sans-serif">${L.lg}${g}</svg>`;
+}
+
+/* ---------- загрузка файла ---------- */
+const drop=document.getElementById("drop"),fileInput=document.getElementById("file");
+drop.onclick=()=>fileInput.click();
+["dragover","dragenter"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",ev=>{if(ev.dataTransfer.files[0])handleFile(ev.dataTransfer.files[0])});
+fileInput.onchange=()=>{if(fileInput.files[0])handleFile(fileInput.files[0])};
+
+const subSel=document.getElementById("f-sub"),otherWrap=document.getElementById("otherWrap");
+subSel.onchange=()=>otherWrap.style.display=subSel.value==="__other"?"block":"none";
+
+async function handleFile(file){
+  const res=document.getElementById("parseRes");
+  document.getElementById("fileName").textContent=file.name;
+  res.style.display="block";res.className="parse-result";res.innerHTML="Читаю файл…";
+  document.getElementById("saveBtn").disabled=true;pending=null;
+  const lf=file.name.toLowerCase();
+  const tok=w=>new RegExp("(^|[^а-яёa-z])"+w+"([^а-яёa-z]|$)","i").test(lf);
+  const bm=(/астан/i.test(lf)||tok("аст"))?"Астана":(/караганд/i.test(lf)||tok("крг")||tok("крд"))?"Караганда":(/(усть.?кам|каменогор|каманогор|вко)/i.test(lf)||tok("укг")||tok("ук"))?"Усть-Каменогорск":"";
+  if(bm)document.getElementById("f-branch").value=bm;
+  if(/аптек/.test(lf))subSel.value="Аптека";
+  else if(/развед|кабинет/.test(lf))subSel.value="Кабинет разведения";
+  else if(/круглосут|круглосуточ|24/.test(lf))subSel.value="Круглосуточный стационар";
+  else if(/дневн/.test(lf))subSel.value="Дневной стационар";
+  subSel.onchange();
+  if(/(^|[^а-я])ми([^а-я]|$)|издел/i.test(file.name))document.getElementById("f-type").value="МИ";
+  else if(/(^|[^а-я])лс([^а-я]|$)|лек/i.test(file.name))document.getElementById("f-type").value="ЛС";
+  MONTHS.forEach((m,i)=>{if(lf.includes(m.toLowerCase()))document.getElementById("f-month").value=i});
+  const ym=lf.match(/20\d\d/);if(ym)document.getElementById("f-year").value=ym[0];
+  try{
+    const rows=await readXlsx(file);
+    const items=parseOborotka(rows);
+    const st=statsOf(items);
+    pending={items,fileName:file.name};
+    res.className="parse-result";
+    res.innerHTML=`<b>Распознано.</b> Позиций: <b>${items.length}</b> · Остаток: <b class="num">${fmt(st.total)}</b> тг<br>`+
+      `Без движения: <b>${st.bdCnt}</b> поз. на <b class="num">${fmt(st.bdSum)}</b> тг (<b>${pct(st.pct)}</b>)`;
+    document.getElementById("saveBtn").disabled=false;
+  }catch(err){
+    res.className="parse-result err";
+    res.innerHTML="<b>Ошибка:</b> "+esc(err.message);
+  }
+}
+
+document.getElementById("saveBtn").onclick=()=>{
+  if(!pending)return;
+  const branch=(document.getElementById("f-branch").value||"Без названия").trim();
+  let sub=subSel.value;
+  if(sub==="__other")sub=(document.getElementById("f-other").value||"Другое").trim();
+  const type=document.getElementById("f-type").value;
+  const mi=+document.getElementById("f-month").value;
+  const yr=document.getElementById("f-year").value;
+  const periodLabel=MONTHS[mi]+" "+yr;
+  const periodKey=yr+"-"+String(mi+1).padStart(2,"0");
+  DB=DB.filter(d=>!(d.branch===branch&&d.sub===sub&&d.type===type&&d.periodKey===periodKey));
+  DB.push({id:uid(),branch,sub,type,periodKey,periodLabel,fileName:pending.fileName,addedAt:Date.now(),items:pending.items});
+  save();pending=null;
+  document.getElementById("parseRes").style.display="none";
+  document.getElementById("fileName").textContent="";
+  document.getElementById("saveBtn").disabled=true;fileInput.value="";
+  refreshAll();
+};
+
+/* ---------- список ---------- */
+function subClass(s){return s==="Аптека"?"apteka":/развед/i.test(s)?"kr":/круглосут/i.test(s)?"k24":/дневн/i.test(s)?"day":"other"}
+function typeClass(t){return t==="ЛС"?"ls":t==="МИ"?"mi":"other"}
+function renderList(){
+  const el=document.getElementById("dsList");
+  if(!DB.length){el.innerHTML='<div class="empty">Пока нет данных. Загрузите первую оборотку выше.</div>';return}
+  const sorted=[...DB].sort((a,b)=>b.periodKey.localeCompare(a.periodKey)||a.branch.localeCompare(b.branch)||a.sub.localeCompare(b.sub)||a.type.localeCompare(b.type));
+  el.innerHTML=sorted.map(d=>{
+    const st=statsOf(d.items);
+    return `<div class="ds-item">
+      <span class="pill ${subClass(d.sub)}">${esc(d.sub)}</span>
+      <span class="pill ${typeClass(d.type)}">${esc(d.type)}</span>
+      <div class="meta"><b>${esc(d.branch)}</b> · ${esc(d.periodLabel)}
+        <div class="l">${d.items.length} поз. · остаток ${fmt0(st.total)} тг · б/д ${st.bdCnt} (${pct(st.pct)})</div></div>
+      <button class="btn ghost sm" data-del="${d.id}" style="color:var(--red);border-color:var(--red)">Удалить</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{DB=DB.filter(d=>d.id!==b.dataset.del);save();refreshAll()});
+}
+
+/* ---------- АКТЫ СПИСАНИЯ ---------- */
+let pendingAct=null;
+const aDrop=document.getElementById("aDrop"),aFile=document.getElementById("aFile");
+aDrop.onclick=()=>aFile.click();
+["dragover","dragenter"].forEach(e=>aDrop.addEventListener(e,ev=>{ev.preventDefault();aDrop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>aDrop.addEventListener(e,ev=>{ev.preventDefault();aDrop.classList.remove("over")}));
+aDrop.addEventListener("drop",ev=>{if(ev.dataTransfer.files[0])handleAct(ev.dataTransfer.files[0])});
+aFile.onchange=()=>{if(aFile.files[0])handleAct(aFile.files[0])};
+async function handleAct(file){
+  const res=document.getElementById("aParseRes");
+  document.getElementById("aFileName").textContent=file.name;
+  res.style.display="block";res.className="parse-result";res.innerHTML="Читаю акт…";
+  document.getElementById("aSaveBtn").disabled=true;pendingAct=null;
+  try{
+    const rows=await readXlsx(file);
+    const act=parseAct(rows);
+    pendingAct={items:act.items,total:act.total,docNo:act.docNo,fileName:file.name};
+    if(act.branch)document.getElementById("a-branch").value=act.branch;
+    if(act.period){document.getElementById("a-month").value=act.period.mo;document.getElementById("a-year").value=act.period.yr;}
+    res.className="parse-result";
+    res.innerHTML=`<b>Распознано.</b> Филиал: <b>${esc(act.branch||"—")}</b> · Акт № ${esc(act.docNo||"—")}`+
+      (act.period?` · ${esc(act.period.label)}`:" · <i>дата не распознана, укажите вручную</i>")+`<br>`+
+      `Позиций: <b>${act.items.length}</b> · Сумма списания: <b class="num">${fmt(act.total)}</b> тг`;
+    document.getElementById("aSaveBtn").disabled=false;
+  }catch(err){res.className="parse-result err";res.innerHTML="<b>Ошибка:</b> "+esc(err.message);}
+}
+document.getElementById("aSaveBtn").onclick=()=>{
+  if(!pendingAct)return;
+  const branch=(document.getElementById("a-branch").value||"Без названия").trim();
+  const mi=+document.getElementById("a-month").value, yr=document.getElementById("a-year").value;
+  const periodLabel=MONTHS[mi]+" "+yr, periodKey=yr+"-"+String(mi+1).padStart(2,"0");
+  const docNo=pendingAct.docNo||"";
+  ACTS=ACTS.filter(a=>!(a.branch===branch&&a.periodKey===periodKey&&a.docNo===docNo));
+  ACTS.push({id:uid(),branch,periodKey,periodLabel,docNo,fileName:pendingAct.fileName,total:pendingAct.total,items:pendingAct.items});
+  saveActs();pendingAct=null;
+  document.getElementById("aParseRes").style.display="none";
+  document.getElementById("aFileName").textContent="";
+  document.getElementById("aSaveBtn").disabled=true;aFile.value="";
+  refreshAll();
+};
+function actsByBranch(branchFilter,periodSet){
+  // сумма списания по филиалу, опционально в рамках набора периодов
+  const m={};
+  ACTS.forEach(a=>{
+    if(branchFilter&&branchFilter!=="__all"&&a.branch!==branchFilter)return;
+    if(periodSet&&!periodSet.has(a.periodLabel))return;
+    m[a.branch]=(m[a.branch]||0)+a.total;
+  });
+  return m;
+}
+function renderActs(){
+  const el=document.getElementById("actsList");if(!el)return;
+  if(!ACTS.length){el.innerHTML='<div class="empty">Актов пока нет. Загрузите акт списания .xlsx выше.</div>';return}
+  const byBr={};ACTS.forEach(a=>byBr[a.branch]=(byBr[a.branch]||0)+a.total);
+  const totals=`<div class="stat-grid">`+Object.entries(byBr).sort().map(([b,s])=>
+    `<div class="stat"><div class="v warn num">${fmt0(s)}</div><div class="k">${esc(b)} — списано, тг</div></div>`).join("")+`</div>`;
+  const sorted=[...ACTS].sort((a,b)=>a.branch.localeCompare(b.branch)||a.periodKey.localeCompare(b.periodKey));
+  const rows=sorted.map(a=>`<div class="ds-item">
+    <span class="pill apteka">Аптека</span>
+    <div class="meta"><b>${esc(a.branch)}</b> · ${esc(a.periodLabel)} · акт № ${esc(a.docNo||"—")}
+      <div class="l">${a.items.length} поз. · списано ${fmt0(a.total)} тг</div></div>
+    <button class="btn ghost sm" data-adel="${a.id}" style="color:var(--red);border-color:var(--red)">Удалить</button>
+  </div>`).join("");
+  el.innerHTML=totals+rows;
+  el.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{ACTS=ACTS.filter(a=>a.id!==b.dataset.adel);saveActs();refreshAll()});
+}
+document.getElementById("actsCsv").onclick=()=>{
+  const out=[["Филиал","Период","№ акта","Номенклатура","Ед.","Кол-во","Сумма"]];
+  ACTS.forEach(a=>a.items.forEach(it=>out.push([a.branch,a.periodLabel,a.docNo,it.name,it.unit,it.qty,it.sum.toFixed(2)])));
+  csv(out);
+};
+document.getElementById("actsClear").onclick=()=>{if(confirm("Удалить все загруженные акты списания?")){ACTS=[];saveActs();refreshAll()}};
+
+/* ---------- СРОКИ ГОДНОСТИ ---------- */
+let pendingExp=null;
+const eDrop=document.getElementById("eDrop"),eFile=document.getElementById("eFile");
+eDrop.onclick=()=>eFile.click();
+["dragover","dragenter"].forEach(e=>eDrop.addEventListener(e,ev=>{ev.preventDefault();eDrop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>eDrop.addEventListener(e,ev=>{ev.preventDefault();eDrop.classList.remove("over")}));
+eDrop.addEventListener("drop",ev=>{if(ev.dataTransfer.files[0])handleExp(ev.dataTransfer.files[0])});
+eFile.onchange=()=>{if(eFile.files[0])handleExp(eFile.files[0])};
+async function handleExp(file){
+  const res=document.getElementById("eParseRes");
+  document.getElementById("eFileName").textContent=file.name;
+  res.style.display="block";res.className="parse-result";res.innerHTML="Читаю отчёт…";
+  document.getElementById("eSaveBtn").disabled=true;pendingExp=null;
+  try{
+    const rows=await readXlsx(file);
+    const ex=parseExpiry(rows,file.name);
+    pendingExp={...ex,fileName:file.name};
+    document.getElementById("e-branch-in").value=ex.brResolved||(ex.branches.length===1?ex.branches[0]:"");
+    document.getElementById("e-sub-in").value=["Аптека","Кабинет разведения","Круглосуточный стационар","Дневной стационар"].includes(ex.subGuess)?ex.subGuess:"";
+    const soon=ex.items.filter(it=>it.months!=null&&it.months<=3).reduce((s,x)=>s+x.sum,0);
+    const exp=ex.items.filter(it=>it.months!=null&&it.months<0).reduce((s,x)=>s+x.sum,0);
+    res.className="parse-result";
+    res.innerHTML=`<b>Распознано.</b> Дата отчёта: <b>${esc(ex.snapLabel)}</b> · Охват: <b>${esc(ex.branches.join(", "))}</b>`+
+      `<br>Позиций: <b>${ex.items.length}</b> · истекает ≤3 мес: <b class="num">${fmt0(soon)}</b> тг`+(exp>0?` · просрочено: <b class="num">${fmt0(exp)}</b> тг`:"");
+    document.getElementById("eSaveBtn").disabled=false;
+  }catch(err){res.className="parse-result err";res.innerHTML="<b>Ошибка:</b> "+esc(err.message);}
+}
+document.getElementById("eSaveBtn").onclick=()=>{
+  if(!pendingExp)return;
+  const brOv=document.getElementById("e-branch-in").value.trim();
+  const suOvRaw=document.getElementById("e-sub-in").value;
+  const fileSubs=[...new Set(pendingExp.items.map(it=>it.sub))];
+  const multiSub=fileSubs.length>1;
+  const suOv=multiSub?"":suOvRaw; // свод-файл: подразделения берём строго из файла, поле не переопределяет
+  let items=pendingExp.items.map(it=>({...it,
+    branch:brOv||it.branch, sub:suOv||it.sub, snapKey:pendingExp.snapKey}));
+  const branches=[...new Set(items.map(it=>it.branch))];
+  const scope=brOv||(pendingExp.brTitle||(branches.length===1?branches[0]:"Все филиалы"));
+  const subScope=suOv||(multiSub?"по подразделениям":(pendingExp.subTitle||"по подразделениям"));
+  EXP=EXP.filter(r=>!(r.snapKey===pendingExp.snapKey&&r.brScope===scope&&r.subScope===subScope));
+  EXP.push({id:uid(),snapKey:pendingExp.snapKey,snapLabel:pendingExp.snapLabel,brScope:scope,
+    subScope:subScope,branches,fileName:pendingExp.fileName,items});
+  saveExp();pendingExp=null;
+  document.getElementById("eParseRes").style.display="none";
+  document.getElementById("eFileName").textContent="";
+  document.getElementById("eSaveBtn").disabled=true;eFile.value="";
+  refreshAll();
+};
+function renderExpiry(){
+  const el=document.getElementById("expBody");if(!el)return;
+  if(!EXP.length){el.innerHTML='<div class="empty">Отчётов по срокам годности пока нет. Загрузите файл .xlsx выше.</div>';return}
+  const brF=document.getElementById("exp-branch").value, subF=document.getElementById("exp-sub").value;
+  const periodSel=document.getElementById("exp-period").value;
+  const items=expEnrich(expLatest(brF,subF,periodSel));
+  if(!items.length){el.innerHTML=emptyMsg();return}
+  const branches=[...new Set(items.map(x=>x.branch))].sort();
+  const sumByBH={};branches.forEach(b=>{sumByBH[b]={};EXPHOR.forEach(h=>sumByBH[b][h]=0);});
+  items.forEach(x=>{sumByBH[x.branch][expBucket(x.months)]+=x.sum;});
+  let head=`<tr><th>Филиал</th>`+EXPHOR.map(h=>`<th class="r">${h}</th>`).join("")+`<th class="r">Всего</th></tr>`;
+  let body=branches.map(b=>{const tot=EXPHOR.reduce((s,h)=>s+sumByBH[b][h],0);
+    return `<tr><td><b>${esc(b)}</b></td>`+EXPHOR.map(h=>`<td class="r num">${sumByBH[b][h]?fmt0(sumByBH[b][h]):"—"}</td>`).join("")+`<td class="r num">${fmt0(tot)}</td></tr>`;}).join("");
+  // критично: истекают ≤12 мес и не расходуются (движение известно)
+  const crit=items.filter(x=>x.months!=null&&x.months<=12&&x.moved!=null&&x.moved<=0);
+  const critSum=crit.reduce((s,x)=>s+x.sum,0);
+  const statCards=`<div class="stat-grid">
+    <div class="stat"><div class="v warn">${crit.length}</div><div class="k">истекают ≤12 мес и не расходуются</div></div>
+    <div class="stat"><div class="v warn num">${fmt0(critSum)}</div><div class="k">сумма под риском списания, тг</div></div></div>`;
+  // полный перечень со сроком ≤12 мес (без обрезки), с движением за месяц
+  const near=items.filter(x=>x.months!=null&&x.months<=12).sort((a,b)=>a.months-b.months||b.sum-a.sum);
+  const movPill=it=>{const s=movStatus(it);const cls=s==="расходуется"?"ls":s==="поступление"?"k24":s==="начальный остаток"?"other":"mi";return `<span class="pill ${cls}">${s}</span>`;};
+  const dl=[...new Set(near.filter(x=>x.prevDate&&x.lastDate).map(x=>x.prevDate+" → "+x.lastDate))];
+  const movHdr=dl.length===1?`Остаток (${esc(dl[0])})`:"Остаток: пред.→тек. мес.";
+  const movCell=x=>x.moved==null?`<span class="tag">начало учёта</span>`:`${fmt0(x.prevQty)} → ${fmt0(x.qty)}`;
+  const rowFn=(x,n)=>`<tr><td class="num">${n}</td><td>${esc(x.name)}</td><td><span class="pill ${subClass(x.sub)}">${esc(x.branch)}${subF==="__all"?" · "+esc(x.sub):""}</span></td>
+    <td class="r num">${x.months<0?"просрочен":x.months+" мес"}</td>
+    <td class="r num">${movCell(x)}</td><td>${movPill(x)}</td><td class="r num">${fmt(x.sum)}</td></tr>`;
+  const nearRows=expGrouped(near,rowFn,7);
+  const reps=EXP.slice().sort((a,b)=>b.snapKey.localeCompare(a.snapKey)).map(r=>`<div class="ds-item">
+    <span class="pill ls">Срок годн.</span>
+    <div class="meta"><b>${esc(r.brScope)}</b> · на ${esc(r.snapLabel)}
+      <div class="l">${r.items.length} поз. · ${esc(r.branches.join(", "))}</div></div>
+    <button class="btn ghost sm" data-edel="${r.id}" style="color:var(--red);border-color:var(--red)">Удалить</button></div>`).join("");
+  el.innerHTML=statCards+`<div class="tbl-wrap" style="margin-bottom:14px"><table>${head}${body}</table></div>`+
+    (near.length?`<h3 style="margin:6px 0 8px;color:var(--teal-d);font-size:15px">Перечень со сроком годности ≤12 мес и движение за месяц (${near.length})</h3>
+      <div class="tbl-wrap"><table><tr><th>№</th><th>Номенклатура</th><th>Филиал</th><th class="r">Осталось</th><th class="r">${movHdr}</th><th>Движение</th><th class="r">Сумма, тг</th></tr>${nearRows}</table></div>`:"")+
+    `<h3 style="margin:14px 0 8px;color:var(--teal-d);font-size:15px">Загруженные отчёты</h3>${reps}`+expNote(items,brF,subF);
+  el.querySelectorAll("[data-edel]").forEach(b=>b.onclick=()=>{EXP=EXP.filter(r=>r.id!==b.dataset.edel);saveExp();refreshAll()});
+}
+function expPrint(){
+  const brF=document.getElementById("exp-branch").value, subF=document.getElementById("exp-sub").value, periodSel=document.getElementById("exp-period").value;
+  const items=expEnrich(expLatest(brF,subF,periodSel));
+  if(!items.length){alert("Нет данных по срокам годности для выбранного среза.");return}
+  const branches=[...new Set(items.map(x=>x.branch))].sort();
+  const snaps=[...new Set(items.map(x=>x.snapKey))].sort();
+  const sumBH={};branches.forEach(b=>{sumBH[b]={};EXPHOR.forEach(h=>sumBH[b][h]=0);});
+  items.forEach(x=>{sumBH[x.branch][expBucket(x.months)]+=x.sum;});
+  const expHead=`<tr><th>Филиал</th>`+EXPHOR.map(h=>`<th class="r">${h}</th>`).join("")+`<th class="r">Всего</th></tr>`;
+  const expRows=branches.map(b=>{const tot=EXPHOR.reduce((s,h)=>s+sumBH[b][h],0);
+    return `<tr><td>${esc(b)}</td>`+EXPHOR.map(h=>`<td class="r">${sumBH[b][h]?fmt0(sumBH[b][h]):"—"}</td>`).join("")+`<td class="r">${fmt0(tot)}</td></tr>`;}).join("");
+  const soon=items.filter(x=>x.months!=null&&x.months<=3).reduce((s,x)=>s+x.sum,0);
+  const exp0=items.filter(x=>x.months!=null&&x.months<0).reduce((s,x)=>s+x.sum,0);
+  const crit=items.filter(x=>x.months!=null&&x.months<=12&&x.moved!=null&&x.moved<=0).sort((a,b)=>a.months-b.months||b.sum-a.sum);
+  const critSum=crit.reduce((s,x)=>s+x.sum,0);
+  const near=items.filter(x=>x.months!=null&&x.months<=12).sort((a,b)=>a.months-b.months||b.sum-a.sum);
+  const dl=[...new Set(near.filter(x=>x.prevDate&&x.lastDate).map(x=>x.prevDate+" → "+x.lastDate))];
+  const movHdr=dl.length===1?`Остаток (${esc(dl[0])})`:"Остаток пред→тек";
+  const movC=x=>x.moved==null?"начало учёта":`${fmt0(x.prevQty)} → ${fmt0(x.qty)}`;
+  const rowFnP=(x,n)=>`<tr><td class="r">${n}</td><td>${esc(x.name)}</td><td>${esc(x.branch)}</td><td>${esc(x.sub)}</td><td class="r">${x.months<0?"просрочен":x.months+" мес"}</td><td class="r">${movC(x)}</td><td>${movStatus(x)}</td><td class="r">${fmt(x.sum)}</td></tr>`;
+  const nearRows=expGrouped(near,rowFnP,8);
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const snapTxt=snaps.map(s=>{const p=s.split("-");return MONTHS[+p[1]-1]+" "+p[0];}).join(", ");
+  document.getElementById("printArea").innerHTML=`<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Отчёт по срокам годности</h1>
+      <div class="rep-meta">Филиал: <b>${brF==="__all"?"все":esc(brF)}</b> · Подразделение: <b>${subF==="__all"?"все":esc(subF)}</b> · На дату: <b>${esc(snapTxt)}</b></div>
+      <div class="rep-date">Дата формирования: ${today}</div></div>
+    <div class="rep-sum">Истекает ≤3 мес: <b>${fmt0(soon)} тг</b>${exp0>0?` · Просрочено: <b>${fmt0(exp0)} тг</b>`:""} · Под риском списания (≤12 мес и не расходуется): <b>${fmt0(critSum)} тг</b> в ${crit.length} поз.</div>
+    <h3 style="font-family:Georgia;margin:14px 0 6px">Остатки по горизонтам срока годности, тг</h3>
+    <table class="rep-tbl"><thead>${expHead}</thead><tbody>${expRows}</tbody></table>
+    ${near.length?`<h3 style="font-family:Georgia;margin:16px 0 6px">Перечень со сроком годности ≤12 мес и движение за месяц (${near.length})</h3>
+      <table class="rep-tbl"><thead><tr><th class="r">№</th><th>Номенклатура</th><th>Филиал</th><th>Подразд.</th><th class="r">Осталось</th><th class="r">${movHdr}</th><th>Движение</th><th class="r">Сумма, тг</th></tr></thead><tbody>${nearRows}</tbody></table>`:""}
+    ${expNote(items,brF,subF)}
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+  document.body.classList.add("printing");window.print();
+}
+document.getElementById("expCsv").onclick=()=>{
+  const out=[["Филиал","Подразделение","Номенклатура","Ед.","Срок годности","Мес. до срока","Кол-во","Сумма","Дата отчёта"]];
+  expLatest("__all","__all").forEach(x=>out.push([x.branch,x.sub,x.name,x.unit,x.expLabel,x.months,x.qty,x.sum.toFixed(2),x.snapKey]));
+  csv(out);
+};
+document.getElementById("expClear").onclick=()=>{if(confirm("Удалить все отчёты по срокам годности?")){EXP=[];saveExp();refreshAll()}};
+
+/* ---------- Свод и обмен данными по срокам годности между филиалами ---------- */
+function expDedupKey(r){return r.snapKey+"||"+(r.brScope||"")+"||"+(r.subScope||"");}
+function expBackupExport(){
+  const data={app:"Сроки годности",v:1,exportedAt:new Date().toISOString(),EXP};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="сроки_годности_данные_"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function expBackupImport(file,merge){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.EXP))throw new Error("файл не похож на данные по срокам годности");
+      if(merge){
+        const incoming=d.EXP;const keys=new Set(incoming.map(expDedupKey));
+        EXP=EXP.filter(x=>!keys.has(expDedupKey(x))).concat(incoming);
+        saveExp();refreshAll();
+        alert("Добавлено/обновлено отчётов: "+incoming.length+". Всего в своде: "+EXP.length+".");
+      }else{
+        if(EXP.length&&!confirm("Заменить все текущие отчёты по срокам годности данными из файла?"))return;
+        EXP=d.EXP;saveExp();refreshAll();
+        alert("Загружено отчётов: "+EXP.length+".");
+      }
+    }catch(e){alert("Не удалось загрузить файл: "+e.message);}
+  };
+  r.readAsText(file);
+}
+let expImportMode="merge";
+document.getElementById("expBackupSave").onclick=expBackupExport;
+document.getElementById("expBackupMerge").onclick=()=>{expImportMode="merge";document.getElementById("expBackupFile").click();};
+document.getElementById("expBackupReplace").onclick=()=>{expImportMode="replace";document.getElementById("expBackupFile").click();};
+document.getElementById("expBackupFile").onchange=function(){if(this.files[0]){expBackupImport(this.files[0],expImportMode==="merge");this.value="";}};
+
+
+function branches(){return[...new Set(DB.map(d=>d.branch))].sort()}
+function fillSelect(id,opts,allLabel){
+  const el=document.getElementById(id);if(!el)return;const cur=el.value;
+  el.innerHTML=(allLabel?`<option value="__all">${allLabel}</option>`:"")+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("");
+  if([...el.options].some(o=>o.value===cur))el.value=cur;
+}
+function refreshSelectors(){
+  const br=branches();
+  ["svod-branch","bd-branch","stuck-branch","match-branch"].forEach(id=>fillSelect(id,br,"Все филиалы"));
+  document.getElementById("branches").innerHTML=br.map(b=>`<option value="${esc(b)}">`).join("");
+  const subs=[...new Set(DB.map(d=>d.sub))].sort();
+  fillSelect("bd-sub",subs,"Все подразделения");
+  fillSelect("stuck-sub",subs,"Все подразделения");
+  // период для «Без расхода»: Все периоды + месяцы + кварталы
+  const monthPairs=[...new Map(DB.map(d=>[d.periodKey,d.periodLabel])).entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const qset=new Set();monthPairs.forEach(([k])=>{const o=qOf(k);qset.add(o.y+"-"+o.q);});
+  let bdpOpts=`<option value="__all">Все периоды</option>`;
+  if(monthPairs.length)bdpOpts+=`<optgroup label="Месяцы">`+monthPairs.map(([k,l])=>`<option value="${esc(l)}">${esc(l)}</option>`).join("")+`</optgroup>`;
+  const qarr=[...qset].map(s=>s.split("-").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  if(qarr.length)bdpOpts+=`<optgroup label="Кварталы">`+qarr.map(([y,q])=>`<option value="${qKey(y,q)}">${qLabel(y,q)}</option>`).join("")+`</optgroup>`;
+  const bdp=document.getElementById("bd-period");const cur=bdp.value;bdp.innerHTML=bdpOpts;
+  if([...bdp.options].some(o=>o.value===cur))bdp.value=cur;
+  const types=[...new Set(DB.map(d=>d.type))].sort();
+  ["svod-type","bd-type","stuck-type","match-type","report-type"].forEach(id=>fillSelect(id,types,"Все типы"));
+  fillSelect("report-branch",br,"Все филиалы");
+  // фильтры сроков годности — из загруженных отчётов
+  const expBr=[...new Set(EXP.flatMap(r=>r.items.map(it=>it.branch)))].sort();
+  const expSub=[...new Set(EXP.flatMap(r=>r.items.map(it=>it.sub)))].sort();
+  fillSelect("exp-branch",expBr,"Все филиалы");
+  fillSelect("exp-sub",expSub,"Все подразделения");
+  const snapPairs=[...new Map(EXP.map(r=>[r.snapKey,r.snapLabel])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+  let epOpts=`<option value="__last">Последний</option>`+snapPairs.map(([k,l])=>`<option value="${k}">на ${esc(l)}</option>`).join("");
+  const ep=document.getElementById("exp-period");const epc=ep.value;ep.innerHTML=epOpts;
+  if([...ep.options].some(o=>o.value===epc))ep.value=epc;
+  fillSelect("report-sub",[...new Set(DB.map(d=>d.sub))].sort(),"Все подразделения");
+  // период отчёта: весь период + месяцы + кварталы
+  const rMonthPairs=[...new Map(DB.map(d=>[d.periodKey,d.periodLabel])).entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  let rpOpts="";
+  if(rMonthPairs.length){
+    rpOpts+=`<option value="all">Весь период (${rMonthPairs.length} мес.)</option>`;
+    rpOpts+=`<optgroup label="Месяцы">`+rMonthPairs.map(([k,l])=>`<option value="${esc(l)}">${esc(l)}</option>`).join("")+`</optgroup>`;
+    const rq=new Set();rMonthPairs.forEach(([k])=>{const o=qOf(k);rq.add(o.y+"-"+o.q);});
+    const rqa=[...rq].map(s=>s.split("-").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    if(rqa.length)rpOpts+=`<optgroup label="Кварталы">`+rqa.map(([y,q])=>`<option value="${qKey(y,q)}">${qLabel(y,q)}</option>`).join("")+`</optgroup>`;
+  }
+  const rp=document.getElementById("report-period");const rpc=rp.value;rp.innerHTML=rpOpts;
+  if([...rp.options].some(o=>o.value===rpc))rp.value=rpc; else if(rMonthPairs.length)rp.value=rMonthPairs[rMonthPairs.length-1][1];
+  // период для режима «за один период» в совпадениях — сортируем по ключу, без «Все»
+  const perPairs=[...new Map(DB.map(d=>[d.periodKey,d.periodLabel])).entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(e=>e[1]);
+  fillSelect("match-period",perPairs,null);
+  const mp=document.getElementById("match-period");
+  if(perPairs.length&&!perPairs.includes(mp.value))mp.value=perPairs[perPairs.length-1];
+  // окно анализа для «Залежавшихся»: все месяцы / последние N / кварталы
+  const allKeys=[...new Set(DB.map(d=>d.periodKey))].sort();
+  let spOpts=`<option value="all">Все месяцы (${allKeys.length})</option>`;
+  if(allKeys.length>=2)spOpts+=`<option value="last2">Последние 2 месяца</option>`;
+  if(allKeys.length>=3)spOpts+=`<option value="last3">Последние 3 месяца</option>`;
+  const qset2=new Set();allKeys.forEach(k=>{const o=qOf(k);qset2.add(o.y+"-"+o.q);});
+  const qarr2=[...qset2].map(s=>s.split("-").map(Number)).filter(([y,q])=>qMonths(y,q).filter(m=>allKeys.includes(m)).length>=2).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  if(qarr2.length)spOpts+=`<optgroup label="Кварталы">`+qarr2.map(([y,q])=>`<option value="${qKey(y,q)}">${qLabel(y,q)}</option>`).join("")+`</optgroup>`;
+  const sp=document.getElementById("stuck-period");const spc=sp.value;sp.innerHTML=spOpts;
+  if([...sp.options].some(o=>o.value===spc))sp.value=spc;
+  // если тип всего один — фильтр по типу не нужен, скрываем его на вкладках анализа
+  const oneType=types.length<=1;
+  ["svod-type","bd-type","stuck-type","match-type","report-type"].forEach(id=>{
+    const w=document.getElementById(id).closest(".f");if(w)w.style.display=oneType?"none":"";
+  });
+}
+function typeMatch(sel,t){return sel==="__all"||sel===t}
+
+/* агрегатор: для филиала -> по периодам объединяем подразделения */
+function periodsOf(data){
+  const ks=[...new Set(data.map(d=>d.periodKey))].sort();
+  return ks.map(pk=>({periodKey:pk,periodLabel:(data.find(d=>d.periodKey===pk)||{}).periodLabel||pk,
+    items:mergeItems(data.filter(d=>d.periodKey===pk))}));
+}
+
+/* ---------- СВОД ---------- */
+function renderSvod(){
+  const body=document.getElementById("svodBody");
+  const br=document.getElementById("svod-branch").value, ty=document.getElementById("svod-type").value;
+  let data=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  if(!data.length){body.innerHTML=emptyMsg();return}
+  const brs=[...new Set(data.map(d=>d.branch))].sort();
+  let html="";
+  brs.forEach(b=>{
+    const bd=data.filter(d=>d.branch===b);
+    const periods=[...new Set(bd.map(d=>d.periodKey))].sort();
+    const subs=[...new Set(bd.map(d=>d.sub))].sort();
+    let rows="";
+    periods.forEach(pk=>{
+      const lab=(bd.find(d=>d.periodKey===pk)||{}).periodLabel||pk;
+      subs.forEach(su=>{
+        const sets=bd.filter(d=>d.periodKey===pk&&d.sub===su);
+        if(!sets.length)return;
+        const st=statsOf(mergeItems(sets));
+        rows+=`<tr><td>${esc(lab)}</td><td><span class="pill ${subClass(su)}">${esc(su)}</span></td>`+
+          `<td class="r num">${fmt0(st.total)}</td><td class="r num">${fmt0(st.bdSum)}</td><td class="r num">${pct(st.pct)}</td></tr>`;
+      });
+      const stT=statsOf(mergeItems(bd.filter(d=>d.periodKey===pk)));
+      rows+=`<tr class="total"><td>${esc(lab)}</td><td>ИТОГО ПО ФИЛИАЛУ</td>`+
+        `<td class="r num">${fmt0(stT.total)}</td><td class="r num">${fmt0(stT.bdSum)}</td><td class="r num">${pct(stT.pct)}</td></tr>`;
+    });
+    html+=`<div style="margin-bottom:22px"><h3 style="margin:0 0 8px;color:var(--teal-d)">${esc(b)}</h3>
+      <div class="tbl-wrap"><table>
+      <tr><th>Период</th><th>Подразделение</th><th class="r">Остаток, тг</th><th class="r">Без движения, тг</th><th class="r">% б/д</th></tr>
+      ${rows}</table></div></div>`;
+    html+=observations(b,periodsOf(bd));
+  });
+  body.innerHTML=html;
+}
+function svodPrint(){
+  const br=document.getElementById("svod-branch").value, ty=document.getElementById("svod-type").value;
+  const data=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  if(!data.length){alert("Нет данных для свода.");return}
+  const brs=[...new Set(data.map(d=>d.branch))].sort();
+  let blocks="";
+  brs.forEach(b=>{
+    const bd=data.filter(d=>d.branch===b);
+    const periods=[...new Set(bd.map(d=>d.periodKey))].sort();
+    const subs=[...new Set(bd.map(d=>d.sub))].sort();
+    let rows="";
+    periods.forEach(pk=>{
+      const lab=(bd.find(d=>d.periodKey===pk)||{}).periodLabel||pk;
+      subs.forEach(su=>{
+        const sets=bd.filter(d=>d.periodKey===pk&&d.sub===su);
+        if(!sets.length)return;
+        const st=statsOf(mergeItems(sets));
+        rows+=`<tr><td>${esc(lab)}</td><td>${esc(su)}</td><td class="r">${fmt0(st.total)}</td><td class="r">${fmt0(st.bdSum)}</td><td class="r">${pct(st.pct)}</td></tr>`;
+      });
+      const stT=statsOf(mergeItems(bd.filter(d=>d.periodKey===pk)));
+      rows+=`<tr style="font-weight:700;background:#eee"><td>${esc(lab)}</td><td>ИТОГО ПО ФИЛИАЛУ</td><td class="r">${fmt0(stT.total)}</td><td class="r">${fmt0(stT.bdSum)}</td><td class="r">${pct(stT.pct)}</td></tr>`;
+    });
+    blocks+=`<h3 style="font-family:Georgia;margin:16px 0 6px">${esc(b)}</h3>
+      <table class="rep-tbl"><thead><tr><th>Период</th><th>Подразделение</th><th class="r">Остаток, тг</th><th class="r">Без движения, тг</th><th class="r">% б/д</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const obs=observations(b,periodsOf(bd));
+    if(obs)blocks+=obs.replace('class="note"','style="font-size:12px;margin:6px 0 12px"');
+  });
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const brTxt=br==="__all"?"все филиалы":br;
+  const tySel=document.getElementById("svod-type");const tyTxt=tySel.selectedOptions[0]?tySel.selectedOptions[0].text:"";
+  document.getElementById("printArea").innerHTML=`<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Свод по месяцам — остатки без движения</h1>
+      <div class="rep-meta">Филиал: <b>${esc(brTxt)}</b> · Тип: <b>${esc(tyTxt)}</b></div>
+      <div class="rep-date">Дата формирования: ${today}</div></div>
+    ${blocks}
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+  document.body.classList.add("printing");window.print();
+}
+function observations(branch,pers){
+  if(!pers.length)return"";
+  const seq=pers.map(p=>statsOf(p.items));
+  const labels=pers.map(p=>p.periodLabel);
+  const first=seq[0], last=seq[seq.length-1];
+  if(seq.length<2){
+    const t=`<b>Филиал «${esc(branch)}», ${esc(labels[0])}:</b> остаток ${fmt0(last.total)} тг, без движения ${fmt0(last.bdSum)} тг (${pct(last.pct)}) в ${last.bdCnt} позициях. Загрузите ещё месяцы, чтобы увидеть динамику.`;
+    return `<div class="note">${t}</div>`;
+  }
+  const dir=v=>v>0.0001?"рост":v<-0.0001?"снижение":"без изменений";
+  const sgn=v=>(v>0?"+":"")+fmt0(v);
+  const sgnp=v=>(v>0?"+":"")+v.toFixed(1).replace(".",",");
+  const dOst=last.total-first.total, dOstP=first.total?dOst/first.total*100:0;
+  const dBd=last.bdSum-first.bdSum, dBdP=first.bdSum?dBd/first.bdSum*100:0;
+  const dDol=last.pct-first.pct;
+  const ostSeq=seq.map(s=>fmt0(s.total)).join(" → ");
+  const bdSeq=seq.map(s=>fmt0(s.bdSum)).join(" → ");
+  const pctSeq=seq.map(s=>pct(s.pct)).join(" → ");
+  let verdict;
+  if(dDol>0.1) verdict=`доля без движения растёт (${sgnp(dDol)} п.п.) и сумма залежей увеличивается — неиспользуемый запас накапливается, оборачиваемость ухудшается. Нужно разбирать залежавшиеся позиции и корректировать закуп.`;
+  else if(dDol<-0.1) verdict=`доля без движения снижается (${sgnp(dDol)} п.п.) — оборачиваемость улучшается, работа с остатками даёт результат.`;
+  else verdict=`доля без движения практически не меняется (${sgnp(dDol)} п.п.) — ситуация стабильна.`;
+  const t=
+    `<b>Динамика по филиалу «${esc(branch)}» (${labels.length} мес.: ${esc(labels[0])} → ${esc(labels[labels.length-1])}):</b>`+
+    `<br>• Остаток: ${ostSeq} тг — ${dir(dOst)} на ${sgn(dOst)} тг (${sgnp(dOstP)}%).`+
+    `<br>• Без движения (залежи): ${bdSeq} тг — ${dir(dBd)} на ${sgn(dBd)} тг (${sgnp(dBdP)}%).`+
+    `<br>• Доля без движения к остатку: ${pctSeq} — ${dir(dDol)} на ${sgnp(dDol)} п.п.`+
+    `<br><b>Вывод:</b> ${verdict}`;
+  return `<div class="note">${t}</div>`;
+}
+
+/* ---------- БЕЗ РАСХОДА ---------- */
+function syncLevel(level,wrap){document.getElementById(wrap).style.display=level==="branch"?"none":"block"}
+function gatherBD(){
+  const lvl=document.getElementById("bd-level").value;
+  const br=document.getElementById("bd-branch").value, su=document.getElementById("bd-sub").value,
+        ty=document.getElementById("bd-type").value, pe=document.getElementById("bd-period").value,
+        cat=document.getElementById("bd-cat").value;
+  let mode="all",qy,qq,monthLabel;
+  if(pe&&pe.indexOf("Q:")===0){mode="quarter";const p=pe.slice(2).split("-").map(Number);qy=p[0];qq=p[1];}
+  else if(pe&&pe!=="__all"){mode="month";monthLabel=pe;}
+  let data=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  if(mode==="month")data=data.filter(d=>d.periodLabel===monthLabel);
+  if(mode==="quarter"){const ms=new Set(qMonths(qy,qq));data=data.filter(d=>ms.has(d.periodKey));}
+  if(lvl==="sub")data=data.filter(d=>su==="__all"||d.sub===su);
+  const records=[];
+  if(data.length){
+    if(lvl==="branch"){
+      [...new Set(data.map(d=>d.branch))].forEach(b=>{
+        const bd=data.filter(d=>d.branch===b);
+        if(mode==="quarter"){
+          const monthRecs=[...new Set(bd.map(d=>d.periodKey))].sort().map(pk=>({periodKey:pk,items:mergeItems(bd.filter(d=>d.periodKey===pk))}));
+          records.push({branch:b,sub:"Филиал в целом",period:qLabel(qy,qq),items:mergeOverTime(monthRecs)});
+        }else{
+          [...new Set(bd.map(d=>d.periodKey))].sort().forEach(pk=>{
+            const lab=(bd.find(d=>d.periodKey===pk)||{}).periodLabel||pk;
+            records.push({branch:b,sub:"Филиал в целом",period:lab,items:mergeItems(bd.filter(d=>d.periodKey===pk))});
+          });
+        }
+      });
+    }else{
+      [...new Set(data.map(d=>d.branch+"||"+d.sub))].forEach(key=>{
+        const i=key.indexOf("||"),b=key.slice(0,i),su2=key.slice(i+2);
+        const sd=data.filter(d=>d.branch===b&&d.sub===su2);
+        if(mode==="quarter"){
+          records.push({branch:b,sub:su2,period:qLabel(qy,qq),items:mergeOverTime(sd)});
+        }else{
+          sd.slice().sort((a,b)=>a.periodKey.localeCompare(b.periodKey)).forEach(d=>records.push({branch:b,sub:su2,period:d.periodLabel,items:d.items}));
+        }
+      });
+    }
+  }
+  let all=[];
+  records.forEach(r=>statsOf(r.items).nc.forEach(it=>all.push({...it,branch:r.branch,sub:r.sub,period:r.period})));
+  if(cat==="bd")all=all.filter(isBD);
+  else if(cat==="over")all=all.filter(isOverBuy);
+  all.sort((a,b)=>b.eSum-a.eSum);
+  return {all,records,lvl,br,su,ty,pe,cat,mode,empty:!data.length};
+}
+function renderBD(){
+  const body=document.getElementById("bdBody");
+  syncLevel(document.getElementById("bd-level").value,"bd-sub-wrap");
+  const g=gatherBD();
+  if(g.empty){body.innerHTML=emptyMsg();return}
+  const all=g.all, lvl=g.lvl, showSub=lvl==="sub";
+  const sum=all.reduce((s,x)=>s+x.eSum,0);
+  const bdCnt=all.filter(isBD).length, overCnt=all.filter(isOverBuy).length;
+  const overSum=all.filter(isOverBuy).reduce((s,x)=>s+x.eSum,0);
+  const bdSum=all.filter(isBD).reduce((s,x)=>s+x.eSum,0);
+  const stat=`<div class="stat-grid">
+    <div class="stat"><div class="v warn">${all.length}</div><div class="k">позиций без расхода</div></div>
+    <div class="stat"><div class="v warn num">${fmt0(sum)}</div><div class="k">сумма заморожена, тг</div></div>
+    <div class="stat"><div class="v">${bdCnt}</div><div class="k">из них без движения</div></div>
+    <div class="stat"><div class="v num">${overCnt} · ${fmt0(overSum)}</div><div class="k">потенц. изб. закуп: поз. · тг</div></div></div>`;
+  const periods=[...new Set(all.map(x=>x.period))].sort((a,b)=>periodSortKey(a).localeCompare(periodSortKey(b)));
+  const multiPer=periods.length>1;
+  const multiBr=[...new Set(all.map(x=>x.branch))].length>1;
+  const COLS=8;
+  const subRank=s=>s==="Аптека"?0:/развед/i.test(s)?1:/круглосут/i.test(s)?2:/дневн/i.test(s)?3:9;
+  const catName=c=>c===0?"Без движения":"Закуп без расхода";
+  const rowHtml=(x,i)=>{
+    return `<tr><td class="num">${i}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td>
+      <td class="r num">${fmt0(x.nQty)}</td><td class="r num">${fmt0(x.nSum)}</td><td class="r num">${fmt0(x.inSum)}</td>
+      <td class="r num">${fmt0(x.eQty)}</td><td class="r num">${fmt(x.eSum)}</td></tr>`;
+  };
+  let rows="";
+  const renderUnit=(unitItems,unitLabel,unitCls)=>{
+    rows+=`<tr class="total"><td colspan="${COLS}">${unitCls?`<span class="pill ${unitCls}">${esc(unitLabel)}</span>`:esc(unitLabel)}</td></tr>`;
+    let n=0,unitSum=0;
+    [0,1].forEach(c=>{
+      const its=unitItems.filter(x=>(isBD(x)?0:1)===c).sort((a,b)=>b.eSum-a.eSum);
+      if(!its.length)return;
+      const csum=its.reduce((s,x)=>s+x.eSum,0);unitSum+=csum;
+      rows+=`<tr style="background:#f4f1e6"><td colspan="${COLS}">${catName(c)} — ${its.length} поз.</td></tr>`;
+      its.forEach(x=>{n++;rows+=rowHtml(x,n);});
+      rows+=`<tr style="background:#eef3f1"><td colspan="7" style="text-align:right">Итого · ${catName(c)} (${its.length} поз.):</td><td class="r num">${fmt(csum)}</td></tr>`;
+    });
+    rows+=`<tr class="total"><td colspan="7" style="text-align:right">Итого по «${esc(unitLabel)}»:</td><td class="r num">${fmt(unitSum)}</td></tr>`;
+  };
+  const renderBranchScope=(items,brLabel)=>{
+    if(multiBr)rows+=`<tr class="total"><td colspan="${COLS}" style="font-size:14px">Филиал: ${esc(brLabel)}</td></tr>`;
+    if(showSub){
+      const subs=[...new Set(items.map(x=>x.sub))].sort((a,b)=>subRank(a)-subRank(b)||a.localeCompare(b));
+      subs.forEach(su=>renderUnit(items.filter(x=>x.sub===su),su,subClass(su)));
+    }else renderUnit(items,brLabel||"Филиал в целом",null);
+  };
+  const renderScope=(items)=>{[...new Set(items.map(x=>x.branch))].sort().forEach(b=>renderBranchScope(items.filter(x=>x.branch===b),b));};
+  if(multiPer){
+    periods.forEach(p=>{const grp=all.filter(x=>x.period===p);
+      rows+=`<tr class="total"><td colspan="${COLS}" style="font-size:15px">Период: ${esc(p)} — ${grp.length} поз. · ${fmt0(grp.reduce((s,x)=>s+x.eSum,0))} тг</td></tr>`;
+      renderScope(grp);});
+  }else renderScope(all);
+  body.innerHTML=stat+`<div class="tbl-wrap"><table>
+    <tr><th>№</th><th>Номенклатура</th><th>Ед.</th><th class="r">Нач. кол-во</th><th class="r">Нач. сумма, тг</th><th class="r">Приход, тг</th><th class="r">Кон. кол-во</th><th class="r">Кон. сумма, тг</th></tr>
+    ${rows}</table></div>`+bdAnalysis(all,periods,sum,bdSum,bdCnt,overSum,overCnt);
+}
+function bdAnalysis(all,periods,sum,bdSum,bdCnt,overSum,overCnt){
+  if(!all.length)return"";
+  let t=`<b>Краткий анализ.</b> Всего без расхода: <b>${fmt0(sum)} тг</b> в <b>${all.length}</b> позициях. `+
+    `Из них без движения — ${bdCnt} поз. на ${fmt0(bdSum)} тг; закуп без последующего расхода (потенц. избыточный) — ${overCnt} поз. на ${fmt0(overSum)} тг.`;
+  if(periods.length>1){
+    const perSums=periods.map(p=>({p,s:all.filter(x=>x.period===p).reduce((a,x)=>a+x.eSum,0)}));
+    const seqTxt=perSums.map(o=>`${esc(o.p)}: ${fmt0(o.s)}`).join("; ");
+    const f=perSums[0].s,l=perSums[perSums.length-1].s,d=l-f;
+    const dir=d>0?"растёт":d<0?"снижается":"не меняется";
+    t+=`<br>По периодам (сумма без расхода, тг): ${seqTxt}. Динамика: ${dir}`+(f?` на ${(d>0?"+":"")}${fmt0(d)} тг (${(d/f*100>0?"+":"")}${(d/f*100).toFixed(1)}%)`:"")+`.`;
+    t+=`<br><b>Вывод:</b> `+(d>0?`объём неиспользуемых остатков увеличивается — нужно разбирать залежавшиеся позиции и приостановить закуп по позициям без расхода.`:d<0?`объём неиспользуемых остатков снижается — работа с остатками даёт результат.`:`объём неиспользуемых остатков стабилен.`);
+  }
+  return `<div class="note">${t}</div>`;
+}
+function bdPrint(){
+  const g=gatherBD();
+  if(g.empty||!g.all.length){alert("Нет данных по выбранным фильтрам — отчёт пуст.");return}
+  const all=g.all;
+  const titles={all:"Отчёт о позициях без расхода",bd:"Отчёт о позициях без движения",over:"Отчёт: закуп без последующего расхода (потенциально избыточный)"};
+  const sum=all.reduce((s,x)=>s+x.eSum,0);
+  const brTxt=g.br==="__all"?"все филиалы":g.br;
+  const lvlTxt=g.lvl==="branch"?"филиал в целом":(g.su==="__all"?"все подразделения":g.su);
+  const tyTxt=g.ty==="__all"?"ЛС и МИ":g.ty;
+  const peTxt=g.pe==="__all"?"все загруженные периоды":g.pe;
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const showSub=g.lvl==="sub";
+  const multiBr=[...new Set(all.map(x=>x.branch))].length>1;
+  const showCat=g.cat==="all";
+  const showInflow=g.cat!=="bd";   // приход полезен только когда есть ошибка закупа
+  let cols=["№","Номенклатура","Ед."];
+  if(showSub)cols.push("Подразделение"); else if(multiBr)cols.push("Филиал");
+  cols.push("Период");
+  if(showCat)cols.push("Категория");
+  if(showInflow)cols.push("Нач. кол-во","Нач. сумма, тг","Приход, тг");
+  cols.push("Кон. кол-во","Кон. сумма, тг");
+  const th=cols.map(c=>`<th${/тг|кол-во|№/.test(c)?' class="r"':''}>${c}</th>`).join("");
+  const body=all.map((x,i)=>{
+    let td=`<td class="r">${i+1}</td><td>${esc(x.name)}${x.nQty>0&&isOverBuy(x)?" ⚠":""}</td><td>${esc(x.unit)}</td>`;
+    if(showSub)td+=`<td>${esc(x.sub)}</td>`; else if(multiBr)td+=`<td>${esc(x.branch)}</td>`;
+    td+=`<td>${esc(x.period)}</td>`;
+    if(showCat)td+=`<td>${catOf(x)}</td>`;
+    if(showInflow)td+=`<td class="r">${fmt0(x.nQty)}</td><td class="r">${fmt0(x.nSum)}</td><td class="r">${fmt0(x.inSum)}</td>`;
+    td+=`<td class="r">${fmt0(x.eQty)}</td><td class="r">${fmt(x.eSum)}</td>`;
+    return `<tr>${td}</tr>`;
+  }).join("");
+  const overNote=g.cat!=="bd"&&all.some(isOverBuy)
+    ? `<p class="rep-note">⚠ — позиция, по которой уже был остаток на начало периода, но её всё равно докупили без последующего расхода (потенциально избыточный закуп — причину нужно разобрать).</p>`:"";
+  document.getElementById("printArea").innerHTML=`
+    <div class="rep">
+      <div class="rep-head">
+        <div class="rep-org">Отдел госпитальной фармации</div>
+        <h1>${titles[g.cat]}</h1>
+        <div class="rep-meta">Филиал: <b>${esc(brTxt)}</b> · Уровень: <b>${esc(lvlTxt)}</b> · Тип: <b>${esc(tyTxt)}</b> · Период: <b>${esc(peTxt)}</b></div>
+        <div class="rep-date">Дата формирования: ${today}</div>
+      </div>
+      <div class="rep-sum">Всего позиций: <b>${all.length}</b> · Сумма замороженных средств: <b>${fmt(sum)} тг</b></div>
+      <table class="rep-tbl"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>
+      ${overNote}
+      <div class="rep-sign">
+        <div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+        <div class="rep-line">_______________________</div>
+        <div class="rep-cap">(подпись)</div>
+      </div>
+    </div>`;
+  document.body.classList.add("printing");
+  window.print();
+}
+window.addEventListener("afterprint",()=>document.body.classList.remove("printing"));
+
+/* ---------- ЗАЛЕЖАВШИЕСЯ ---------- */
+function stuckFromPeriods(pers){
+  if(pers.length<2)return[];
+  const perName={};
+  pers.forEach(p=>statsOf(p.items).bd.forEach(it=>{(perName[it.name]=perName[it.name]||[]).push(it)}));
+  return Object.entries(perName).filter(([n,a])=>a.length===pers.length)
+    .map(([n,a])=>({name:n,unit:a[0].unit,months:a.length,last:a[a.length-1]}))
+    .sort((x,y)=>y.last.eSum-x.last.eSum);
+}
+function stuckWindowKeys(win){
+  const allKeys=[...new Set(DB.map(d=>d.periodKey))].sort();
+  if(win==="last2")return new Set(allKeys.slice(-2));
+  if(win==="last3")return new Set(allKeys.slice(-3));
+  if(win&&win.indexOf("Q:")===0){const p=win.slice(2).split("-").map(Number);return new Set(qMonths(p[0],p[1]).filter(m=>allKeys.includes(m)));}
+  return new Set(allKeys);
+}
+function winLabel(win){
+  if(win==="last2")return "последние 2 месяца";
+  if(win==="last3")return "последние 3 месяца";
+  if(win&&win.indexOf("Q:")===0){const p=win.slice(2).split("-").map(Number);return qLabel(p[0],p[1]);}
+  return "все загруженные месяцы";
+}
+function renderStuck(){
+  const body=document.getElementById("stuckBody");
+  const lvl=document.getElementById("stuck-level").value;
+  syncLevel(lvl,"stuck-sub-wrap");
+  const win=document.getElementById("stuck-period").value;
+  const allow=stuckWindowKeys(win);
+  const br=document.getElementById("stuck-branch").value, suF=document.getElementById("stuck-sub").value, ty=document.getElementById("stuck-type").value;
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&allow.has(d.periodKey));
+  const brs=[...new Set(base.map(d=>d.branch))].sort();
+  let blocks="",any=false, grandCnt=0, grandSum=0, maxNper=0;
+  brs.forEach(b=>{
+    const bd=base.filter(d=>d.branch===b);
+    if(lvl==="branch"){
+      const pers=periodsOf(bd);
+      if(pers.length<2)return; any=true; maxNper=Math.max(maxNper,pers.length);
+      const items=stuckFromPeriods(pers);
+      grandCnt+=items.length; grandSum+=items.reduce((s,x)=>s+x.last.eSum,0);
+      blocks+=stuckBlock(b,"Филиал в целом","branch",pers.length,items);
+    }else{
+      const subs=[...new Set(bd.map(d=>d.sub))].filter(s=>suF==="__all"||s===suF);
+      subs.forEach(su=>{
+        const pers=periodsOf(bd.filter(d=>d.sub===su));
+        if(pers.length<2)return; any=true; maxNper=Math.max(maxNper,pers.length);
+        const items=stuckFromPeriods(pers);
+        grandCnt+=items.length; grandSum+=items.reduce((s,x)=>s+x.last.eSum,0);
+        blocks+=stuckBlock(b,su,subClass(su),pers.length,items);
+      });
+    }
+  });
+  if(!any){
+    body.innerHTML=`<div class="empty">В выбранном окне («${esc(winLabel(win))}») нет минимум 2 периодов для расчёта. Выберите другое окно или загрузите месяцы.</div>`;return;
+  }
+  const note=`<div class="note"><b>Краткий анализ.</b> Окно: <b>${esc(winLabel(win))}</b> (${maxNper} мес.). `+
+    `Всего залежавшихся позиций: <b>${grandCnt}</b> на сумму <b>${fmt0(grandSum)} тг</b> — это запас, не двигавшийся ни в одном месяце окна. `+
+    `<br><b>Вывод:</b> такие позиции — первоочередные кандидаты на перераспределение между подразделениями/филиалами, возврат поставщику или списание; дальнейший закуп по ним следует приостановить.</div>`;
+  body.innerHTML=blocks+note;
+}
+function stuckBlock(branch,subLabel,cls,nper,items){
+  const frozen=items.reduce((s,x)=>s+x.last.eSum,0);
+  const rows=items.length?items.map((x,i)=>`<tr><td class="num">${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td>
+    <td class="r num">${x.months}</td><td class="r num">${fmt0(x.last.eQty)}</td><td class="r num">${fmt(x.last.eSum)}</td></tr>`).join("")
+    :`<tr><td colspan="6" class="empty">Залежавшихся позиций нет</td></tr>`;
+  return `<div style="margin-bottom:22px">
+    <h3 style="margin:0 0 4px;color:var(--teal-d)">${esc(branch)} · <span class="pill ${cls}">${esc(subLabel)}</span></h3>
+    <p class="sub" style="margin:0 0 10px">${nper} периодов · залежавшихся ${items.length} на ${fmt0(frozen)} тг</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>№</th><th>Номенклатура</th><th>Ед.</th><th class="r">Мес.</th><th class="r">Кол-во</th><th class="r">Сумма, тг</th></tr>
+      ${rows}</table></div></div>`;
+}
+
+/* ---------- ПЕЧАТЬ: залежавшиеся ---------- */
+function stuckPrint(){
+  const lvl=document.getElementById("stuck-level").value;
+  const win=document.getElementById("stuck-period").value;
+  const allow=stuckWindowKeys(win);
+  const br=document.getElementById("stuck-branch").value, suF=document.getElementById("stuck-sub").value, ty=document.getElementById("stuck-type").value;
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&allow.has(d.periodKey));
+  const brs=[...new Set(base.map(d=>d.branch))].sort();
+  let blocks="",any=false,grandCnt=0,grandSum=0,maxNper=0;
+  const block=(branch,subLabel,nper,items)=>{
+    if(!items.length)return "";
+    const frozen=items.reduce((s,x)=>s+x.last.eSum,0);
+    const rows=items.map((x,i)=>`<tr><td class="r">${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td class="r">${x.months}</td><td class="r">${fmt0(x.last.eQty)}</td><td class="r">${fmt(x.last.eSum)}</td></tr>`).join("");
+    return `<h3 style="font-family:Arial;font-size:13px;margin:14px 0 4px">${esc(branch)} · ${esc(subLabel)} <span style="font-weight:400">(${nper} периодов · ${items.length} поз. · ${fmt0(frozen)} тг)</span></h3>
+      <table class="rep-tbl"><thead><tr><th class="r">№</th><th>Номенклатура</th><th>Ед.</th><th class="r">Мес. б/д</th><th class="r">Кол-во</th><th class="r">Сумма, тг</th></tr></thead><tbody>${rows}
+      <tr style="font-weight:700"><td colspan="5" style="text-align:right">Итого:</td><td class="r">${fmt(frozen)}</td></tr></tbody></table>`;
+  };
+  brs.forEach(b=>{
+    const bd=base.filter(d=>d.branch===b);
+    if(lvl==="branch"){
+      const pers=periodsOf(bd);if(pers.length<2)return;
+      const items=stuckFromPeriods(pers);if(!items.length)return;any=true;maxNper=Math.max(maxNper,pers.length);
+      grandCnt+=items.length;grandSum+=items.reduce((s,x)=>s+x.last.eSum,0);
+      blocks+=block(b,"Филиал в целом",pers.length,items);
+    }else{
+      const subs=[...new Set(bd.map(d=>d.sub))].filter(s=>suF==="__all"||s===suF)
+        .sort((a,b2)=>(a==="Аптека"?0:/развед/i.test(a)?1:/круглосут/i.test(a)?2:/дневн/i.test(a)?3:9)-(b2==="Аптека"?0:/развед/i.test(b2)?1:/круглосут/i.test(b2)?2:/дневн/i.test(b2)?3:9));
+      subs.forEach(su=>{
+        const pers=periodsOf(bd.filter(d=>d.sub===su));if(pers.length<2)return;
+        const items=stuckFromPeriods(pers);if(!items.length)return;any=true;maxNper=Math.max(maxNper,pers.length);
+        grandCnt+=items.length;grandSum+=items.reduce((s,x)=>s+x.last.eSum,0);
+        blocks+=block(b,su,pers.length,items);
+      });
+    }
+  });
+  if(!any){alert("Залежавшихся позиций нет по выбранным фильтрам — отчёт пуст.");return;}
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const lvlTxt=lvl==="branch"?"филиал в целом":(suF==="__all"?"по подразделениям":suF);
+  const brTxt=br==="__all"?"все филиалы":br;
+  document.getElementById("printArea").innerHTML=`<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Отчёт о залежавшихся позициях</h1>
+      <div class="rep-meta">Филиал: <b>${esc(brTxt)}</b> · Уровень: <b>${esc(lvlTxt)}</b> · Окно: <b>${esc(winLabel(win))}</b> (${maxNper} мес.)</div>
+      <div class="rep-date">Дата формирования: ${today}</div></div>
+    <div class="rep-sum">Залежавшихся позиций: <b>${grandCnt}</b> на сумму <b>${fmt(grandSum)} тг</b> — запас, не двигавшийся ни в одном месяце окна.</div>
+    ${blocks}
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+  document.body.classList.add("printing");window.print();
+}
+
+/* ---------- СОВПАДЕНИЯ ---------- */
+function matchCounts(bd,subs,mode,period){
+  // -> { name: {unit, subs:{ su: itemWithESum }} }
+  const counts={};
+  subs.forEach(su=>{
+    if(mode==="persist"){
+      stuckFromPeriods(periodsOf(bd.filter(d=>d.sub===su))).forEach(x=>{
+        counts[x.name]=counts[x.name]||{unit:x.unit,subs:{}};counts[x.name].subs[su]=x.last;
+      });
+    }else{
+      const sets=bd.filter(d=>d.sub===su&&d.periodLabel===period);
+      if(!sets.length)return;
+      statsOf(mergeItems(sets)).bd.forEach(it=>{
+        counts[it.name]=counts[it.name]||{unit:it.unit,subs:{}};counts[it.name].subs[su]=it;
+      });
+    }
+  });
+  return counts;
+}
+function renderMatch(){
+  const body=document.getElementById("matchBody");
+  const mode=document.getElementById("match-mode").value;
+  const period=document.getElementById("match-period").value;
+  document.getElementById("match-period-wrap").style.display=mode==="single"?"block":"none";
+  const br=document.getElementById("match-branch").value, ty=document.getElementById("match-type").value;
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  const brs=[...new Set(base.map(d=>d.branch))].sort();
+  let blocks="",any=false;
+  brs.forEach(b=>{
+    const bd=base.filter(d=>d.branch===b);
+    const subs=[...new Set(bd.map(d=>d.sub))].sort();
+    if(subs.length<2)return;
+    const counts=matchCounts(bd,subs,mode,period);
+    const inter=Object.entries(counts).filter(([n,o])=>Object.keys(o.subs).length>=2)
+      .map(([n,o])=>({name:n,unit:o.unit,subs:o.subs})).sort((a,b)=>
+        Object.values(b.subs).reduce((s,v)=>s+v.eSum,0)-Object.values(a.subs).reduce((s,v)=>s+v.eSum,0));
+    any=true;
+    const rows=inter.length?inter.map((x,i)=>{
+      const where=subs.filter(su=>x.subs[su]);
+      const sum=where.reduce((s,su)=>s+x.subs[su].eSum,0);
+      return `<tr><td class="num">${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td>
+        <td>${where.map(su=>`<span class="pill ${subClass(su)}">${esc(su)}</span>`).join(" ")}</td>
+        <td class="r num">${fmt(sum)}</td></tr>`;
+    }).join("")
+      :`<tr><td colspan="5" class="empty">Совпадений между подразделениями нет</td></tr>`;
+    const hdr=mode==="single"?`${esc(b)} · ${esc(period)}`:esc(b);
+    blocks+=`<div style="margin-bottom:22px"><h3 style="margin:0 0 8px;color:var(--teal-d)">${hdr}</h3>
+      <div class="tbl-wrap"><table>
+        <tr><th>№</th><th>Номенклатура</th><th>Ед.</th><th>Без движения в подразделениях</th><th class="r">Сумма всего, тг</th></tr>
+        ${rows}</table></div>
+      ${inter.length?`<div class="note">Сформирован пул из ${inter.length} позиций, лежащих без движения одновременно в нескольких подразделениях ${mode==="single"?"за "+esc(period):"во всех месяцах"} и дублирующихся между ними.</div>`:""}</div>`;
+  });
+  const emptyTxt=mode==="single"
+    ?"Нужны данные минимум по двум подразделениям одного филиала за выбранный период."
+    :"Нужны данные минимум по двум подразделениям одного филиала (≥2 периода в каждом).";
+  body.innerHTML=any?blocks:`<div class="empty">${emptyTxt}</div>`;
+}
+
+function emptyMsg(){return'<div class="empty">Нет данных по выбранным фильтрам.</div>'}
+
+/* ---------- ПЕЧАТЬ: совпадения ---------- */
+function matchPrint(){
+  const mode=document.getElementById("match-mode").value, period=document.getElementById("match-period").value;
+  const br=document.getElementById("match-branch").value, ty=document.getElementById("match-type").value;
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  const brs=[...new Set(base.map(d=>d.branch))].sort();
+  let any=false,blocks="";
+  brs.forEach(b=>{
+    const bd=base.filter(d=>d.branch===b);const subs=[...new Set(bd.map(d=>d.sub))].sort();
+    if(subs.length<2)return;
+    const counts=matchCounts(bd,subs,mode,period);
+    const inter=Object.entries(counts).filter(([n,o])=>Object.keys(o.subs).length>=2)
+      .map(([n,o])=>({name:n,unit:o.unit,subs:o.subs})).sort((a,b)=>
+        Object.values(b.subs).reduce((s,v)=>s+v.eSum,0)-Object.values(a.subs).reduce((s,v)=>s+v.eSum,0));
+    if(!inter.length)return;any=true;
+    const rows=inter.map((x,i)=>{const where=subs.filter(su=>x.subs[su]);const sum=where.reduce((s,su)=>s+x.subs[su].eSum,0);
+      return `<tr><td class="r">${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td>${where.join(", ")}</td><td class="r">${fmt(sum)}</td></tr>`}).join("");
+    blocks+=`<h3 style="font-family:Arial;font-size:13px;margin:14px 0 4px">${esc(b)}${mode==="single"?" · "+esc(period):""}</h3>
+      <table class="rep-tbl"><thead><tr><th class="r">№</th><th>Номенклатура</th><th>Ед.</th><th>Без движения в подразделениях</th><th class="r">Сумма всего, тг</th></tr></thead><tbody>${rows}</tbody></table>`;
+  });
+  if(!any){alert("Совпадений нет — отчёт пуст.");return}
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("printArea").innerHTML=`<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Отчёт о дублировании остатков между подразделениями</h1>
+      <div class="rep-meta">Филиал: <b>${esc(br==="__all"?"все филиалы":br)}</b> · Режим: <b>${mode==="single"?"за период "+esc(period):"устойчивые (во всех месяцах)"}</b></div>
+      <div class="rep-date">Дата формирования: ${today}</div></div>
+    ${blocks}
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+  document.body.classList.add("printing");window.print();
+}
+
+/* ---------- СРАВНЕНИЕ ФИЛИАЛОВ ---------- */
+function compareData(ty){
+  const data=DB.filter(d=>typeMatch(ty,d.type));
+  const perMap=new Map(data.map(d=>[d.periodKey,d.periodLabel]));
+  const periods=[...perMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const branches=[...new Set(data.map(d=>d.branch))].sort();
+  const rows=branches.map(b=>{
+    const bd=data.filter(d=>d.branch===b);
+    const total=[],ncPct=[],ncSum=[],bdSum=[],overSum=[];
+    periods.forEach(([pk])=>{
+      const sets=bd.filter(d=>d.periodKey===pk);
+      if(!sets.length){[total,ncPct,ncSum,bdSum,overSum].forEach(a=>a.push(null));return}
+      const merged=mergeItems(sets),st=statsOf(merged);
+      total.push(st.total);ncPct.push(st.ncPct);ncSum.push(st.ncSum);st.bdSum;
+      bdSum.push(st.bdSum);overSum.push(merged.filter(isOverBuy).reduce((s,x)=>s+x.eSum,0));
+    });
+    return {name:b,total,ncPct,ncSum,bdSum,overSum};
+  });
+  return {periods:periods.map(p=>p[1]),branches:rows};
+}
+function compareCharts(cd){
+  if(!cd.branches.length)return"";
+  const labels=cd.periods;
+  const multi=labels.length>=2;
+  const lastIdx=labels.length-1;
+  const m=v=>v>=1e6?(v/1e6).toFixed(1)+"М":v>=1e3?Math.round(v/1e3)+"к":Math.round(v);
+  const pf=v=>v.toFixed(0)+"%";
+  const brLabels=cd.branches.map(b=>b.name);
+  const brColors=cd.branches.map((b,i)=>PALETTE[i%PALETTE.length]);
+  let totalChart,pctChart;
+  if(multi){
+    // несколько месяцев → линии динамики, серия на филиал
+    totalChart=svgLine({labels,series:cd.branches.map((b,i)=>({name:b.name,color:brColors[i],values:b.total})),yFmt:m});
+    pctChart=svgLine({labels,series:cd.branches.map((b,i)=>({name:b.name,color:brColors[i],values:b.ncPct})),yFmt:pf});
+  }else{
+    // один месяц → столбцы по филиалам (наглядно)
+    totalChart=svgBar({labels:brLabels,barColors:brColors,series:[{name:"Остаток, тг",color:PALETTE[0],values:cd.branches.map(b=>b.total[0]||0)}],yFmt:m});
+    pctChart=svgBar({labels:brLabels,barColors:brColors,series:[{name:"Доля без расхода, %",color:PALETTE[2],values:cd.branches.map(b=>b.ncPct[0]||0)}],yFmt:pf});
+  }
+  const barSeries=[
+    {name:"Без движения",color:PALETTE[0],values:cd.branches.map(b=>b.bdSum[lastIdx]||0)},
+    {name:"Изб. закуп",color:PALETTE[1],values:cd.branches.map(b=>(b.overSum[lastIdx]||0))}
+  ];
+  return `
+    <h4 style="margin:18px 0 4px;color:var(--teal-d)">Остаток по филиалам, тг${multi?"":" — "+esc(labels[0]||"")}</h4>${totalChart}
+    <h4 style="margin:18px 0 4px;color:var(--teal-d)">Доля без расхода, %${multi?"":" — "+esc(labels[0]||"")}</h4>${pctChart}
+    <h4 style="margin:18px 0 4px;color:var(--teal-d)">Замороженная сумма за «${esc(labels[lastIdx]||"")}», тг</h4>${svgBar({labels:cd.branches.map(b=>b.name),series:barSeries,yFmt:m})}`;
+}
+function compareTable(cd){
+  if(!cd.branches.length)return emptyMsg();
+  let head=`<tr><th>Филиал</th>`+cd.periods.map(p=>`<th class="r" colspan="2">${esc(p)}</th>`).join("")+`</tr>`+
+    `<tr><th></th>`+cd.periods.map(()=>`<th class="r">Остаток</th><th class="r">% б/расх.</th>`).join("")+`</tr>`;
+  let rows=cd.branches.map(b=>`<tr><td><b>${esc(b.name)}</b></td>`+
+    b.total.map((t,i)=>`<td class="r num">${t==null?"—":fmt0(t)}</td><td class="r num">${b.ncPct[i]==null?"—":pct(b.ncPct[i])}</td>`).join("")+`</tr>`).join("");
+  return `<div class="tbl-wrap"><table>${head}${rows}</table></div>`;
+}
+function compareNote(cd){
+  if(!cd.branches.length)return"";
+  const multi=cd.periods.length>=2;
+  const rows=cd.branches.map(b=>{
+    const vals=b.ncPct.map((v,i)=>({v,i})).filter(o=>o.v!=null);
+    if(!vals.length)return null;
+    const li=vals[vals.length-1].i, firstP=vals[0].v, lastP=vals[vals.length-1].v;
+    const total=b.total[li]||0, over=b.overSum[li]||0;
+    return {name:b.name,lastPct:lastP,firstPct:firstP,d:lastP-firstP,total,overPct:total?over/total*100:0,ncSum:b.ncSum[li]||0};
+  }).filter(Boolean);
+  if(!rows.length)return"";
+  const byEff=[...rows].sort((a,b)=>a.lastPct-b.lastPct);
+  const best=byEff[0], worst=byEff[byEff.length-1];
+  const pp=v=>(v>0?"+":"")+v.toFixed(1).replace(".",",");
+  let t=`<b>Сравнительный анализ филиалов.</b> `;
+  if(rows.length>=2){
+    t+=`По доле без расхода (к собственному остатку) эффективнее всех работает «${esc(best.name)}» — ${pct(best.lastPct)}; наибольший объём неиспользуемых остатков относительно своего запаса у «${esc(worst.name)}» — ${pct(worst.lastPct)}. `+
+       `Рейтинг (от лучшего к худшему): ${byEff.map((r,i)=>`${i+1}. ${esc(r.name)} — ${pct(r.lastPct)}`).join("; ")}.`;
+  }else{
+    t+=`Загружен один филиал «${esc(best.name)}» — сравнивать пока не с чем (доля без расхода ${pct(best.lastPct)}). Добавьте данные других филиалов.`;
+  }
+  if(multi){
+    t+=`<br><b>Тенденции (доля без расхода за ${cd.periods.length} мес.):</b> `+
+      byEff.map(r=>{const dir=r.d>0.1?`рост на ${pp(r.d)} п.п. — ухудшение`:r.d<-0.1?`снижение на ${pp(r.d)} п.п. — улучшение`:`без существенных изменений`;
+        return `«${esc(r.name)}» ${pct(r.firstPct)} → ${pct(r.lastPct)} (${dir})`;}).join("; ")+`.`;
+  }
+  const avgPct=rows.reduce((s,r)=>s+r.lastPct,0)/rows.length;
+  const avgOver=rows.reduce((s,r)=>s+r.overPct,0)/rows.length;
+  const risks=[];
+  rows.forEach(r=>{const f=[];
+    if(multi&&r.d>0.1)f.push("растёт доля неиспользуемых остатков");
+    if(rows.length>=2&&r.lastPct>avgPct+0.05)f.push("доля без расхода выше средней по сети");
+    if(rows.length>=2&&r.overPct>avgOver+0.05&&r.overPct>=1)f.push(`повышенная доля закупа без расхода (${pct(r.overPct)})`);
+    if(f.length)risks.push(`«${esc(r.name)}» — ${f.join("; ")}`);});
+  if(risks.length)t+=`<br><b>Риски:</b> ${risks.join(". ")}.`;
+  if(rows.length>=2){
+    const wors=rows.filter(r=>multi&&r.d>0.1).map(r=>"«"+esc(r.name)+"»");
+    t+=`<br><b>Вывод:</b> ориентир для остальных — «${esc(best.name)}». `+
+      (wors.length?`Особое внимание — ${wors.join(", ")}: динамика ухудшается, требуется разбор залежей и корректировка закупа.`:`Филиалов с резким ухудшением нет; общий акцент — снижение доли без расхода и контроль дисциплины закупа.`);
+  }
+  return `<div class="note">${t}</div>`;
+}
+function renderCompare(){
+  const ty=document.getElementById("compare-type").value;
+  const cd=compareData(ty);
+  const body=document.getElementById("compareBody");
+  if(!cd.branches.length){body.innerHTML=emptyMsg();return}
+  body.innerHTML=compareNote(cd)+compareTable(cd)+compareCharts(cd);
+}
+function comparePrint(){
+  const ty=document.getElementById("compare-type").value;
+  const cd=compareData(ty);
+  if(!cd.branches.length){alert("Нет данных для сравнения.");return}
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("printArea").innerHTML=`<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Сравнительный анализ филиалов</h1>
+      <div class="rep-meta">Охват: <b>${cd.branches.length} филиал(ов)</b>, периоды: <b>${esc(cd.periods.join(", "))}</b></div>
+      <div class="rep-date">Дата формирования: ${today}</div></div>
+    ${compareNote(cd)}
+    ${compareTable(cd).replace('tbl-wrap','rep-tblwrap')}
+    ${compareCharts(cd)}
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+  document.body.classList.add("printing");window.print();
+}
+
+/* ---------- ИТОГОВЫЙ ОТЧЁТ (текст + диаграмма) ---------- */
+function reportWindow(sel){
+  const allKeys=[...new Set(DB.map(d=>d.periodKey))].sort();
+  const labByKey=new Map(DB.map(d=>[d.periodKey,d.periodLabel]));
+  if(!sel||sel==="all"){
+    const lab=allKeys.length>1?`весь период: ${labByKey.get(allKeys[0])} – ${labByKey.get(allKeys[allKeys.length-1])}`:(labByKey.get(allKeys[0])||"");
+    return {keys:allKeys,label:lab};
+  }
+  if(sel.indexOf("Q:")===0){const p=sel.slice(2).split("-").map(Number);const ks=qMonths(p[0],p[1]).filter(k=>allKeys.includes(k));return {keys:ks,label:qLabel(p[0],p[1])};}
+  const e=[...labByKey.entries()].find(([k,l])=>l===sel);
+  return {keys:e?[e[0]]:[],label:sel};
+}
+function reportData(br,ty,sub,sel){
+  sub=sub||"__all";
+  const win=reportWindow(sel);
+  const winKeys=new Set(win.keys);
+  const data=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&(sub==="__all"||d.sub===sub)&&winKeys.has(d.periodKey));
+  const subRows=[];
+  [...new Set(data.map(d=>d.branch+"||"+d.sub))].forEach(key=>{
+    const i=key.indexOf("||"),b=key.slice(0,i),su=key.slice(i+2);
+    const sd=data.filter(d=>d.branch===b&&d.sub===su);
+    const items=win.keys.length>1?mergeOverTime(sd):(sd[0]?sd[0].items:[]);
+    const st=statsOf(items);
+    subRows.push({branch:b,sub:su,period:win.label,total:st.total,ncSum:st.ncSum,ncCnt:st.ncCnt,
+      bdCnt:st.bd.length,overCnt:items.filter(isOverBuy).length,
+      overSum:items.filter(isOverBuy).reduce((s,x)=>s+x.eSum,0),
+      nc:st.nc.map(it=>({...it,branch:b,sub:su}))});
+  });
+  const labByKey=new Map(DB.map(d=>[d.periodKey,d.periodLabel]));
+  const wkeys=[...win.keys].sort();
+  const cdBranches=[...new Set(data.map(d=>d.branch))].sort().map(b=>{
+    const bd=data.filter(d=>d.branch===b);
+    const total=[],ncPct=[],ncSum=[],bdSum=[],overSum=[];
+    wkeys.forEach(pk=>{const sets=bd.filter(d=>d.periodKey===pk);
+      if(!sets.length){[total,ncPct,ncSum,bdSum,overSum].forEach(a=>a.push(null));return;}
+      const st=locStatsFromRecs(sets);
+      total.push(st.total);ncPct.push(st.ncPct);ncSum.push(st.ncSum);bdSum.push(st.bdSum);
+      overSum.push(st.overSum);});
+    return {name:b,total,ncPct,ncSum,bdSum,overSum};
+  });
+  const cd={periods:wkeys.map(k=>labByKey.get(k)||k),branches:cdBranches};
+  const writeoff={};
+  if(sub==="__all"||sub==="Аптека"){
+    ACTS.forEach(a=>{if((br==="__all"||a.branch===br)&&winKeys.has(a.periodKey))writeoff[a.branch]=(writeoff[a.branch]||0)+a.total;});
+  }
+  return {win,data,subRows,cd,writeoff,ty,allBranches:[...new Set(data.map(d=>d.branch))],subsUsed:[...new Set(data.map(d=>d.sub))],sub};
+}
+function renderReport(){
+  const br=document.getElementById("report-branch").value, ty=document.getElementById("report-type").value;
+  const sub=document.getElementById("report-sub").value, sel=document.getElementById("report-period").value;
+  const body=document.getElementById("reportBody");
+  const rd=reportData(br,ty,sub,sel);
+  if(!rd.data.length){body.innerHTML=emptyMsg();return}
+  body.innerHTML=buildReportHTML(rd,br,false);
+}
+function reportHistory(br,ty,sub,latestKey){
+  const recs=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&(sub==="__all"||d.sub===sub)&&d.periodKey<=latestKey);
+  const keys=[...new Set(recs.map(d=>d.periodKey))].sort();
+  const byKey={};keys.forEach(k=>byKey[k]={});
+  recs.forEach(d=>d.items.forEach(it=>{const pk=d.branch+"|"+d.sub+"|"+it.name,m=byKey[d.periodKey];
+    if(!m[pk])m[pk]={branch:d.branch,sub:d.sub,name:it.name,unit:it.unit,inQty:0,outQty:0,eQty:0,eSum:0};
+    m[pk].inQty+=it.inQty||0;m[pk].outQty+=it.outQty||0;m[pk].eQty+=it.eQty||0;m[pk].eSum+=it.eSum||0;}));
+  return {keys,byKey};
+}
+// сколько месяцев подряд (до отчётного) позиция без расхода
+function noOutStreaks(br,ty,sub,latestKey){
+  const h=reportHistory(br,ty,sub,latestKey),keys=h.keys,byKey=h.byKey;
+  if(!byKey[latestKey])return [];
+  const last=byKey[latestKey],res=[];
+  Object.keys(last).forEach(pk=>{const cur=last[pk];
+    if(!(cur.outQty===0&&cur.eQty>0))return;
+    let streak=0;for(let i=keys.length-1;i>=0;i--){const m=byKey[keys[i]][pk];if(m&&m.outQty===0&&m.eQty>0)streak++;else break;}
+    res.push({...cur,months:streak});});
+  return res;
+}
+// позиции без расхода ≥2 месяцев подряд (замечания прошлых периодов, меры не приняты)
+function unresolvedItems(br,ty,sub,latestKey){
+  const {keys,byKey}=reportHistory(br,ty,sub,latestKey);
+  if(keys.length<2||!byKey[latestKey])return [];
+  const last=byKey[latestKey],res=[];
+  Object.keys(last).forEach(pk=>{const cur=last[pk];
+    if(!(cur.outQty===0&&cur.eQty>0))return;
+    let streak=0;for(let i=keys.length-1;i>=0;i--){const m=byKey[keys[i]][pk];if(m&&m.outQty===0&&m.eQty>0)streak++;else break;}
+    if(streak>=2)res.push({...cur,months:streak});});
+  return res.sort((a,b)=>b.months-a.months||b.eSum-a.eSum);
+}
+// эффективность к предыдущему месяцу, по филиалам
+function momByBranch(br,ty,sub,latestKey){
+  const recs=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&(sub==="__all"||d.sub===sub)&&d.periodKey<=latestKey);
+  const before=[...new Set(recs.map(d=>d.periodKey))].sort().filter(k=>k<latestKey);
+  const prevKey=before.length?before[before.length-1]:null;
+  const labByKey=new Map(DB.map(d=>[d.periodKey,d.periodLabel]));
+  const brs=[...new Set(recs.map(d=>d.branch))].sort();
+  const at=(b,k)=>{const sets=recs.filter(d=>d.branch===b&&d.periodKey===k);if(!sets.length)return null;const st=locStatsFromRecs(sets);return {ncPct:st.ncPct,ncSum:st.ncSum};};
+  return {prevKey,prevLabel:prevKey?labByKey.get(prevKey):null,rows:brs.map(b=>({name:b,cur:at(b,latestKey),prev:prevKey?at(b,prevKey):null}))};
+}
+function buildReportHTML(rd,br,forPrint){
+  const subRows=rd.subRows;
+  const total=subRows.reduce((s,x)=>s+x.total,0);
+  const ncSum=subRows.reduce((s,x)=>s+x.ncSum,0);
+  const ncCnt=subRows.reduce((s,x)=>s+x.ncCnt,0);
+  const overSum=subRows.reduce((s,x)=>s+x.overSum,0);
+  const overCnt=subRows.reduce((s,x)=>s+x.overCnt,0);
+  const sharePct=total?ncSum/total*100:0;
+  // порядок подразделений для сводки по категориям
+  const subRank=s=>s==="Аптека"?0:/развед/i.test(s)?1:/круглосут/i.test(s)?2:/дневн/i.test(s)?3:9;
+  // динамика (по выбранному окну): доля без расхода по месяцам
+  const cd=rd.cd;
+  const hasDyn=cd.periods.length>=2&&cd.branches.length;
+  let dynTxt="";
+  if(hasDyn){
+    cd.branches.forEach(b=>{
+      const seq=b.ncPct.filter(v=>v!=null);
+      if(seq.length>=2){const f=seq[0],l=seq[seq.length-1];
+        const dir=l<f?"снижается":l>f?"растёт":"не меняется";
+        dynTxt+=`По филиалу «${b.name}» доля без расхода ${dir}: ${b.ncPct.filter(v=>v!=null).map(pct).join(" → ")}. `;}
+    });
+  }
+  const moneyFmt=v=>v>=1e6?(v/1e6).toFixed(1)+"М":v>=1e3?Math.round(v/1e3)+"к":Math.round(v);
+  // сводим заморозку по филиалам (для наглядной диаграммы при одном периоде)
+  const byBranchNc={};subRows.forEach(x=>{byBranchNc[x.branch]=(byBranchNc[x.branch]||0)+x.ncSum});
+  const brNames=Object.keys(byBranchNc);
+  const brColors=brNames.map((_,i)=>PALETTE[i%PALETTE.length]);
+  const chart=hasDyn?svgLine({labels:cd.periods,series:cd.branches.map((b,i)=>({name:b.name,color:PALETTE[i%PALETTE.length],values:b.ncPct})),yFmt:v=>v.toFixed(0)+"%"})
+    :svgBar({labels:brNames,barColors:brColors,legendItems:brNames.map((b,i)=>({name:b,color:brColors[i]})),series:[{name:"Заморожено без расхода, тг",color:PALETTE[1],values:brNames.map(b=>byBranchNc[b])}],yFmt:moneyFmt});
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const brTxt=br==="__all"?"все филиалы":br;
+  // блок подразделений (с долей без расхода к остатку подразделения)
+  const subTable=`<table class="rep-tbl"><thead><tr><th>Филиал</th><th>Подразделение</th><th>Период</th>
+    <th class="r">Остаток, тг</th><th class="r">Без расхода, тг</th><th class="r">Доля б/расх.</th><th class="r">Поз. б/расх.</th><th class="r">Изб. закуп</th></tr></thead><tbody>`+
+    subRows.map(x=>{const dp=x.total?x.ncSum/x.total*100:0;const hi=dp>=15;
+      return `<tr><td>${esc(x.branch)}</td><td>${esc(x.sub)}</td><td>${esc(x.period)}</td>
+      <td class="r">${fmt0(x.total)}</td><td class="r">${fmt0(x.ncSum)}</td><td class="r"${hi?' style="color:#b91c1c;font-weight:700"':''}>${pct(dp)}</td><td class="r">${x.ncCnt}</td>
+      <td class="r">${x.overCnt} / ${fmt0(x.overSum)} тг</td></tr>`;}).join("")+`</tbody></table>`;
+  // сводка по категориям (без перечня позиций), с промежуточными итогами
+  const brsCat=[...new Set(subRows.map(x=>x.branch))].sort();
+  let catBody="";
+  brsCat.forEach(b=>{
+    const rowsB=subRows.filter(x=>x.branch===b).sort((a,c)=>subRank(a.sub)-subRank(c.sub)||a.sub.localeCompare(c.sub));
+    let bCnt=0,bSum=0;
+    rowsB.forEach(x=>{
+      const bdC=x.ncCnt-x.overCnt, bdS=x.ncSum-x.overSum;
+      let first=true;const line=(cat,c,s)=>{const r=`<tr><td>${first?esc(b):""}</td><td>${esc(x.sub)}</td><td>${cat}</td><td class="r">${c}</td><td class="r">${fmt0(s)}</td></tr>`;first=false;return r;};
+      let block="";
+      if(bdC>0)block+=line("Без движения",bdC,bdS);
+      if(x.overCnt>0)block+=line("Закуп без расхода",x.overCnt,x.overSum);
+      if(!block)return;
+      block+=`<tr style="background:#eee"><td></td><td colspan="2" style="text-align:right">Итого по «${esc(x.sub)}»:</td><td class="r">${x.ncCnt}</td><td class="r">${fmt0(x.ncSum)}</td></tr>`;
+      catBody+=block;bCnt+=x.ncCnt;bSum+=x.ncSum;
+    });
+    if(brsCat.length>1&&bCnt)catBody+=`<tr style="background:#ddd;font-weight:700"><td colspan="3" style="text-align:right">Итого по филиалу «${esc(b)}»:</td><td class="r">${bCnt}</td><td class="r">${fmt0(bSum)}</td></tr>`;
+  });
+  const catBreak=catBody?`<table class="rep-tbl"><thead><tr><th>Филиал</th><th>Подразделение</th><th>Категория</th><th class="r">Позиций</th><th class="r">Сумма, тг</th></tr></thead><tbody>${catBody}<tr style="background:#ccc;font-weight:700"><td colspan="3" style="text-align:right">Всего без расхода:</td><td class="r">${ncCnt}</td><td class="r">${fmt0(ncSum)}</td></tr></tbody></table>`:"";
+  const concl=`Из общего остатка <b>${fmt0(total)} тг</b> без расхода числится <b>${fmt0(ncSum)} тг</b> (<b>${pct(sharePct)}</b>) в <b>${ncCnt}</b> позициях. `+
+    (overCnt?`Из них <b>${overCnt}</b> позиций на <b>${fmt0(overSum)} тг</b> — закуп без последующего расхода (потенциально избыточный закуп — причину необходимо разобрать: изменение потребности, страховой запас, отмена лечения и т. п.). `:"")+
+    (dynTxt?dynTxt:"");
+  // ----- сравнительная оценка филиалов (пропорционально остатку) -----
+  const writeoff=rd.writeoff;
+  const brAgg={};
+  subRows.forEach(x=>{const a=brAgg[x.branch]=brAgg[x.branch]||{total:0,ncSum:0,overSum:0,ncCnt:0,overCnt:0};
+    a.total+=x.total;a.ncSum+=x.ncSum;a.overSum+=x.overSum;a.ncCnt+=x.ncCnt;a.overCnt+=x.overCnt;});
+  const brList=Object.entries(brAgg).map(([name,a])=>({name,...a,
+    spent:writeoff[name]||0,
+    ncPct:a.total?a.ncSum/a.total*100:0, overPct:a.total?a.overSum/a.total*100:0,
+    spentPct:a.total?(writeoff[name]||0)/a.total*100:0}))
+    .sort((a,b)=>a.ncPct-b.ncPct);
+  const anyWriteoff=Object.keys(writeoff).length>0;
+  const cmpTable=`<table class="rep-tbl"><thead><tr><th class="r">Место</th><th>Филиал</th><th class="r">Остаток, тг</th>
+    <th class="r">Без расхода, тг</th><th class="r">Доля без расхода</th><th class="r">Изб. закуп, тг</th><th class="r">Доля изб. закупа</th>${anyWriteoff?`<th class="r">Списано, тг</th><th class="r">Доля списания</th>`:""}</tr></thead><tbody>`+
+    brList.map((b,i)=>`<tr><td class="r"><b>${i+1}</b></td><td>${esc(b.name)}</td><td class="r">${fmt0(b.total)}</td>
+      <td class="r">${fmt0(b.ncSum)}</td><td class="r"><b>${pct(b.ncPct)}</b></td>
+      <td class="r">${fmt0(b.overSum)}</td><td class="r">${pct(b.overPct)}</td>${anyWriteoff?`<td class="r">${fmt0(b.spent)}</td><td class="r">${pct(b.spentPct)}</td>`:""}</tr>`).join("")+`</tbody></table>`;
+  let cmpTxt="";
+  if(brList.length>=2){
+    const best=brList[0], worst=brList[brList.length-1];
+    const overWorst=[...brList].sort((a,b)=>b.overPct-a.overPct)[0];
+    const rating=brList.map((b,i)=>`${i+1}. ${esc(b.name)} — ${pct(b.ncPct)}`).join("; ");
+    cmpTxt=`<b>Рейтинг эффективности (по доле без расхода, от лучшего к худшему):</b> ${rating}.<br>`+
+      `Наиболее эффективно запас используется в филиале «${esc(best.name)}» (наименьшая доля без расхода — ${pct(best.ncPct)}); наибольшая доля неиспользуемых остатков — в «${esc(worst.name)}» (${pct(worst.ncPct)}). Отдельно по дисциплине закупа: наибольшая доля закупа без расхода — в «${esc(overWorst.name)}» (${pct(overWorst.overPct)} к остатку).`;
+  }else if(brList.length===1){
+    cmpTxt=`Доля без расхода по филиалу «${esc(brList[0].name)}» — ${pct(brList[0].ncPct)} к остатку; закуп без расхода — ${pct(brList[0].overPct)}.`;
+  }
+  // ----- эффективность к предыдущему месяцу и непринятые меры -----
+  const latestKey=[...rd.win.keys].sort().pop();
+  const mom=momByBranch(br,rd.ty,rd.sub,latestKey);
+  let effTxt="";
+  if(mom.prevKey){
+    effTxt=mom.rows.filter(r=>r.cur&&r.prev).map(r=>{
+      const dPct=r.cur.ncPct-r.prev.ncPct,dSum=r.cur.ncSum-r.prev.ncSum;
+      const word=Math.abs(dPct)<0.05?"без изменений":(dPct<0?"улучшение":"ухудшение");
+      return `«${esc(r.name)}»: доля без расхода ${pct(r.prev.ncPct)} → ${pct(r.cur.ncPct)} (${word}${Math.abs(dPct)>=0.05?` на ${Math.abs(dPct).toFixed(1)} п.п.`:""}); заморожено ${fmt0(r.prev.ncSum)} → ${fmt0(r.cur.ncSum)} тг (${dSum>0?"+":""}${fmt0(dSum)}).`;
+    }).join("<br>");
+  }
+  const effBlock=effTxt?`<h3 style="font-family:Georgia;margin:16px 0 6px">Эффективность за месяц (к «${esc(mom.prevLabel)}»)</h3><p style="font-size:13px;margin:0">${effTxt}</p>`:"";
+  const unresolved=unresolvedItems(br,rd.ty,rd.sub,latestKey);
+  const unresolvedSum=unresolved.reduce((s,x)=>s+x.eSum,0);
+  const multiBrU=[...new Set(unresolved.map(x=>x.branch))].length>1;
+  const topUnres=[...unresolved].sort((a,b)=>b.eSum-a.eSum).slice(0,10);
+  const unrRows=topUnres.map((x,i)=>`<tr><td class="r">${i+1}</td><td>${esc(x.name)}</td>${multiBrU?`<td>${esc(x.branch)}</td>`:""}<td>${esc(x.sub)}</td><td class="r">${x.months} мес</td><td class="r">${fmt0(x.eQty)}</td><td class="r">${fmt(x.eSum)}</td></tr>`).join("");
+  const unresolvedBlock=unresolved.length?`<h3 style="font-family:Georgia;margin:16px 0 6px">Позиции без расхода ≥ 2 месяцев</h3>`+
+    `<p style="font-size:13px;margin:0 0 8px"><b>${unresolved.length}</b> позиций на <b>${fmt0(unresolvedSum)} тг</b> сохраняются без расхода два и более месяца и требуют оценки причин и принятия/контроля мероприятий (страховой запас, ожидание пациента, перераспределение и т. п.).</p>`+
+    `<p style="font-size:12px;margin:0 0 4px;color:#555">Крупнейшие по сумме (ТОП-${topUnres.length}${unresolved.length>topUnres.length?` из ${unresolved.length}`:""}); полная разбивка — в блоке «Без движения по длительности»:</p>`+
+    `<table class="rep-tbl"><thead><tr><th class="r">№</th><th>Номенклатура</th>${multiBrU?"<th>Филиал</th>":""}<th>Подразд.</th><th class="r">Мес. без расхода</th><th class="r">Остаток, кол-во</th><th class="r">Сумма, тг</th></tr></thead><tbody>${unrRows}</tbody></table>`:"";
+  // ----- без движения по длительности (сколько месяцев подряд без расхода) -----
+  const streaks=noOutStreaks(br,rd.ty,rd.sub,latestKey);
+  const durDefs=[["до 1 мес",s=>s<=1],["2–3 мес",s=>s>=2&&s<=3],["4–6 мес",s=>s>=4&&s<=6],["7–12 мес",s=>s>=7&&s<=12],["более 12 мес",s=>s>12]];
+  const durTotal=streaks.reduce((s,x)=>s+x.eSum,0);
+  const durTable=streaks.length?`<table class="rep-tbl"><thead><tr><th>Срок без расхода</th><th class="r">Позиций</th><th class="r">Сумма, тг</th><th class="r">Доля суммы</th></tr></thead><tbody>`+
+    durDefs.map(d=>{const g=streaks.filter(x=>d[1](x.months));if(!g.length)return "";const su=g.reduce((s,x)=>s+x.eSum,0);return `<tr><td>${d[0]}</td><td class="r">${g.length}</td><td class="r">${fmt0(su)}</td><td class="r">${pct(durTotal?su/durTotal*100:0)}</td></tr>`;}).join("")+
+    `<tr style="font-weight:700;background:#eee"><td>Итого</td><td class="r">${streaks.length}</td><td class="r">${fmt0(durTotal)}</td><td class="r">100%</td></tr></tbody></table>`:"";
+  // ----- сроки годности + риск списания (если загружены) -----
+  const expItems=expEnrich(expLatest(br, rd.sub));
+  const movC=x=>x.moved==null?"начало учёта":x.moved>0?"расходуется":x.moved<0?"поступление":"без движения";
+  const rateOf=x=>(x.moved!=null&&x.moved>0)?x.moved:0;                 // скорость расхода, ед./мес (по прошлому месяцу)
+  const atRisk=x=>{const r=rateOf(x);const use=(x.months!=null&&x.months>0)?r*x.months:0;const q=Math.max(0,x.qty-use);return x.qty>0?q/x.qty*x.sum:0;};
+  const riskOf=x=>{const r=rateOf(x);
+    if(x.months==null)return null;
+    if(x.months<0)return {lvl:"критический",em:"🔴",o:0};
+    if(x.baseline||x.isNew)return {lvl:"наблюдение",em:"⚪",o:4};
+    if(x.months<=3&&r<=0)return {lvl:"критический",em:"🔴",o:0};
+    if(x.months<=6&&r<=0)return {lvl:"высокий",em:"🟠",o:1};
+    if(x.months<=3&&r>0)return {lvl:"средний",em:"🟡",o:2};
+    return {lvl:"низкий",em:"🟢",o:3};};
+  const decisionOf=lvl=>lvl==="критический"?"срочно: перераспределение/возврат, согласование потребности":lvl==="высокий"?"перераспределение / согласование потребности":lvl==="средний"?"контроль скорости расхода":"наблюдение";
+  const riskItems=expItems.filter(x=>x.months!=null&&x.months<=6).map(x=>({...x,risk:riskOf(x),arSum:atRisk(x)}));
+  const riskSum=riskItems.reduce((s,x)=>s+x.arSum,0);
+  const soon=expItems.filter(x=>x.months!=null&&x.months<=3).reduce((s,x)=>s+x.sum,0);
+  const exp0=expItems.filter(x=>x.months!=null&&x.months<0).reduce((s,x)=>s+x.sum,0);
+  const near6Sum=riskItems.reduce((s,x)=>s+x.sum,0);
+  const multiBrE=[...new Set(expItems.map(x=>x.branch))].length>1;
+  const topRisk=[...riskItems].sort((a,b)=>b.arSum-a.arSum||(a.risk?a.risk.o:9)-(b.risk?b.risk.o:9)||b.sum-a.sum).slice(0,10);
+  const topRiskTable=topRisk.length?`<table class="rep-tbl"><thead><tr><th class="r">№</th><th>Номенклатура</th>${multiBrE?"<th>Филиал</th>":""}<th>Подразд.</th><th class="r">Остаток, тг</th><th class="r">Срок</th><th>Движение</th><th class="r">Прогноз к списанию, тг</th><th>Риск</th><th>Решение</th></tr></thead><tbody>`+
+    topRisk.map((x,i)=>`<tr><td class="r">${i+1}</td><td>${esc(x.name)}</td>${multiBrE?`<td>${esc(x.branch)}</td>`:""}<td>${esc(x.sub)}</td><td class="r">${fmt0(x.sum)}</td><td class="r">${x.months<0?"просрочен":x.months+" мес"}</td><td>${movC(x)}</td><td class="r">${fmt0(x.arSum)}</td><td>${x.risk?x.risk.em+" "+x.risk.lvl:"—"}</td><td style="font-size:11px">${x.risk?decisionOf(x.risk.lvl):""}</td></tr>`).join("")+`</tbody></table>`:"";
+  let expBlock="";
+  if(expItems.length){
+    const brs=[...new Set(expItems.map(x=>x.branch))].sort();
+    const snaps=[...new Set(expItems.map(x=>x.snapKey))].sort();
+    const sumBH={};brs.forEach(b=>{sumBH[b]={};EXPHOR.forEach(h=>sumBH[b][h]=0);});
+    expItems.forEach(x=>{sumBH[x.branch][expBucket(x.months)]+=x.sum;});
+    const expHead=`<tr><th>Филиал</th>`+EXPHOR.map(h=>`<th class="r">${h}</th>`).join("")+`<th class="r">Всего</th></tr>`;
+    const expRows=brs.map(b=>{const tot=EXPHOR.reduce((s,h)=>s+sumBH[b][h],0);
+      return `<tr><td>${esc(b)}</td>`+EXPHOR.map(h=>`<td class="r">${sumBH[b][h]?fmt0(sumBH[b][h]):"—"}</td>`).join("")+`<td class="r">${fmt0(tot)}</td></tr>`;}).join("");
+    expBlock=`<h3 style="font-family:Georgia;margin:16px 0 6px">Сроки годности и риск списания (на ${esc(snaps.map(s=>{const p=s.split("-");return MONTHS[+p[1]-1]+" "+p[0];}).join(", "))})</h3>`+
+      `<p style="font-size:13px;margin:0 0 8px">Истекает ≤3 мес — <b>${fmt0(soon)} тг</b>; ≤6 мес — <b>${fmt0(near6Sum)} тг</b> в ${riskItems.length} позициях${exp0>0?`; уже просрочено — <b>${fmt0(exp0)} тг</b>`:""}. Прогнозируемая сумма под риском списания (короткий срок + недостаточная скорость расхода) — <b>${fmt0(riskSum)} тг</b>.</p>`+
+      `<table class="rep-tbl"><thead>${expHead}</thead><tbody>${expRows}</tbody></table>`+
+      (topRisk.length?`<p style="font-size:12px;margin:10px 0 4px;color:#555">Позиции высокого риска (ТОП-${topRisk.length}, по прогнозируемой потере):</p>${topRiskTable}`:"");
+  }
+  // ----- ключевая оценка месяца (диагноз для первой страницы) -----
+  const scopeStatsAt=k=>{const sets=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(rd.ty,d.type)&&(rd.sub==="__all"||d.sub===rd.sub)&&d.periodKey===k);if(!sets.length)return null;const st=locStatsFromRecs(sets);return {ncPct:st.ncPct};};
+  const curO=scopeStatsAt(latestKey), prevO=mom.prevKey?scopeStatsAt(mom.prevKey):null;
+  let trendTxt="";
+  if(curO&&prevO){const d=curO.ncPct-prevO.ncPct;
+    trendTxt=d>0.05?`динамика отрицательная — доля без расхода выросла ${pct(prevO.ncPct)} → ${pct(curO.ncPct)} (+${d.toFixed(1)} п.п. к «${esc(mom.prevLabel)}»)`
+      :d<-0.05?`динамика положительная — доля без расхода снизилась ${pct(prevO.ncPct)} → ${pct(curO.ncPct)} (${d.toFixed(1)} п.п.)`
+      :`доля без расхода стабильна (${pct(curO.ncPct)})`;}
+  const worstSub=[...subRows].filter(x=>x.total).sort((a,b)=>(b.ncSum/b.total)-(a.ncSum/a.total))[0];
+  const worstTxt=worstSub&&subRows.length>1?` Основная зона риска — «${esc(worstSub.sub)}»: доля без расхода <b>${pct(worstSub.ncSum/worstSub.total*100)}</b>.`:"";
+  const assess=`<div style="font-size:13px;background:#f6f3ea;border-left:4px solid #0f766e;padding:10px 14px;margin:0 0 6px">`+
+    `<b>Ключевая оценка месяца.</b> Из остатка <b>${fmt0(total)} тг</b> без расхода числится <b>${fmt0(ncSum)} тг</b> (<b>${pct(sharePct)}</b>)${trendTxt?`; ${trendTxt}`:""}.${worstTxt}`+
+    (near6Sum?` По срокам годности ≤6 мес — <b>${fmt0(near6Sum)} тг</b> (${riskItems.length} поз.), прогноз под риском списания — <b>${fmt0(riskSum)} тг</b>.`:"")+
+    (unresolved.length?` Без расхода ≥2 мес — <b>${unresolved.length}</b> позиций (${fmt0(unresolvedSum)} тг), требуют оценки причин и мероприятий.`:"")+
+    ` Приоритет периода — снижение избыточных остатков, перераспределение запасов и предотвращение списаний.</div>`;
+  // ----- план работы (конкретные меры по цифрам) -----
+  const expSoonCnt=expItems.filter(x=>x.months!=null&&x.months<=3).length;
+  const expSoonSum=expItems.filter(x=>x.months!=null&&x.months<=3).reduce((s,x)=>s+x.sum,0);
+  const plan=`<ol style="margin:6px 0 0 18px;padding:0;font-size:13px">`+
+    (unresolved.length?`<li><b>Позиции без расхода ≥ 2 мес:</b> ${unresolved.length} поз. на ${fmt0(unresolvedSum)} тг — оценить причины и принять/проконтролировать меры (перераспределение, выработка, списание).</li>`:``)+
+    `<li><b>Отработать остатки без расхода:</b> ${ncCnt} поз. на ${fmt0(ncSum)} тг — выработать или перераспределить между подразделениями и филиалами.</li>`+
+    (overCnt?`<li><b>Приостановить закуп</b> по ${overCnt} поз. с потенциально избыточным закупом — закуп без расхода (${fmt0(overSum)} тг) до выработки имеющегося остатка.</li>`:``)+
+    (expSoonCnt?`<li><b>Сроки годности:</b> ${expSoonCnt} поз. на ${fmt0(expSoonSum)} тг истекают ≤ 3 мес — возврат поставщику, перераспределение или первоочередная выработка.</li>`:``)+
+    (anyWriteoff?`<li><b>Списание:</b> разобрать причины списания на ${fmt0(Object.values(writeoff).reduce((s,v)=>s+v,0))} тг и учесть при формировании заявок.</li>`:``)+
+    `<li><b>Заявки на закуп</b> формировать с учётом текущих остатков и позиций без движения.</li>`+
+    `</ol>`;
+  return `<div class="rep">
+    <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+      <h1>Аналитическая записка по остаткам</h1>
+      <div class="rep-meta">Охват: <b>${esc(brTxt)}</b> · ${rd.allBranches.length} филиал(ов) · подразделение: <b>${rd.sub==="__all"?"все":esc(rd.sub)}</b></div>
+      <div class="rep-date">Дата формирования: ${today} · период: <b>${esc(rd.win.label)}</b></div></div>
+    <div class="rep-sum">Остаток: <b>${fmt(total)} тг</b> · Без расхода: <b>${fmt(ncSum)} тг</b> (${pct(sharePct)}) · Потенц. изб. закуп: <b>${overCnt} поз. / ${fmt0(overSum)} тг</b>${anyWriteoff?` · Списано: <b>${fmt0(Object.values(writeoff).reduce((s,v)=>s+v,0))} тг</b>`:""}</div>
+    ${assess}
+    <h3 style="font-family:Georgia;margin:14px 0 6px">Выводы</h3><p style="font-size:13px;margin:0">${concl}</p>
+    ${rd.allBranches.length>1?`<h3 style="font-family:Georgia;margin:16px 0 6px">Сравнительная оценка работы филиалов (доля к остатку филиала)</h3>${cmpTable}${cmpTxt?`<p style="font-size:13px;margin:6px 0 0">${cmpTxt}</p>`:""}`:""}
+    ${effBlock}
+    <h3 style="font-family:Georgia;margin:16px 0 6px">${hasDyn?"Динамика доли без расхода":"Заморожено без расхода по филиалам"}</h3>${chart}
+    <h3 style="font-family:Georgia;margin:16px 0 6px">По подразделениям</h3>${subTable}
+    ${durTable?`<h3 style="font-family:Georgia;margin:16px 0 6px">Без движения по длительности (месяцев подряд без расхода)</h3>${durTable}<p style="font-size:11px;color:#666;margin:4px 0 0">Длительность считается по загруженным месяцам: чем больше месяцев загружено, тем точнее видно, что залежалось надолго.</p>`:""}
+    ${catBreak?`<h3 style="font-family:Georgia;margin:16px 0 6px">Без расхода по категориям и подразделениям</h3>${catBreak}`:""}
+    ${unresolvedBlock}
+    ${expBlock}
+    <h3 style="font-family:Georgia;margin:16px 0 6px">План работы на следующий период</h3>${plan}
+    <p class="rep-note" style="font-size:11px;color:#666;margin:12px 0 0">Методология: раздел «По подразделениям» строится по загруженным оборотным ведомостям 1С (склад ОГФ и подразделения, по которым загружены оборотки). Анализ сроков годности может дополнительно охватывать места хранения стационара (например, круглосуточный стационар), по которым оборотка не загружалась, — поэтому состав подразделений в разных разделах может отличаться.</p>
+    <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+      <div class="rep-line">_______________________</div>
+      <div class="rep-cap">(подпись)</div></div></div>`;
+}
+function reportPrint(){
+  const br=document.getElementById("report-branch").value, ty=document.getElementById("report-type").value;
+  const sub=document.getElementById("report-sub").value, sel=document.getElementById("report-period").value;
+  const rd=reportData(br,ty,sub,sel);
+  if(!rd.data.length){alert("Нет данных для отчёта.");return}
+  document.getElementById("printArea").innerHTML=buildReportHTML(rd,br,true);
+  document.body.classList.add("printing");window.print();
+}
+
+/* ---------- CSV ---------- */
+function csv(rows){
+  const s=rows.map(r=>r.map(c=>{c=c==null?"":String(c);return /[";\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(";")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+s],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="analiz_ostatkov.csv";a.click();
+}
+document.getElementById("exportAll").onclick=()=>{
+  const out=[["Филиал","Подразделение","Тип","Период","Номенклатура","Ед.","Без движения","Кон. кол-во","Кон. сумма"]];
+  DB.forEach(d=>d.items.forEach(it=>out.push([d.branch,d.sub,d.type,d.periodLabel,it.name,it.unit,isBD(it)?"да":"",it.eQty,it.eSum.toFixed(2)])));
+  csv(out);
+};
+document.getElementById("svod-csv").onclick=()=>{
+  const br=document.getElementById("svod-branch").value, ty=document.getElementById("svod-type").value;
+  const data=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  const out=[["Филиал","Период","Подразделение","Остаток","Без движения","% без движения"]];
+  [...new Set(data.map(d=>d.branch))].sort().forEach(b=>{
+    const bd=data.filter(d=>d.branch===b);
+    [...new Set(bd.map(d=>d.periodKey))].sort().forEach(pk=>{
+      const lab=(bd.find(d=>d.periodKey===pk)||{}).periodLabel||pk;
+      [...new Set(bd.map(d=>d.sub))].sort().forEach(su=>{
+        const sets=bd.filter(d=>d.periodKey===pk&&d.sub===su);if(!sets.length)return;
+        const st=statsOf(mergeItems(sets));out.push([b,lab,su,st.total.toFixed(2),st.bdSum.toFixed(2),st.pct.toFixed(2)]);
+      });
+      const stT=statsOf(mergeItems(bd.filter(d=>d.periodKey===pk)));
+      out.push([b,lab,"ИТОГО ПО ФИЛИАЛУ",stT.total.toFixed(2),stT.bdSum.toFixed(2),stT.pct.toFixed(2)]);
+    });
+  });
+  csv(out);
+};
+document.getElementById("bd-csv").onclick=()=>{
+  const g=gatherBD();
+  const colSub=g.lvl==="branch"?"Уровень":"Подразделение";
+  const out=[["Филиал",colSub,"Период","Номенклатура","Ед.","Категория","Нач. кол-во","Нач. сумма","Приход кол-во","Приход сумма","Кон. кол-во","Кон. сумма"]];
+  g.all.forEach(it=>out.push([it.branch,g.lvl==="branch"?"Филиал в целом":it.sub,it.period,it.name,it.unit,catOf(it),it.nQty,it.nSum.toFixed(2),it.inQty,it.inSum.toFixed(2),it.eQty,it.eSum.toFixed(2)]));
+  csv(out);
+};
+document.getElementById("stuck-csv").onclick=()=>{
+  const lvl=document.getElementById("stuck-level").value, br=document.getElementById("stuck-branch").value,
+        suF=document.getElementById("stuck-sub").value, ty=document.getElementById("stuck-type").value;
+  const allow=stuckWindowKeys(document.getElementById("stuck-period").value);
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type)&&allow.has(d.periodKey));
+  const out=[["Филиал","Уровень","Номенклатура","Ед.","Месяцев б/д","Кон. кол-во","Кон. сумма"]];
+  [...new Set(base.map(d=>d.branch))].forEach(b=>{const bd=base.filter(d=>d.branch===b);
+    if(lvl==="branch"){stuckFromPeriods(periodsOf(bd)).forEach(x=>out.push([b,"Филиал в целом",x.name,x.unit,x.months,x.last.eQty,x.last.eSum.toFixed(2)]))}
+    else{[...new Set(bd.map(d=>d.sub))].filter(s=>suF==="__all"||s===suF).forEach(su=>
+      stuckFromPeriods(periodsOf(bd.filter(d=>d.sub===su))).forEach(x=>out.push([b,su,x.name,x.unit,x.months,x.last.eQty,x.last.eSum.toFixed(2)])))}
+  });
+  csv(out);
+};
+document.getElementById("match-csv").onclick=()=>{
+  const mode=document.getElementById("match-mode").value, period=document.getElementById("match-period").value;
+  const br=document.getElementById("match-branch").value, ty=document.getElementById("match-type").value;
+  const base=DB.filter(d=>(br==="__all"||d.branch===br)&&typeMatch(ty,d.type));
+  const out=[["Филиал",mode==="single"?"Период":"Режим","Номенклатура","Ед.","Подразделения","Сумма всего"]];
+  const tag=mode==="single"?period:"во всех месяцах";
+  [...new Set(base.map(d=>d.branch))].forEach(b=>{const bd=base.filter(d=>d.branch===b);
+    const subs=[...new Set(bd.map(d=>d.sub))];if(subs.length<2)return;
+    const counts=matchCounts(bd,subs,mode,period);
+    Object.entries(counts).filter(([n,o])=>Object.keys(o.subs).length>=2).forEach(([n,o])=>{
+      const sum=Object.values(o.subs).reduce((s,v)=>s+v.eSum,0);
+      out.push([b,tag,n,o.unit,Object.keys(o.subs).join(", "),sum.toFixed(2)])});
+  });
+  csv(out);
+};
+document.getElementById("svod-print").onclick=svodPrint;
+document.getElementById("bd-print").onclick=bdPrint;
+document.getElementById("stuck-print").onclick=stuckPrint;
+document.getElementById("match-print").onclick=matchPrint;
+document.getElementById("report-print").onclick=reportPrint;
+document.getElementById("clearAll").onclick=()=>{if(confirm("Удалить все загруженные данные?")){DB=[];save();refreshAll()}};
+
+/* ---------- РЕЗЕРВНАЯ КОПИЯ (экспорт/импорт всех данных) ---------- */
+function backupExport(){
+  const data={app:"Анализ остатков",v:1,exportedAt:new Date().toISOString(),DB,ACTS,EXP};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="analiz_ostatkov_данные_"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function backupImport(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||(!Array.isArray(d.DB)&&!Array.isArray(d.ACTS)&&!Array.isArray(d.EXP)))throw new Error("файл не похож на резервную копию");
+      if((DB.length||ACTS.length||EXP.length)&&!confirm("Заменить текущие загруженные данные данными из файла?"))return;
+      DB=Array.isArray(d.DB)?d.DB:[]; ACTS=Array.isArray(d.ACTS)?d.ACTS:[]; EXP=Array.isArray(d.EXP)?d.EXP:[];
+      save();saveActs();saveExp();refreshAll();
+      alert("Данные восстановлены: оборотки — "+DB.length+", акты — "+ACTS.length+", отчёты по срокам — "+EXP.length+".");
+    }catch(e){alert("Не удалось загрузить резервную копию: "+e.message);}
+  };
+  r.readAsText(file);
+}
+document.getElementById("backupSave").onclick=backupExport;
+document.getElementById("backupLoad").onclick=()=>document.getElementById("backupFile").click();
+document.getElementById("backupFile").onchange=function(){if(this.files[0]){backupImport(this.files[0]);this.value="";}};
+
+/* ---------- ПЕРЕМЕЩЕНИЯ МЕЖДУ ФИЛИАЛАМИ ---------- */
+const MV_SET_KEY="analiz_mv_set_v1";
+const MV_DEF={avgN:6,keep:3,target:2,transit:10,safety:1,horizon:6,minQty:1,outMode:"term"};
+let MVSET=(function(){try{return Object.assign({},MV_DEF,JSON.parse(localStorage.getItem(MV_SET_KEY))||{})}catch(e){return Object.assign({},MV_DEF)}})();
+function mvSaveSet(){
+  ["keep","target","transit","safety"].forEach(k=>{
+    const e=document.getElementById("mv-"+k);if(!e)return;
+    const v=parseFloat(String(e.value).replace(",","."));MVSET[k]=isNaN(v)?MV_DEF[k]:v;
+  });
+  const a=document.getElementById("mv-avg"),o=document.getElementById("mv-out");
+  if(a)MVSET.avgN=+a.value;if(o)MVSET.outMode=o.value;
+  try{localStorage.setItem(MV_SET_KEY,JSON.stringify(MVSET))}catch(e){}
+}
+function mvNorm(s){return String(s==null?"":s).toLowerCase().replace(/ё/g,"е").replace(/[«»"']/g,"").replace(/[–—]/g,"-").replace(/\s+/g," ").trim()}
+function mvIsApteka(s){return /аптек/i.test(String(s||""))}
+function mvElapsed(snapKey){
+  const p=String(snapKey||"").split("-");if(p.length<2)return 0;
+  const n=new Date();return Math.max(0,(n.getFullYear()*12+n.getMonth()+1)-(+p[0]*12+ +p[1]));
+}
+function mvNum(v,d){return v==null||isNaN(v)?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+
+function mvPositions(type){
+  const S=MVSET,data=DB.filter(d=>typeMatch(type,d.type)),pos={};
+  const brs=[...new Set(data.map(d=>d.branch))].sort();
+  brs.forEach(br=>{
+    const ds=data.filter(d=>d.branch===br);
+    const pers=[...new Set(ds.map(d=>d.periodKey))].sort();
+    const lastP=pers[pers.length-1];
+    const allSubs=[...new Set(ds.map(d=>d.sub))];
+    const term=allSubs.filter(s=>!mvIsApteka(s));
+    const useSubs=S.outMode==="all"?allSubs:S.outMode==="apteka"?allSubs.filter(mvIsApteka):(term.length?term:allSubs);
+    const avgPers=S.avgN>0?pers.slice(-S.avgN):pers;
+    ds.forEach(d=>{
+      const isLast=d.periodKey===lastP,inAvg=avgPers.indexOf(d.periodKey)>=0,counted=useSubs.indexOf(d.sub)>=0;
+      (d.items||[]).forEach(it=>{
+        const k=mvNorm(it.name);if(!k)return;
+        const p=pos[k]||(pos[k]={key:k,name:it.name,unit:it.unit||"",br:{}});
+        if(!p.unit&&it.unit)p.unit=it.unit;
+        const b=p.br[br]||(p.br[br]={eQty:0,eSum:0,ship:0,out:0,nAvg:avgPers.length||1,exp:[],lastP:lastP});
+        if(isLast){b.eQty+=it.eQty;b.eSum+=it.eSum;if(mvIsApteka(d.sub))b.ship+=it.eQty}
+        if(inAvg&&counted)b.out+=it.outQty;
+      });
+    });
+  });
+  // сроки годности: последний снимок по каждому филиалу и подразделению
+  let expItems=[];
+  try{expItems=expLatest("__all","__all","__last")||[]}catch(e){expItems=[]}
+  expItems.forEach(it=>{
+    const p=pos[mvNorm(it.name)];if(!p)return;
+    const b=p.br[it.branch];if(!b)return;
+    if(it.months==null)return;
+    b.exp.push({left:it.months-mvElapsed(it.snapKey),qty:it.qty,sub:it.sub,label:it.expLabel});
+  });
+  Object.keys(pos).forEach(k=>{
+    const p=pos[k];
+    Object.keys(p.br).forEach(br=>{
+      const b=p.br[br];
+      b.avg=b.out/(b.nAvg||1);
+      b.months=b.avg>0?b.eQty/b.avg:(b.eQty>0?Infinity:0);
+      b.price=b.eQty>0&&b.eSum>0?b.eSum/b.eQty:0;
+      if(!b.ship)b.ship=b.eQty;                       // аптека отдельно не загружена — считаем весь остаток
+      b.ship=Math.min(b.ship,b.eQty);
+      b.exp.sort((x,y)=>x.left-y.left);
+      const live=b.exp.filter(e=>e.qty>0);
+      b.near=live.length?live[0].left:null;
+      b.nearLabel=live.length?live[0].label:"";
+      b.riskQty=0;live.forEach(e=>{if(e.left<=MVSET.horizon)b.riskQty+=e.qty});
+      b.risk=b.near!=null&&b.near<=MVSET.horizon&&b.riskQty>b.avg*Math.max(0,b.near);
+    });
+  });
+  return pos;
+}
+
+function mvBuild(type){
+  const S=MVSET,pos=mvPositions(type),out=[],transitM=S.transit/30.44;
+  Object.keys(pos).forEach(k=>{
+    const p=pos[k],brs=Object.keys(p.br);
+    if(brs.length<2)return;
+    let price=0;brs.forEach(b=>{if(p.br[b].price>price)price=p.br[b].price});
+    const donors=[],recips=[];
+    brs.forEach(br=>{
+      const b=p.br[br];
+      let free=b.avg>0?b.eQty-b.avg*S.keep:b.eQty;
+      if(b.risk)free=Math.max(free,b.riskQty-b.avg*Math.max(0,b.near));
+      free=Math.min(free,b.ship);
+      if(free>=S.minQty)donors.push({br,b,free});
+      const need=b.avg>0?b.avg*S.target-b.eQty:0;
+      if(b.avg>0&&need>=S.minQty)recips.push({br,b,need});
+    });
+    if(!donors.length||!recips.length)return;
+    donors.sort((x,y)=>(y.b.risk?1:0)-(x.b.risk?1:0)||(y.b.months===Infinity?1:0)-(x.b.months===Infinity?1:0)||y.free-x.free);
+    recips.sort((x,y)=>(x.b.months||0)-(y.b.months||0));
+    donors.forEach(d=>{
+      recips.forEach(r=>{
+        if(r.br===d.br||d.free<S.minQty||r.need<S.minQty)return;
+        let cap=Infinity,win=null;
+        if(d.b.near!=null){
+          win=d.b.near-transitM-S.safety;
+          if(win<=0)return;                          // получатель не успеет израсходовать до срока
+          cap=r.b.avg*win;
+        }
+        const qty=Math.floor(Math.min(d.free,r.need,cap));
+        if(qty<S.minQty)return;
+        const why=[];
+        if(d.b.months===Infinity)why.push("у донора нет расхода");
+        else why.push("запас донора "+mvNum(d.b.months,1)+" мес.");
+        if(d.b.near!=null)why.push("срок годности "+(d.b.nearLabel||(mvNum(d.b.near,1)+" мес.")));
+        why.push("получатель расходует "+mvNum(r.b.avg,1)+" "+(p.unit||"ед.")+"/мес.");
+        why.push(r.b.eQty>0?"обеспеченность получателя "+mvNum(r.b.months,1)+" мес.":"у получателя нулевой остаток");
+        out.push({name:p.name,unit:p.unit,from:d.br,to:r.br,qty,price,value:qty*price,
+          dEnd:d.b.eQty,dShip:d.b.ship,dMonths:d.b.months,dNear:d.b.near,dNearLabel:d.b.nearLabel,
+          rEnd:r.b.eQty,rAvg:r.b.avg,rMonths:r.b.months,risk:!!d.b.risk,dead:d.b.months===Infinity,
+          why:why.join("; ")});
+        d.free-=qty;r.need-=qty;
+      });
+    });
+  });
+  out.sort((a,b)=>(b.risk?1:0)-(a.risk?1:0)||b.value-a.value);
+  return out;
+}
+
+/* --- готовые рекомендации из файла (для версии филиала) --- */
+const MV_SNAP_KEY="analiz_mv_snap_v1";
+function mvLoadSnap(){try{const s=JSON.parse(localStorage.getItem(MV_SNAP_KEY));if(!s||!Array.isArray(s.list))return null;
+  s.list.forEach(m=>{if(m.dMonths==null&&m.dead)m.dMonths=Infinity});return s}catch(e){return null}}
+function mvMode(){return branches().length>1?"live":(mvLoadSnap()?"snap":"none")}
+function mvExport(){
+  const list=mvBuild("__all");
+  if(!list.length){alert("Нет рекомендаций для выгрузки.");return}
+  const pk=[...new Set(DB.map(d=>d.periodKey))].sort().pop();
+  const lab=(DB.find(d=>d.periodKey===pk)||{}).periodLabel||pk||"";
+  const data={app:"Перемещения",v:1,createdAt:new Date().toISOString(),period:lab,branches:branches(),settings:Object.assign({},MVSET),
+    list:list.map(m=>Object.assign({},m,{dMonths:m.dMonths===Infinity?null:m.dMonths}))};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="Перемещения_для_филиалов_"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function mvImport(file){
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(!d||d.app!=="Перемещения"||!Array.isArray(d.list))throw new Error("это не файл перемещений из «Анализа остатков»");
+    localStorage.setItem(MV_SNAP_KEY,JSON.stringify(d));
+    renderMoves();alert("Загружено рекомендаций: "+d.list.length+(d.period?" (данные на "+d.period+")":"")+".");
+  }catch(e){alert("Не удалось загрузить файл: "+e.message)}};
+  r.readAsText(file);
+}
+function mvFiltered(){
+  const mode=mvMode();
+  const f=document.getElementById("mv-from").value,t=document.getElementById("mv-to").value,o=document.getElementById("mv-only").value;
+  const src=mode==="snap"?mvLoadSnap().list:mode==="live"?mvBuild(document.getElementById("mv-type").value):[];
+  return src.filter(m=>(f==="__all"||m.from===f)&&(t==="__all"||m.to===t)&&
+    (o==="__all"||(o==="risk"&&m.risk)||(o==="dead"&&m.dead)));
+}
+
+function mvFillSelectors(){
+  const snap=mvMode()==="snap"?mvLoadSnap():null;
+  const brs=snap?[...new Set(snap.list.flatMap(m=>[m.from,m.to]))].sort():branches();
+  ["mv-from","mv-to"].forEach(id=>{
+    const e=document.getElementById(id);if(!e)return;
+    const prev=e.value;
+    e.innerHTML='<option value="__all">'+(id==="mv-from"?"Любой филиал":"Любой филиал")+"</option>"+brs.map(b=>`<option>${esc(b)}</option>`).join("");
+    if(prev&&[...e.options].some(o=>o.value===prev))e.value=prev;
+  });
+  const ty=document.getElementById("mv-type");
+  if(ty&&!ty.options.length){
+    const types=[...new Set(DB.map(d=>d.type))].sort();
+    ty.innerHTML='<option value="__all">Все типы</option>'+types.map(t=>`<option>${esc(t)}</option>`).join("");
+  }
+  const a=document.getElementById("mv-avg"),o=document.getElementById("mv-out");
+  if(a)a.value=String(MVSET.avgN);if(o)o.value=MVSET.outMode;
+  ["keep","target","transit","safety"].forEach(k=>{const e=document.getElementById("mv-"+k);if(e&&e.value==="")e.value=MVSET[k]});
+}
+
+function renderMoves(){
+  const body=document.getElementById("mvBody");if(!body)return;
+  const mode=mvMode(),snap=mode==="snap"?mvLoadSnap():null;
+  mvFillSelectors();
+  // кнопки и поля по режиму
+  const show=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?"":"none"};
+  show("mv-export",mode==="live");
+  show("mv-snap-clear",!!mvLoadSnap()&&mode!=="live");
+  show("mv-import",mode!=="live");
+  document.querySelectorAll("#mv-setbar .f").forEach(e=>e.style.display=mode==="live"?"":"none");
+  const tyW=document.getElementById("mv-type").closest(".f");if(tyW)tyW.style.display=mode==="live"?"":"none";
+  const banner=document.getElementById("mv-banner");
+  if(mode==="snap"){
+    const own=branches()[0];
+    const give=own?snap.list.filter(m=>m.from===own):[],take=own?snap.list.filter(m=>m.to===own):[];
+    const dt=snap.createdAt?new Date(snap.createdAt).toLocaleDateString("ru-RU"):"";
+    banner.innerHTML=`<div class="note" style="margin:0 0 14px">Готовые рекомендации из файла руководителя отдела${dt?" от "+dt:""}${snap.period?" · данные на "+esc(snap.period):""}. Рассчитаны по остаткам и срокам годности всех филиалов; пересчёт в версии филиала не выполняется.`+
+      (own?`\nВаш филиал «${esc(own)}»: отдаёт ${give.length} поз. на ${fmt0(give.reduce((s,x)=>s+x.value,0))} тг · получает ${take.length} поз. на ${fmt0(take.reduce((s,x)=>s+x.value,0))} тг.`:"")+`</div>`;
+  }else banner.innerHTML="";
+  if(mode==="none"){body.innerHTML='<div class="empty">Нет данных для перемещений. Загрузите файл перемещений, полученный от руководителя отдела (кнопка «📥 Загрузить из файла» выше).</div>';return}
+  const list=mvFiltered();
+  let sum=0,risk=0;const dirs={};
+  list.forEach(m=>{sum+=m.value;if(m.risk)risk+=m.value;dirs[m.from+" → "+m.to]=1});
+  const cards=`<div class="stat-grid">
+    <div class="stat"><div class="v">${fmt0(list.length)}</div><div class="k">рекомендаций</div></div>
+    <div class="stat"><div class="v">${fmt0(sum)}</div><div class="k">стоимость перераспределения, тг</div></div>
+    <div class="stat"><div class="v warn">${fmt0(risk)}</div><div class="k">спасается от списания по сроку, тг</div></div>
+    <div class="stat"><div class="v">${Object.keys(dirs).length}</div><div class="k">направлений</div></div></div>`;
+  if(!list.length){body.innerHTML=cards+'<div class="empty">Рекомендаций нет: либо загружен один период, либо запасы сбалансированы при текущих параметрах.</div>';return}
+  const rows=list.slice(0,400).map(m=>`<tr>
+    <td>${esc(m.name)}${m.risk?' <span class="pill mi">риск срока</span>':m.dead?' <span class="pill other">без расхода</span>':""}</td>
+    <td class="tag">${esc(m.unit||"")}</td>
+    <td>${esc(m.from)}</td><td><b>${esc(m.to)}</b></td>
+    <td class="r num"><b>${fmt0(m.qty)}</b></td>
+    <td class="r num">${fmt0(m.value)}</td>
+    <td class="r num">${fmt0(m.dShip)}</td>
+    <td class="r num">${m.dMonths===Infinity?"∞":mvNum(m.dMonths,1)}</td>
+    <td>${m.dNearLabel?esc(m.dNearLabel):(m.dNear!=null?mvNum(m.dNear,1)+" мес.":"—")}</td>
+    <td class="r num">${mvNum(m.rAvg,1)}</td>
+    <td class="r num">${mvNum(m.rMonths,1)}</td>
+    <td class="tag">${esc(m.why)}</td></tr>`).join("");
+  body.innerHTML=cards+`<div class="tbl-wrap"><table style="table-layout:fixed">
+    <colgroup><col style="width:15%"><col style="width:3.5%"><col style="width:7%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:6.5%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:22%"></colgroup>
+    <tr><th>Номенклатура</th><th>Ед.</th><th>Откуда</th><th>Куда</th><th class="r">К перем.</th><th class="r">Сумма, тг</th>
+    <th class="r">Своб. у&nbsp;донора</th><th class="r">Запас донора, мес.</th><th>Ближ. срок</th>
+    <th class="r">Расход получ./мес.</th><th class="r">Запас получ., мес.</th><th>Обоснование</th></tr>${rows}</table></div>`+
+    (list.length>400?`<div class="tag" style="margin-top:8px">Показаны первые 400 строк из ${fmt0(list.length)}.</div>`:"")+
+    `<div style="margin-top:14px;background:var(--teal-l);border-left:3px solid var(--teal);padding:12px 15px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.55">
+      <b>Как читать таблицу.</b> Каждая строка — рекомендация передать позицию из филиала «Откуда» в «Куда».
+      <b>К перем.</b> — рекомендуемое количество: получатель успеет израсходовать его до истечения срока годности с учётом доставки.
+      <b>Своб. у донора</b> — сколько можно отдать, сохранив собственный запас отправителя.
+      <b>Запас донора / получателя, мес.</b> — на сколько месяцев хватает остатка при текущем расходе.
+      <b>Ближ. срок</b> — до окончания срока годности у отправителя. <b>Обоснование</b> — краткая причина рекомендации.
+      Метки у наименования: <span class="pill mi">риск срока</span> — товар отправителя под риском списания; <span class="pill other">без расхода</span> — у отправителя нет движения.
+      Итоговое количество — это минимум из трёх величин: свободного у донора, потребности получателя и того, что получатель успеет выработать до срока годности.
+    </div>`;
+}
+
+function mvCsv(){
+  const list=mvFiltered();
+  if(!list.length){alert("Нечего выгружать.");return}
+  const head=["Номенклатура","Ед.","Откуда","Куда","Количество","Сумма, тг","Свободно у донора","Запас донора, мес.","Ближайший срок","Расход получателя в мес.","Запас получателя, мес.","Обоснование"];
+  const lines=[head.join(";")].concat(list.map(m=>[m.name,m.unit,m.from,m.to,Math.round(m.qty),Math.round(m.value),
+    Math.round(m.dShip),m.dMonths===Infinity?"":Math.round(m.dMonths*10)/10,m.dNearLabel||"",
+    Math.round(m.rAvg*10)/10,Math.round(m.rMonths*10)/10,m.why]
+    .map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(";")));
+  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="Перемещения_между_филиалами.csv";a.click();
+}
+
+function mvPrint(){
+  const list=mvFiltered();
+  if(!list.length){alert("Нет рекомендаций для печати.");return}
+  const today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const snapP=mvMode()==="snap"?mvLoadSnap():null;
+  const S=snapP&&snapP.settings?Object.assign({},MV_DEF,snapP.settings):MVSET;
+  const dirs=[...new Set(list.map(m=>m.from+"||"+m.to))];
+  const docs=dirs.map(d=>{
+    const i=d.indexOf("||"),from=d.slice(0,i),to=d.slice(i+2);
+    const rows=list.filter(m=>m.from===from&&m.to===to);
+    const sum=rows.reduce((s,x)=>s+x.value,0);
+    return `<div class="rep" style="page-break-after:always">
+      <div class="rep-head"><div class="rep-org">Отдел госпитальной фармации</div>
+        <h1>Служебная записка о перемещении между филиалами</h1>
+        <div class="rep-meta">Отправитель: <b>${esc(from)}</b> → Получатель: <b>${esc(to)}</b> · позиций: <b>${rows.length}</b> · на сумму <b>${fmt0(sum)}</b> тг</div>
+        <div class="rep-date">Дата формирования: ${today}</div></div>
+      <div class="rep-sum">На основании анализа остатков, движения за загруженные периоды и сроков годности прошу согласовать перемещение указанных позиций. Количество рассчитано так, чтобы филиал-получатель израсходовал товар до истечения срока годности с учётом времени доставки.</div>
+      <table class="rep-tbl"><thead><tr><th>№</th><th>Номенклатура</th><th>Ед.</th><th class="r">Кол-во</th><th class="r">Сумма, тг</th><th>Срок годности</th><th>Основание</th></tr></thead><tbody>
+      ${rows.map((m,n)=>`<tr><td>${n+1}</td><td>${esc(m.name)}</td><td>${esc(m.unit||"")}</td><td class="r">${fmt0(m.qty)}</td><td class="r">${fmt0(m.value)}</td><td>${esc(m.dNearLabel||"—")}</td><td>${esc(m.why)}</td></tr>`).join("")}
+      </tbody></table>
+      <div class="rep-note">Расчёт: собственный запас филиала-отправителя сохраняется на ${S.keep} мес.; филиал-получатель обеспечивается до ${S.target} мес.; из остатка срока годности вычтены доставка ${S.transit} дн. и резерв ${S.safety} мес.${snapP&&snapP.period?" Данные на "+esc(snapP.period)+".":""}</div>
+      <div class="rep-sign"><div>Руководитель отдела госпитальной фармации ${SIGNER()}</div>
+        <div class="rep-line">_______________________</div><div class="rep-cap">(подпись)</div></div></div>`;
+  }).join("");
+  document.getElementById("printArea").innerHTML=docs;
+  document.body.classList.add("printing");window.print();
+}
+
+/* ---------- табы ---------- */
+document.getElementById("tabs").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab));
+};
+document.getElementById("svod-branch").onchange=renderSvod;
+document.getElementById("svod-type").onchange=renderSvod;
+["bd-level","bd-branch","bd-sub","bd-type","bd-cat","bd-period"].forEach(id=>document.getElementById(id).onchange=renderBD);
+["stuck-period","stuck-level","stuck-branch","stuck-sub","stuck-type"].forEach(id=>document.getElementById(id).onchange=renderStuck);
+["match-branch","match-type","match-mode","match-period"].forEach(id=>document.getElementById(id).onchange=renderMatch);
+["report-branch","report-type","report-period","report-sub"].forEach(id=>document.getElementById(id).onchange=renderReport);
+["exp-branch","exp-sub","exp-period"].forEach(id=>document.getElementById(id).onchange=renderExpiry);
+document.getElementById("exp-print").onclick=expPrint;
+["mv-type","mv-from","mv-to","mv-only"].forEach(id=>document.getElementById(id).onchange=renderMoves);
+["mv-avg","mv-out","mv-keep","mv-target","mv-transit","mv-safety"].forEach(id=>document.getElementById(id).onchange=()=>{mvSaveSet();renderMoves()});
+document.getElementById("mv-csv").onclick=mvCsv;
+document.getElementById("mv-print").onclick=mvPrint;
+document.getElementById("mv-export").onclick=mvExport;
+document.getElementById("mv-import").onclick=()=>document.getElementById("mv-file").click();
+document.getElementById("mv-file").onchange=function(){if(this.files[0]){mvImport(this.files[0]);this.value="";}};
+document.getElementById("mv-snap-clear").onclick=()=>{if(confirm("Удалить загруженные рекомендации перемещений?")){localStorage.removeItem(MV_SNAP_KEY);renderMoves();}};
+
+function refreshAll(){renderList();refreshSelectors();renderSvod();renderBD();renderStuck();renderMatch();renderReport();renderActs();renderExpiry();renderMoves()}
+
+(function init(){
+  const ms=document.getElementById("f-month"),ys=document.getElementById("f-year"),now=new Date();
+  ms.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
+  ms.value=now.getMonth();
+  let yo="";for(let y=now.getFullYear()+1;y>=2023;y--)yo+=`<option ${y===now.getFullYear()?"selected":""}>${y}</option>`;
+  ys.innerHTML=yo;
+  const am=document.getElementById("a-month"),ay=document.getElementById("a-year");
+  am.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");am.value=now.getMonth();
+  ay.innerHTML=yo;
+  if(typeof DecompressionStream==="undefined"){
+    const r=document.getElementById("parseRes");r.style.display="block";r.className="parse-result err";
+    r.innerHTML="Браузер устарел и не поддерживает чтение .xlsx. Откройте файл в Chrome, Edge или свежем Firefox.";
+  }
+  refreshAll();
+})();
+</script>
+</body>
+</html>
