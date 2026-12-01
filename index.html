@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.8 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v2.9 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -488,12 +488,12 @@ EDU.due=async function(){
   if(!S.tests.length)await eduBase();
   const passed=new Set(res.map(r=>r.test_id+'|'+r.employee_id));
   const rows=[];
-  ev.forEach(e=>{const ts=S.tests.find(t=>t.id===e.test_id);if(!ts||!ts.required)return;
-    S.emps.filter(m=>m.active&&(isAdm()||m.branch_id===S.me.branch_id)&&(!e.target_roles||!e.target_roles.length||e.target_roles.includes(m.role))&&(e.branch_id==null||e.branch_id===m.branch_id)).forEach(m=>{
+  ev.forEach(e=>{const ts=S.tests.find(t=>t.id===e.test_id);if(!ts||!ts.required||!subOK(ts.subdivision))return;
+    S.emps.filter(m=>m.active&&subOK(m.subdivision)&&(isAdm()||m.branch_id===S.me.branch_id)&&(!e.target_roles||!e.target_roles.length||e.target_roles.includes(m.role))&&(e.branch_id==null||e.branch_id===m.branch_id)).forEach(m=>{
       if(passed.has(ts.id+'|'+m.id))return;const due=e.held_on?addDays(e.held_on,14):e.planned_on;
       rows.push({m,ts,e,due,st:!due?'Нет срока':due<today()?'Просрочено':daysTo(due)<=30?'Скоро срок':'В плане'})})});
   S.dueRows=rows;
-  $('eduBox').innerHTML='<div class="flt"><select class="i" id="duF" onchange="dueDraw()">'+opts([['','Все незакрытые'],['Просрочено','Только просроченные'],['Скоро срок','Срок в ближайшие 30 дней']],'')+'</select><select class="i" id="duE" onchange="dueDraw()">'+opts(S.emps.filter(e=>e.active&&(isAdm()||e.branch_id===S.me.branch_id)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span><button class="btn sec" onclick="window.print()">Печать</button></div><div class="note" style="margin:-6px 0 10px">Кто не прошёл обязательное обучение по программе. Срок — дата мероприятия по плану (если проведено — 14 дней после).</div><div id="duL"></div>';dueDraw()};
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="duF" onchange="dueDraw()">'+opts([['','Все незакрытые'],['Просрочено','Только просроченные'],['Скоро срок','Срок в ближайшие 30 дней']],'')+'</select><select class="i" id="duE" onchange="dueDraw()">'+opts(S.emps.filter(e=>e.active&&subOK(e.subdivision)&&(isAdm()||e.branch_id===S.me.branch_id)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span><button class="btn sec" onclick="window.print()">Печать</button></div><div class="note" style="margin:-6px 0 10px">Кто не прошёл обязательное обучение по программе. Срок — дата мероприятия по плану (если проведено — 14 дней после).</div><div id="duL"></div>';dueDraw()};
 function dueDraw(){const f=val('duF'),e=val('duE');const L=S.dueRows.filter(r=>(!f||r.st===f)&&(!e||r.m.id===e));
   $('duL').innerHTML=L.length?'<div class="tw"><table><tr><th>Сотрудник</th><th>Филиал</th><th>Курс</th><th>Мероприятие</th><th>Срок</th><th>Состояние</th></tr>'+L.map(r=>'<tr><td>'+h(fio(r.m.full_name))+'</td><td>'+h(brName(r.m.branch_id))+'</td><td>'+h(r.ts.title)+'</td><td class="small">'+h(r.e.topic.slice(0,90))+'</td><td>'+fd(r.due)+'</td><td>'+badge(r.st)+'</td></tr>').join('')+'</table></div>':'<div class="empty">Все обязательные курсы пройдены</div>'}
 /* --- план-программы --- */
@@ -547,16 +547,16 @@ async function coursesFromPlan(){
 /* --- журнал обучения --- */
 EDU.results=async function(){
   if(!S.tests.length)await eduBase();
-  const res=await q('test_results','select=*,tests(title),employees(full_name,branch_id)&order=taken_at.desc&limit=1000');S.res=res;
+  const res=(await q('test_results','select=*,tests(title),employees(full_name,branch_id,subdivision)&order=taken_at.desc&limit=1000')).filter(r=>r.employees&&subOK(r.employees.subdivision));S.res=res;
   const years=[...new Set(res.map(r=>+r.taken_at.slice(0,4)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
-  $('eduBox').innerHTML='<div class="flt"><select class="i" id="rY" onchange="resDraw()">'+opts(years.map(y=>[y,y+' год']),new Date().getFullYear())+'</select><select class="i" id="rT" onchange="resDraw()">'+opts(S.tests.map(t=>[t.id,t.title]),'','Все курсы')+'</select><select class="i" id="rE" onchange="resDraw()">'+opts(S.emps.filter(e=>isAdm()||e.branch_id===S.me.branch_id).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="zachForm()">+ Отметить зачёт</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="rList"></div>';
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="rY" onchange="resDraw()">'+opts(years.map(y=>[y,y+' год']),new Date().getFullYear())+'</select><select class="i" id="rT" onchange="resDraw()">'+opts(S.tests.filter(t=>subOK(t.subdivision)).map(t=>[t.id,t.title]),'','Все курсы')+'</select><select class="i" id="rE" onchange="resDraw()">'+opts(S.emps.filter(e=>(isAdm()||e.branch_id===S.me.branch_id)&&subOK(e.subdivision)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="zachForm()">+ Отметить зачёт</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="rList"></div>';
   resDraw()};
 function resDraw(){
   const y=val('rY'),t=val('rT'),e=val('rE');
   const L=S.res.filter(r=>r.taken_at.startsWith(y)&&(!t||r.test_id===t)&&(!e||r.employee_id===e));
   $('rList').innerHTML=L.length?'<div class="tw"><table><tr><th>Дата</th><th>Сотрудник</th><th>Филиал</th><th>Курс</th><th>Форма оценки</th><th>Результат</th><th>Итог</th>'+(isAdm()?'<th class="noprint"></th>':'')+'</tr>'+L.map(r=>'<tr><td class="small" style="white-space:nowrap">'+fdt(r.taken_at)+'</td><td>'+h(fio(r.employees&&r.employees.full_name))+'</td><td class="small">'+h(brName(r.employees&&r.employees.branch_id))+'</td><td class="small">'+h(r.tests?r.tests.title:'')+'</td><td class="small">'+h(r.assessment)+'</td><td>'+(r.assessment==='Зачёт'?'—':r.score_percent+'%'+(r.total_count?' ('+r.right_count+'/'+r.total_count+')':''))+'</td><td>'+badge(r.passed?'Сдан':'Не сдан')+'</td>'+(isAdm()?'<td class="noprint"><button class="btn red sm" onclick="resDel(\''+r.id+'\')">×</button></td>':'')+'</tr>').join('')+'</table></div><div class="small mut" style="margin-top:6px">Записей: '+L.length+'</div>':'<div class="empty">Записей нет</div>'}
 function zachForm(){
-  openModal('Отметить зачёт','<label class="f">Сотрудник</label><select class="i" id="zE">'+opts(S.emps.filter(e=>e.active).map(e=>[e.id,e.full_name]),'','—')+'</select><label class="f">Курс</label><select class="i" id="zT">'+opts(S.tests.map(t=>[t.id,t.title]),'','—')+'</select><label class="f">Дата</label><input class="i" type="date" id="zD" value="'+today()+'"><label class="f">Итог</label><select class="i" id="zP">'+opts([['1','Зачтено'],['0','Не зачтено']],'1')+'</select><div class="note">Зачёт — устный опрос или отметка об изучении (СМК-СОП-06, п. 8.8.3).</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="zB" onclick="zachSave()">Сохранить</button></div>')}
+  openModal('Отметить зачёт','<label class="f">Сотрудник</label><select class="i" id="zE">'+opts(S.emps.filter(e=>e.active&&subOK(e.subdivision)).map(e=>[e.id,e.full_name]),'','—')+'</select><label class="f">Курс</label><select class="i" id="zT">'+opts(S.tests.filter(t=>subOK(t.subdivision)).map(t=>[t.id,t.title]),'','—')+'</select><label class="f">Дата</label><input class="i" type="date" id="zD" value="'+today()+'"><label class="f">Итог</label><select class="i" id="zP">'+opts([['1','Зачтено'],['0','Не зачтено']],'1')+'</select><div class="note">Зачёт — устный опрос или отметка об изучении (СМК-СОП-06, п. 8.8.3).</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="zB" onclick="zachSave()">Сохранить</button></div>')}
 async function zachSave(){
   if(!val('zE')||!val('zT'))return toast('Выберите сотрудника и курс',true);
   busy('zB',true);
