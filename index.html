@@ -161,7 +161,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v1.4 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v1.5 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -283,7 +283,7 @@ async function afterLogin(){
   const me=await rpc('me');
   if(!me||!me.id){saveSess(null);throw new Error('Почта не найдена среди действующих сотрудников ОГФ')}
   S.me=me;
-  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date&order=branch_id,full_name')]);
+  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk&order=branch_id,full_name')]);
   S.branches=br;S.emps=em;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('whoName').textContent=fio(me.full_name);
@@ -319,7 +319,7 @@ const brOpts=(sel,empty)=>opts(S.branches.map(b=>[b.id,b.name]),sel,empty);
 /* ========== МОИ ЗАДАЧИ ========== */
 VIEWS.tasks=async function(){
   const me=S.me,t=today();
-  const[acks,tasks,eq,certs,obl,tevs,res,tests,qc]=await Promise.all([
+  const[acks,tasks,eq,certs,obl,tevs,res,tests,qc,ctl0]=await Promise.all([
     q('v_acknowledgements','employee_id=eq.'+me.id+'&acknowledged_at=is.null&order=due_on'),
     q('tasks','assignee_id=eq.'+me.id+'&status='+inList(['Назначено','В работе'])+'&order=due_on.nullslast'),
     (me.branch_id&&me.access!=='admin_ogf')?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
@@ -327,7 +327,7 @@ VIEWS.tasks=async function(){
     q('v_obligations','state='+inList(['Просрочено','Скоро срок'])+'&order=next_due_on'),
     q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on'),
     q('test_results','employee_id=eq.'+me.id+'&select=test_id,passed,score_percent,taken_at&order=taken_at.desc'),
-    q('tests','active=eq.true&select=id,title,required'),rpc('test_question_counts')]);
+    q('tests','active=eq.true&select=id,title,required'),rpc('test_question_counts'),rpc('control_items')]);
   // тесты к сдаче
   const passed=new Set(res.filter(r=>r.passed).map(r=>r.test_id));
   const last={};res.forEach(r=>{if(!last[r.test_id])last[r.test_id]=r});
@@ -338,15 +338,17 @@ VIEWS.tasks=async function(){
     const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
     if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
   const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(!o.responsible_role||o.responsible_role===me.role)&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
+  const ctl=ctl0.filter(i=>i.responsible_id===me.id);
   const certSoon=certs.filter(c=>c.expires_on&&daysTo(c.expires_on)<=90);
   // файлы редакций для ознакомления
   if(acks.length){const vs=await q('document_versions','id='+inList(acks.map(a=>a.version_id))+'&select=id,file_path,document_id');vs.forEach(v=>S.vers[v.id]=v)}
-  const total=acks.length+tasks.length+todo.length+myObl.length+eq.length+certSoon.length;
+  const total=acks.length+tasks.length+todo.length+myObl.length+eq.length+certSoon.length+ctl.length;
   setCnt('tasks',total);
-  const overdue=acks.filter(a=>a.state==='Просрочено').length+tasks.filter(x=>x.due_on&&x.due_on<t).length+myObl.filter(o=>o.state==='Просрочено').length+eq.filter(x=>x.verification_state==='Просрочено').length;
+  const overdue=acks.filter(a=>a.state==='Просрочено').length+tasks.filter(x=>x.due_on&&x.due_on<t).length+myObl.filter(o=>o.state==='Просрочено').length+eq.filter(x=>x.verification_state==='Просрочено').length+ctl.filter(i=>i.state==='Просрочено').length;
   let html='<h1>Мои задачи</h1><div class="sub">'+h(me.full_name)+' · '+h(me.role)+(me.branch_id?' · '+h(brName(me.branch_id)):'')+'</div>';
   html+='<div class="tiles"><div class="tile '+(total?'warn':'ok')+'"><div class="n">'+total+'</div><div class="t">всего дел</div></div><div class="tile '+(overdue?'bad':'ok')+'"><div class="n">'+overdue+'</div><div class="t">просрочено</div></div><div class="tile"><div class="n">'+acks.length+'</div><div class="t">ознакомлений</div></div><div class="tile"><div class="n">'+todo.length+'</div><div class="t">тестов к сдаче</div></div></div>';
   if(!total)html+='<div class="card"><b>Все дела выполнены.</b> <span class="mut">Новые ознакомления, тесты и сроки поверок появятся здесь автоматически.</span></div>';
+  if(ctl.length)html+='<div class="card"><h2>Контроль по СМК <span class="cnt">'+ctl.length+'</span></h2><div class="note" style="margin:-4px 0 4px">Портал находит эти пункты сам. Они исчезнут, когда дело будет отмечено в соответствующем разделе.</div>'+ctrlHtml(ctl)+'</div>';
   if(acks.length)html+='<div class="card"><h2>Ознакомиться с документами <span class="cnt">'+acks.length+'</span></h2><div class="note" style="margin:-4px 0 8px">Срок ознакомления с новой редакцией — 10 рабочих дней (СМК-СОП-06, п. 8.8.10). Откройте документ, прочитайте и нажмите «Ознакомлен(а)».</div>'+acks.map(a=>{const v=S.vers[a.version_id]||{};return '<div class="li"><div class="m"><b>'+h(a.code||'')+'</b> '+h(a.title)+'<small>Редакция '+h(a.edition||'')+(a.effective_from?' · действует с '+fd(a.effective_from):'')+' · ознакомиться до '+fd(a.due_on)+'</small></div>'+badge(a.state)+(v.file_path?'<button class="btn sec sm" onclick="openVer(\''+a.version_id+'\')">Открыть</button>':'')+'<button class="btn sm" onclick="ackNow(\''+a.version_id+'\')">Ознакомлен(а)</button></div>'}).join('')+'</div>';
   if(todo.length)html+='<div class="card"><h2>Пройти тест <span class="cnt">'+todo.length+'</span></h2>'+todo.map(x=>'<div class="li"><div class="m">'+h(x.ts.title)+'<small>'+(x.last?'Последняя попытка '+fd(x.last.taken_at.slice(0,10))+': '+x.last.score_percent+'% — не сдан':(x.ev&&x.ev.planned_on?'Обучение по плану: '+fd(x.ev.planned_on):'Назначен'))+'</small></div><button class="btn sm" onclick="startTest(\''+x.ts.id+'\')">Пройти</button></div>').join('')+'</div>';
   if(tasks.length)html+='<div class="card"><h2>Поручения <span class="cnt">'+tasks.length+'</span></h2>'+tasks.map(x=>{const od=x.due_on&&x.due_on<t;return '<div class="li"><div class="m">'+h(x.title)+'<small>от '+h(empName(x.author_id))+' · '+fd(x.assigned_on)+(x.due_on?' · срок '+fd(x.due_on):'')+(x.comment?' · '+h(x.comment):'')+'</small></div>'+(od?badge('Просрочено'):badge(x.status))+(x.status==='Назначено'?'<button class="btn sec sm" onclick="taskSet(\''+x.id+'\',\'В работе\')">Взять в работу</button>':'')+'<button class="btn sm" onclick="taskSet(\''+x.id+'\',\'Выполнено\')">Выполнено</button></div>'}).join('')+'</div>';
@@ -591,10 +593,10 @@ async function eqSave(id){
 async function eqDel(id){if(!confirm('Удалить оборудование вместе с историей поверок? Обычно достаточно поставить статус «Списано».'))return;try{await del('verifications','equipment_id=eq.'+id);await del('maintenance','equipment_id=eq.'+id);await del('equipment','id=eq.'+id);closeModal();toast('Удалено');VIEWS.equip()}catch(e){fail(e)}}
 
 /* ========== СМК ========== */
-S.smk='changes';
+S.smk='plans';
 const isOlk=()=>S.me&&S.me.is_olk;
 VIEWS.smk=async function(){
-  const tabs=[['changes','Изменения (СМК-СОП-07)'],['si','Самоинспекции (СМК-СОП-04)'],['nc','Несоответствия и CAPA (СМК-СОП-03)']];
+  const tabs=[['plans','Годовые планы'],['changes','Изменения (СМК-СОП-07)'],['si','Самоинспекции (СМК-СОП-04)'],['nc','Несоответствия и CAPA (СМК-СОП-03)']];
   $('view').innerHTML='<h1>Система менеджмента качества</h1><div class="sub">Изменения вносят руководитель ОГФ и менеджер по качеству, самоинспекции — только ОЛК, несоответствия — администраторы филиалов. Подписанные формы загружаются сканами. Записи не удаляются — архив по годам.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.smk?' on':'')+'" onclick="S.smk=\''+t[0]+'\';VIEWS.smk()">'+t[1]+'</button>').join('')+'</div><div id="smkBox"><div class="loading">Загрузка…</div></div>';
   if(!S.docs.length||!S.docs[0].doc_type)S.docs=await q('documents','order=folder,code,title');
   try{await SMK[S.smk]()}catch(e){$('smkBox').innerHTML='<div class="err">'+h(e.message)+'</div>'}};
@@ -674,9 +676,55 @@ async function ncSave(id){
     if(id)await upd('nonconformities','id=eq.'+id,row);else await ins('nonconformities',row);closeModal();toast('Сохранено');SMK.nc()}
   catch(e){fail(e);busy('nBt',false)}}
 
+/* --- годовые планы --- */
+const AP_ST=['Не подготовлен','Подготовлен','Утверждён'];
+SMK.plans=async function(){
+  const[ords,pls]=await Promise.all([q('annual_orders','order=year.desc'),q('annual_plans','order=year.desc,sort,title,branch_id')]);
+  S.ords=ords;S.apl=pls;
+  const cy=new Date().getFullYear(),years=[...new Set(ords.map(o=>o.year).concat(pls.map(p=>p.year)).concat([cy,cy+1]))].sort((a,b)=>b-a);
+  if(!S.apY)S.apY=new Date().getMonth()===11?cy+1:cy;
+  $('smkBox').innerHTML='<div class="flt"><select class="i" id="apY" onchange="S.apY=+this.value;apDraw()">'+opts(years.map(y=>[y,'Планы на '+y+' год']),S.apY)+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn sec" onclick="apForm()">+ План в перечень</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="apList"></div>';apDraw()};
+function apDraw(){
+  const y=S.apY,o=S.ords.find(x=>x.year===y),L=S.apl.filter(p=>p.year===y);
+  const ok=L.filter(p=>p.status==='Утверждён').length;
+  let html='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">Приказ об утверждении годовых планов ОГФ на '+y+' год</h2>'+(o?'<div class="small mut">Срок утверждения: <b>'+fd(o.due_on)+'</b> · подписывает: '+h(o.signer||'')+'</div><div style="margin-top:6px">'+(o.order_no?'Приказ № <b>'+h(o.order_no)+'</b> от '+fd(o.order_date)+' ':'<span class="b org">приказ не внесён</span> ')+(o.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(o.file_path)+'\',\'Приказ о годовых планах '+y+'.'+ext(o.file_path)+'\')">Скан приказа</button>':'')+'</div>':'<div class="small mut">Перечень на этот год не создан</div>')+'</div>'+(isAdm()?(o?'<button class="btn sec sm" onclick="aoForm('+y+')">Внести приказ</button>':'<button class="btn" onclick="apCreate('+y+')">Создать перечень на '+y+' год</button>'):'')+'</div></div>';
+  if(L.length)html+='<div class="small mut" style="margin-bottom:6px">Утверждено '+ok+' из '+L.length+'</div><div class="tw"><table><tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>'+L.map(p=>'<tr><td>'+h(p.title)+(p.subdivision?' <span class="b gry">'+h(p.subdivision)+'</span>':'')+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(o&&o.due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">Изм.</button>':'')+'</td></tr>').join('')+'</table></div>';
+  $('apList').innerHTML=html}
+async function apCreate(y){
+  try{const prev=S.apl.filter(p=>p.year===y-1);const olk=S.emps.find(e=>e.is_olk);
+    await ins('annual_orders',{year:y,due_on:(y-1)+'-12-31'});
+    const rows=prev.length?prev.map(p=>({year:y,title:p.title,branch_id:p.branch_id,subdivision:p.subdivision,responsible_id:p.responsible_id,sort:p.sort})):[];
+    for(const r of rows)await ins('annual_plans',r);
+    toast('Перечень на '+y+' год создан'+(rows.length?' по образцу '+(y-1)+' года':''));S.apY=y;SMK.plans()}catch(e){fail(e)}}
+function aoForm(y){
+  const o=S.ords.find(x=>x.year===y);
+  openModal('Приказ о годовых планах на '+y+' год','<div class="g2"><div><label class="f">Срок утверждения</label><input class="i" type="date" id="aoD" value="'+h(o.due_on)+'"></div><div><label class="f">Подписывает</label><input class="i" id="aoS" value="'+h(o.signer||'')+'"></div><div><label class="f">Номер приказа</label><input class="i" id="aoN" value="'+h(o.order_no||'')+'"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="aoDt" value="'+h(o.order_date||'')+'"></div><div class="full"><label class="f">Скан подписанного приказа'+(o.file_path?' — загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="aoF" accept=".pdf,image/*"></div><div class="full"><label><input type="checkbox" id="aoAll"> Отметить все планы перечня как утверждённые этим приказом</label></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="aoB" onclick="aoSave('+y+')">Сохранить</button></div>')}
+async function aoSave(y){
+  busy('aoB',true);
+  try{const row={due_on:val('aoD'),signer:nul(val('aoS')),order_no:nul(val('aoN')),order_date:nul(val('aoDt'))};const f=$('aoF').files[0];
+    if(f){row.file_path='smk/annual/'+y+'/order_'+Date.now()+'.'+ext(f.name);await upload('documents',row.file_path,f)}
+    await upd('annual_orders','year=eq.'+y,row);
+    if($('aoAll').checked)await upd('annual_plans','year=eq.'+y,{status:'Утверждён'});
+    closeModal();toast('Сохранено');SMK.plans()}catch(e){fail(e);busy('aoB',false)}}
+function apForm(id){
+  const p=id?S.apl.find(x=>x.id===id):{year:S.apY,status:'Не подготовлен',responsible_id:(S.emps.find(e=>e.is_olk)||{}).id};
+  const adm=isAdm();
+  openModal(id?'Годовой план':'Новый план в перечень','<div class="g2"><div class="full"><label class="f">Наименование плана</label><input class="i" id="pT" value="'+h(p.title||'')+'"'+(adm?'':' disabled')+'></div><div><label class="f">Филиал</label><select class="i" id="pB"'+(adm?'':' disabled')+'>'+brOpts(p.branch_id,'Все филиалы')+'</select></div><div><label class="f">Подразделение</label><select class="i" id="pSu"'+(adm?'':' disabled')+'>'+opts(SUBS,p.subdivision,'Все')+'</select></div><div><label class="f">Ответственный</label><select class="i" id="pR"'+(adm?'':' disabled')+'>'+opts(S.emps.filter(e=>e.active).map(e=>[e.id,fio(e.full_name)]),p.responsible_id,'—')+'</select></div><div><label class="f">Статус</label><select class="i" id="pS">'+opts(AP_ST,p.status)+'</select></div><div class="full"><label class="f">Файл плана (проект или подписанный скан)'+(p.file_path?' — загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="pF" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx"></div><div class="full"><label class="f">Примечание</label><input class="i" id="pN" value="'+h(p.note||'')+'"></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="pBt" onclick="apSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>')}
+async function apSave(id){
+  const row={status:val('pS'),note:nul(val('pN'))};
+  if(isAdm())Object.assign(row,{title:val('pT'),branch_id:val('pB')?+val('pB'):null,subdivision:nul(val('pSu')),responsible_id:nul(val('pR'))});
+  if(!id){row.year=S.apY;if(!row.title)return toast('Укажите наименование',true)}
+  busy('pBt',true);
+  try{const f=$('pF').files[0];if(f){row.file_path='smk/annual/'+S.apY+'/'+Date.now()+'.'+ext(f.name);await upload('documents',row.file_path,f)}
+    if(id)await upd('annual_plans','id=eq.'+id,row);else await ins('annual_plans',row);closeModal();toast('Сохранено');SMK.plans()}catch(e){fail(e);busy('pBt',false)}}
+/* --- контроль: общий вывод --- */
+function ctrlHtml(items,showResp){
+  const kinds=[...new Set(items.map(i=>i.kind))];
+  return kinds.map(k=>'<div style="margin-top:6px"><div class="small" style="font-weight:600;color:var(--ink2);margin:6px 0 2px">'+h(k)+'</div>'+items.filter(i=>i.kind===k).map(i=>'<div class="li"><div class="m">'+h(i.title)+'<small>'+h(i.detail)+(i.due_on?' · срок '+fd(i.due_on):'')+(showResp?' · '+h(empName(i.responsible_id)):'')+'</small></div>'+badge(i.state)+'</div>').join('')+'</div>').join('')}
+
 /* ========== СОТРУДНИКИ ========== */
 VIEWS.staff=async function(){
-  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date&order=branch_id,full_name');
+  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk&order=branch_id,full_name');
   const certs=await q('employee_certificates','select=employee_id,expires_on');
   const cc={};certs.forEach(c=>{const o=cc[c.employee_id]=cc[c.employee_id]||{n:0,bad:0};o.n++;if(c.expires_on&&daysTo(c.expires_on)<=90)o.bad++});
   const list=S.emps.filter(e=>isAdm()||e.branch_id===S.me.branch_id);
@@ -707,7 +755,7 @@ async function certDel(id,eid){if(!confirm('Удалить сертификат?
 /* ========== СВОДКА РУКОВОДИТЕЛЯ ========== */
 VIEWS.summary=async function(){
   const in90=addDays(null,90),bf=isAdm()?'':S.me.branch_id;
-  const[acks,res,eq,certs,ncs,chs,tasks,sis]=await Promise.all([
+  const[acks,res,eq,certs,ncs,chs,tasks,sis,ctl]=await Promise.all([
     q('v_acknowledgements','acknowledged_at=is.null&order=due_on'),
     q('test_results','select=*,tests(title),employees(full_name,branch_id)&order=taken_at.desc&limit=60'),
     q('v_equipment','select=branch_id,verification_state,status,is_measuring'),
@@ -715,7 +763,7 @@ VIEWS.summary=async function(){
     q('nonconformities','status='+inList(['Открыто','В работе','Неэффективно'])+'&order=due_on'),
     q('changes','status=neq.'+E('Закрыто')+'&order=received_on.desc'),
     q('tasks','status='+inList(['Назначено','В работе'])+'&select=*,assignee:employees!tasks_assignee_id_fkey(full_name)&order=due_on.nullslast'),
-    q('self_inspections','order=planned_on.desc&limit=8')]);
+    q('self_inspections','order=planned_on.desc&limit=8'),isAdm()?rpc('control_items'):[]]);
   const B=x=>!bf||x===bf;
   const A=acks.filter(a=>B(a.branch_id));
   const byEmp={};A.forEach(a=>{const o=byEmp[a.employee_id]=byEmp[a.employee_id]||{name:a.full_name,br:a.branch_id,od:0,n:0,list:[]};o.n++;if(a.state==='Просрочено')o.od++;o.list.push(a)});
@@ -725,6 +773,8 @@ VIEWS.summary=async function(){
   const od=A.filter(a=>a.state==='Просрочено').length,eqOd=E2.filter(x=>x.verification_state==='Просрочено').length;
   let html='<h1>Сводка руководителя</h1><div class="sub">'+(bf?h(brName(bf)):'Все филиалы')+' · на '+fd(today())+'</div>';
   html+='<div class="tiles"><div class="tile '+(od?'bad':'ok')+'"><div class="n">'+od+'</div><div class="t">ознакомлений просрочено</div></div><div class="tile"><div class="n">'+A.length+'</div><div class="t">ознакомлений ожидает</div></div><div class="tile '+(eqOd?'bad':'ok')+'"><div class="n">'+eqOd+'</div><div class="t">СИ с просроченной поверкой</div></div><div class="tile '+(C.length?'warn':'ok')+'"><div class="n">'+C.length+'</div><div class="t">сертификатов истекает ≤90 дн.</div></div><div class="tile '+(ncs.length?'warn':'ok')+'"><div class="n">'+ncs.filter(n=>B(n.branch_id)).length+'</div><div class="t">открытых несоответствий</div></div><div class="tile"><div class="n">'+tasks.filter(t=>B(t.branch_id)).length+'</div><div class="t">поручений в работе</div></div></div>';
+  const olk=S.emps.find(e=>e.is_olk);const CO=ctl.filter(i=>olk&&i.responsible_id===olk.id);
+  if(isAdm())html+='<div class="card" style="border-left-color:var(--red)"><h2>Не выполнено менеджером по качеству'+(olk?' ('+h(fio(olk.full_name))+')':'')+' <span class="cnt">'+CO.length+'</span></h2>'+(CO.length?'<div class="small mut">Просрочено: <b style="color:var(--red)">'+CO.filter(i=>i.state==='Просрочено').length+'</b> · скоро срок: '+CO.filter(i=>i.state==='Скоро срок').length+'</div>'+ctrlHtml(CO):'<div class="empty">Всё выполнено</div>')+'</div>';
   // поверки по филиалам
   const st=['Просрочено','Скоро срок','Нет данных о поверке','Действует'];
   html+='<div class="card"><h2>Поверка средств измерений</h2><table><tr><th>Филиал</th>'+st.map(s=>'<th>'+s+'</th>').join('')+'<th>Всего СИ</th></tr>'+S.branches.filter(b=>B(b.id)).map(b=>{const l=E2.filter(x=>x.branch_id===b.id);return '<tr><td>'+h(b.name)+'</td>'+st.map(s=>{const n=l.filter(x=>x.verification_state===s).length;return '<td>'+(n?(s==='Просрочено'?'<b style="color:var(--red)">'+n+'</b>':n):'<span class="mut">0</span>')+'</td>'}).join('')+'<td>'+l.length+'</td></tr>'}).join('')+'</table></div>';
