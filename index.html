@@ -157,7 +157,7 @@ tr.click:hover td{background:var(--secl)}
 <div id="app" class="hidden">
   <header>
     <div class="head-row"><div class="brand"><img id="logo2" alt="">Портал ОГФ <span>· Отдел госпитальной фармации</span></div>
-      <div class="who"><select id="subSel" class="hidden" onchange="try{localStorage.setItem('ogf_sub',this.value)}catch(e){};go(S.view)" title="Подразделение"></select><span><b id="whoName"></b> · <span id="whoRole"></span></span><a href="#" onclick="logout();return false">Выйти</a></div></div>
+      <div class="who"><select id="subSel" class="hidden" onchange="try{localStorage.setItem('ogf_sub',this.value)}catch(e){};go(S.view)" title="Подразделение"></select><span><b id="whoName"></b> · <span id="whoRole"></span> <a id="tgSt" href="#" onclick="(S.me&&S.me.tg_chat_id?tgOff:tgLink)();return false" title="Уведомления в Telegram" style="border:0;padding:0;background:none"></a></span><a href="#" onclick="logout();return false">Выйти</a></div></div>
     <div id="navItems"></div>
   </header>
   <main><div id="view"></div><div class="foot" id="foot"></div></main>
@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.3 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v2.4 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -304,12 +304,13 @@ async function afterLogin(){
   const me=await rpc('me');
   if(!me||!me.id){saveSess(null);throw new Error('Почта не найдена среди действующих сотрудников ОГФ')}
   S.me=me;
-  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk&order=branch_id,full_name')]);
+  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id&order=branch_id,full_name')]);
   S.branches=br;S.emps=em;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('whoName').textContent=fio(me.full_name);
   $('whoRole').textContent=(me.role||'')+(me.branch_id?' · '+brName(me.branch_id):'')+(isBA()?'':' · '+(SUBL[me.subdivision]||''));
   if(isBA()){const ss=$('subSel');ss.innerHTML='<option value="">Аптека ОГФ и Кабинет подготовки ЛС</option>'+SUBS.map(x=>'<option value="'+x+'">'+SUBL[x]+'</option>').join('');ss.value=curSub();ss.classList.remove('hidden')}
+  $('tgSt').textContent=me.tg_chat_id?'· Telegram ✓':'· Telegram ✗';
   buildNav();go(location.hash.slice(1)||'tasks')}
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);S.me=null;showLogin();$('lErr').classList.add('hidden')}
 
@@ -368,6 +369,7 @@ VIEWS.tasks=async function(){
   setCnt('tasks',total);
   const overdue=acks.filter(a=>a.state==='Просрочено').length+tasks.filter(x=>x.due_on&&x.due_on<t).length+myObl.filter(o=>o.state==='Просрочено').length+eq.filter(x=>x.verification_state==='Просрочено').length+ctl.filter(i=>i.state==='Просрочено').length;
   let html='<h1>Мои задачи</h1><div class="sub">'+h(me.full_name)+' · '+h(me.role)+(me.branch_id?' · '+h(brName(me.branch_id)):'')+'</div>';
+  html+=me.tg_chat_id?'':'<div class="card" style="border-left-color:#229ed9"><div class="row"><div class="grow"><b>Подключите Telegram</b> — бот @ogf_hemcenter_bot будет сразу присылать новые поручения и документы для ознакомления, а по утрам в рабочие дни — список ваших дел и сроков.</div><button class="btn" style="background:#229ed9;border-color:#229ed9" onclick="tgLink()">Подключить Telegram</button></div></div>';
   html+='<div class="tiles"><div class="tile '+(total?'warn':'ok')+'"><div class="n">'+total+'</div><div class="t">всего дел</div></div><div class="tile '+(overdue?'bad':'ok')+'"><div class="n">'+overdue+'</div><div class="t">просрочено</div></div><div class="tile"><div class="n">'+acks.length+'</div><div class="t">ознакомлений</div></div><div class="tile"><div class="n">'+todo.length+'</div><div class="t">тестов к сдаче</div></div></div>';
   if(!total)html+='<div class="card"><b>Все дела выполнены.</b> <span class="mut">Новые ознакомления, тесты и сроки поверок появятся здесь автоматически.</span></div>';
   if(ctl.length)html+='<div class="card"><h2>Контроль по СМК <span class="cnt">'+ctl.length+'</span></h2><div class="note" style="margin:-4px 0 4px">Портал находит эти пункты сам. Они исчезнут, когда дело будет отмечено в соответствующем разделе.</div>'+ctrlHtml(ctl)+'</div>';
@@ -854,11 +856,11 @@ function ctrlHtml(items,showResp){
 
 /* ========== СОТРУДНИКИ ========== */
 VIEWS.staff=async function(){
-  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk&order=branch_id,full_name');
+  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id&order=branch_id,full_name');
   const certs=await q('employee_certificates','select=employee_id,expires_on');
   const cc={};certs.forEach(c=>{const o=cc[c.employee_id]=cc[c.employee_id]||{n:0,bad:0};o.n++;if(c.expires_on&&daysTo(c.expires_on)<=90)o.bad++});
   const list=S.emps.filter(e=>(isAdm()||e.branch_id===S.me.branch_id)&&subOK(e.subdivision));
-  $('view').innerHTML='<div class="row"><div class="grow"><h1>Сотрудники</h1><div class="sub">'+(isAdm()?'Все филиалы':h(brName(S.me.branch_id)))+'</div></div><button class="btn" onclick="empForm()">+ Добавить сотрудника</button></div><div class="tw"><table><tr><th>ФИО</th><th>Должность / роль</th><th>Филиал</th><th>Подразделение</th><th>Права</th><th>Почта для входа</th><th>Сертификаты</th><th></th></tr>'+list.map(e=>{const c=cc[e.id]||{n:0,bad:0};return '<tr'+(e.active?'':' style="opacity:.5"')+'><td><b>'+h(e.full_name)+'</b>'+(e.active?'':' <span class="b gry">не работает</span>')+'</td><td class="small">'+h(e.position||'')+(e.position?'<br>':'')+h(e.role)+'</td><td>'+h(brName(e.branch_id))+'</td><td class="small">'+h(SUBL[e.subdivision]||e.subdivision)+'</td><td class="small">'+h(ACCESS[e.access])+'</td><td class="small">'+(e.email?h(e.email):'<span class="b org">не привязана</span>')+'</td><td>'+c.n+(c.bad?' <span class="b org">истекает: '+c.bad+'</span>':'')+'</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="certList(\''+e.id+'\')">Сертификаты</button>'+(isAdm()||(e.access==='staff'&&canBranch(e.branch_id))?' <button class="btn sec sm" onclick="empForm(\''+e.id+'\')">Изм.</button>':'')+'</td></tr>'}).join('')+'</table></div><div class="note">Сотрудник сам привязывает почту при первом входе (вкладка «Первый вход»), выбрав себя из списка. Если почту нужно сменить — руководитель ОГФ нажимает «Сбросить почту» в карточке сотрудника, и сотрудник привязывает новую.</div>'};
+  $('view').innerHTML='<div class="row"><div class="grow"><h1>Сотрудники</h1><div class="sub">'+(isAdm()?'Все филиалы':h(brName(S.me.branch_id)))+'</div></div><button class="btn" onclick="empForm()">+ Добавить сотрудника</button></div><div class="tw"><table><tr><th>ФИО</th><th>Должность / роль</th><th>Филиал</th><th>Подразделение</th><th>Права</th><th>Почта для входа</th><th>Сертификаты</th><th></th></tr>'+list.map(e=>{const c=cc[e.id]||{n:0,bad:0};return '<tr'+(e.active?'':' style="opacity:.5"')+'><td><b>'+h(e.full_name)+'</b>'+(e.active?'':' <span class="b gry">не работает</span>')+'</td><td class="small">'+h(e.position||'')+(e.position?'<br>':'')+h(e.role)+'</td><td>'+h(brName(e.branch_id))+'</td><td class="small">'+h(SUBL[e.subdivision]||e.subdivision)+'</td><td class="small">'+h(ACCESS[e.access])+'</td><td class="small">'+(e.email?h(e.email):'<span class="b org">не привязана</span>')+(e.tg_chat_id?' <span class="b blu">Telegram</span>':'')+'</td><td>'+c.n+(c.bad?' <span class="b org">истекает: '+c.bad+'</span>':'')+'</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="certList(\''+e.id+'\')">Сертификаты</button>'+(isAdm()||(e.access==='staff'&&canBranch(e.branch_id))?' <button class="btn sec sm" onclick="empForm(\''+e.id+'\')">Изм.</button>':'')+'</td></tr>'}).join('')+'</table></div><div class="note">Сотрудник сам привязывает почту при первом входе (вкладка «Первый вход»), выбрав себя из списка. Если почту нужно сменить — руководитель ОГФ нажимает «Сбросить почту» в карточке сотрудника, и сотрудник привязывает новую.</div>'};
 function empForm(id){
   const e=id?S.emps.find(x=>x.id===id):{role:curSub()==='Кабинет подготовки ЛС'?'Медсестра кабинета подготовки ЛС':'Фармацевт ОГФ',subdivision:curSub()||'Аптека',access:'staff',active:true,branch_id:S.me.branch_id};
   const brs=isAdm()?S.branches:S.branches.filter(b=>b.id===S.me.branch_id);
@@ -949,6 +951,10 @@ async function logLoad(more){
 
 /* значок перед заголовком раздела при любой перерисовке */
 new MutationObserver(()=>{const t=$('view').querySelector('h1');if(t&&!t.querySelector('.ico'))t.insertAdjacentHTML('afterbegin','<span class="ico">'+icon(S.view)+'</span>')}).observe($('view'),{childList:true});
+async function tgLink(){const w=window.open('about:blank','_blank');try{const c=await rpc('tg_link_code');const u='https://t.me/ogf_hemcenter_bot?start='+c;if(w)w.location.href=u;else location.href=u;
+  openModal('Подключение Telegram','<p>Откроется Telegram с ботом <b>@ogf_hemcenter_bot</b>. Нажмите в нём <b>«Старт»</b> (или <b>Start</b>) — бот ответит «Готово».</p><p class="small mut">Если Telegram не открылся, откройте ссылку на телефоне: <a href="'+u+'" target="_blank">'+u+'</a>. Ссылка действует 30 минут.</p><div class="mf"><button class="btn" onclick="tgCheck()">Я нажал(а) «Старт»</button></div>')}catch(e){if(w)w.close();fail(e)}}
+async function tgCheck(){const me=await rpc('me');if(me&&me.tg_chat_id){S.me=me;closeModal();toast('Telegram подключён');go(S.view)}else toast('Подключение ещё не прошло — нажмите «Старт» в боте и попробуйте снова',true)}
+async function tgOff(){if(!confirm('Отключить уведомления в Telegram?'))return;try{await rpc('tg_unlink');S.me=await rpc('me');toast('Telegram отключён');go(S.view)}catch(e){fail(e)}}
 /* ---------- запуск ---------- */
 (async function init(){
   const fav=document.querySelector('link[rel=icon]').href;$('logo1').src=fav;$('logo2').src=fav;
