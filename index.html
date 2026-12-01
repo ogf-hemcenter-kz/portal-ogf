@@ -168,7 +168,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v1.8 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v1.9 · 01.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -299,7 +299,7 @@ async function afterLogin(){
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);S.me=null;showLogin();$('lErr').classList.add('hidden')}
 
 /* ---------- навигация ---------- */
-const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение и тесты',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>true,'#0d6b74','#e2f1f2'],['smk','СМК',()=>true,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',isBA,'#9a5b00','#fbf0dd'],['log','Журнал действий',isAdm,'#56606b','#eceef0']];
+const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>true,'#0d6b74','#e2f1f2'],['smk','СМК',()=>true,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',isBA,'#9a5b00','#fbf0dd'],['log','Журнал действий',isAdm,'#56606b','#eceef0']];
 const ICONS={apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',tasks:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3 5l1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>',docs:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',tests:'<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9M22 7v6"/>',equip:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h4M7 13h7"/>',staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',smk:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',summary:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'};
 const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[id]||'')+'</svg>';
 function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('')}
@@ -341,7 +341,7 @@ VIEWS.tasks=async function(){
   const todo=[];
   const qn={};qc.forEach(c=>qn[c.test_id]=c.n);
   tests.forEach(ts=>{
-    if(passed.has(ts.id)||!qn[ts.id])return;
+    if(passed.has(ts.id))return;
     const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
     if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
   const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(o.responsible_role?o.responsible_role===me.role:me.role!=='Руководитель ОГФ')&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
@@ -357,7 +357,7 @@ VIEWS.tasks=async function(){
   if(!total)html+='<div class="card"><b>Все дела выполнены.</b> <span class="mut">Новые ознакомления, тесты и сроки поверок появятся здесь автоматически.</span></div>';
   if(ctl.length)html+='<div class="card"><h2>Контроль по СМК <span class="cnt">'+ctl.length+'</span></h2><div class="note" style="margin:-4px 0 4px">Портал находит эти пункты сам. Они исчезнут, когда дело будет отмечено в соответствующем разделе.</div>'+ctrlHtml(ctl)+'</div>';
   if(acks.length)html+='<div class="card"><h2>Ознакомиться с документами <span class="cnt">'+acks.length+'</span></h2><div class="note" style="margin:-4px 0 8px">Срок ознакомления с новой редакцией — 10 рабочих дней (СМК-СОП-06, п. 8.8.10). Откройте документ, прочитайте и нажмите «Ознакомлен(а)».</div>'+acks.map(a=>{const v=S.vers[a.version_id]||{};return '<div class="li"><div class="m"><b>'+h(a.code||'')+'</b> '+h(a.title)+'<small>Редакция '+h(a.edition||'')+(a.effective_from?' · действует с '+fd(a.effective_from):'')+' · ознакомиться до '+fd(a.due_on)+'</small></div>'+badge(a.state)+(v.file_path?'<button class="btn sec sm" onclick="openVer(\''+a.version_id+'\')">Открыть</button>':'')+'<button class="btn sm" onclick="ackNow(\''+a.version_id+'\')">Ознакомлен(а)</button></div>'}).join('')+'</div>';
-  if(todo.length)html+='<div class="card"><h2>Пройти тест <span class="cnt">'+todo.length+'</span></h2>'+todo.map(x=>'<div class="li"><div class="m">'+h(x.ts.title)+'<small>'+(x.last?'Последняя попытка '+fd(x.last.taken_at.slice(0,10))+': '+x.last.score_percent+'% — не сдан':(x.ev&&x.ev.planned_on?'Обучение по плану: '+fd(x.ev.planned_on):'Назначен'))+'</small></div><button class="btn sm" onclick="startTest(\''+x.ts.id+'\')">Пройти</button></div>').join('')+'</div>';
+  if(todo.length)html+='<div class="card"><h2>Пройти обучение <span class="cnt">'+todo.length+'</span></h2>'+todo.map(x=>'<div class="li"><div class="m">'+h(x.ts.title)+'<small>'+(x.last?'Последняя попытка '+fd(x.last.taken_at.slice(0,10))+': '+x.last.score_percent+'% — не сдан':(x.ev&&x.ev.planned_on?'Обучение по плану: '+fd(x.ev.planned_on):'Назначен'))+'</small></div>'+(qn[x.ts.id]?'<button class="btn sm" onclick="startTest(\''+x.ts.id+'\')">Пройти тест</button>':'<button class="btn sm" onclick="studied(\''+x.ts.id+'\').then(()=>go(\'tasks\'))">Изучил(а) материалы</button>')+'</div>').join('')+'</div>';
   if(tasks.length)html+='<div class="card"><h2>Поручения <span class="cnt">'+tasks.length+'</span></h2>'+tasks.map(x=>{const od=x.due_on&&x.due_on<t;return '<div class="li"><div class="m">'+h(x.title)+'<small>от '+h(empName(x.author_id))+' · '+fd(x.assigned_on)+(x.due_on?' · срок '+fd(x.due_on):'')+(x.comment?' · '+h(x.comment):'')+'</small></div>'+(od?badge('Просрочено'):badge(x.status))+(x.status==='Назначено'?'<button class="btn sec sm" onclick="taskSet(\''+x.id+'\',\'В работе\')">Взять в работу</button>':'')+'<button class="btn sm" onclick="taskSet(\''+x.id+'\',\'Выполнено\')">Выполнено</button></div>'}).join('')+'</div>';
   if(myObl.length)html+='<div class="card"><h2>Обязательства по СОПам <span class="cnt">'+myObl.length+'</span></h2>'+myObl.map(o=>'<div class="li"><div class="m">'+h(o.title)+'<small>'+h(o.basis||'')+(o.form_code?' · форма '+h(o.form_code):'')+' · '+h(o.periodicity)+' · срок '+fd(o.next_due_on)+'</small></div>'+badge(o.state)+'<button class="btn sm" onclick="oblDone(\''+o.id+'\')">Выполнено</button></div>').join('')+'</div>';
   if(eq.length)html+='<div class="card"><h2>Поверка средств измерений — '+h(brName(me.branch_id))+' <span class="cnt">'+eq.length+'</span></h2>'+eq.map(x=>'<div class="li"><div class="m">'+h(x.name)+(x.serial_no?' № '+h(x.serial_no):'')+'<small>'+h(x.location||'')+(x.valid_until?' · поверка до '+fd(x.valid_until):'')+'</small></div>'+badge(x.verification_state)+'<button class="btn sm" onclick="verForm(\''+x.id+'\',true)">Внести поверку</button></div>').join('')+'</div>';
@@ -437,9 +437,9 @@ async function publishVer(vid,did){if(!confirm('Опубликовать ред�
 const KINDS=['Первичное','Последующее','Экстренное','Внешнее','Самообучение'];
 S.edu='tests';
 VIEWS.tests=async function(){
-  const tabs=[['tests','Мои тесты и курсы'],['plan','План-программы'],...(isBA()?[['results','Журнал обучения']]:[]),...(isAdm()?[['editor','Редактор тестов']]:[])];
+  const tabs=[['tests','Курсы'],['plan','Программа обучения'],...(isBA()?[['due','Контроль сроков'],['results','Журнал обучения']]:[])];
   if(!tabs.find(t=>t[0]===S.edu))S.edu='tests';
-  $('view').innerHTML='<h1>Обучение и тесты</h1><div class="sub">СМК-СОП-06 «Обучение персонала». План-программы, курсы и тесты вносят руководитель ОГФ и менеджер по качеству.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.edu?' on':'')+'" onclick="S.edu=\''+t[0]+'\';VIEWS.tests()">'+t[1]+'</button>').join('')+'</div><div id="eduBox"><div class="loading">Загрузка…</div></div>';
+  $('view').innerHTML='<h1>Обучение</h1><div class="sub">СМК-СОП-06 «Обучение персонала». План-программы, курсы и тесты вносят руководитель ОГФ и менеджер по качеству.</div><div class="subnav">'+tabs.map(t=>'<button class="sb'+(t[0]===S.edu?' on':'')+'" onclick="S.edu=\''+t[0]+'\';VIEWS.tests()">'+t[1]+'</button>').join('')+'</div><div id="eduBox"><div class="loading">Загрузка…</div></div>';
   if(!S.docs.length||!S.docs[0].doc_type)S.docs=await q('documents','order=folder,code,title');
   try{await EDU[S.edu]()}catch(e){$('eduBox').innerHTML='<div class="err">'+h(e.message)+'</div>'}};
 const EDU={};
@@ -449,9 +449,25 @@ async function eduBase(){
 const docLinks=ids=>(ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean).map(d=>'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>').join(' · ');
 EDU.tests=async function(){
   const[tests,res]=await Promise.all([eduBase(),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
-  const act=tests.filter(t=>t.active);
-  $('eduBox').innerHTML=act.length?act.map(ts=>{const my=res.filter(r=>r.test_id===ts.id);const ok=my.some(r=>r.passed);const n=S.qn[ts.id]||0;const best=my.filter(r=>r.score_percent!=null).map(r=>r.score_percent);
-    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+'</h2><div class="small mut">'+(n?Math.min(n,ts.questions_per_attempt)+' вопр. · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%':'Курс без теста — оценка «зачёт» отмечается руководителем')+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+(n?'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button>':'')+'</div>'+(ts.description?'<div class="note">'+h(ts.description)+'</div>':'')+((ts.document_ids||[]).length?'<div class="small" style="margin-top:8px">Материалы: '+docLinks(ts.document_ids)+'</div>':'')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+(best.length?' · лучший результат '+Math.max(...best)+'%':'')+' · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'}).join(''):'<div class="empty">Активных курсов нет</div>'};
+  const act=tests.filter(t=>t.active),arch=tests.filter(t=>!t.active);
+  const card=ts=>{const my=res.filter(r=>r.test_id===ts.id);const ok=my.some(r=>r.passed);const n=S.qn[ts.id]||0;const best=my.filter(r=>r.score_percent!=null).map(r=>r.score_percent);
+    return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+(ts.active?'':' <span class="b gry">в архиве</span>')+'</h2><div class="small mut">'+(n?'Тест: '+Math.min(n,ts.questions_per_attempt)+' вопр. из '+n+' · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%':'Зачёт по изучению материалов')+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+(ts.active?(n?'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button>':(ok?'':'<button class="btn" onclick="studied(\''+ts.id+'\')">Изучил(а) материалы</button>')):'')+(isAdm()?'<button class="btn sec sm" onclick="testForm(\''+ts.id+'\')">Настройки</button><button class="btn sec sm" onclick="qList(\''+ts.id+'\')">Вопросы ('+n+')</button>':'')+'</div>'+(ts.description?'<div class="note">'+h(ts.description)+'</div>':'')+((ts.document_ids||[]).length?'<div class="small" style="margin-top:8px"><b>Материалы:</b> '+docLinks(ts.document_ids)+'</div>':'<div class="small mut" style="margin-top:8px">Материалы не прикреплены</div>')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+(best.length?' · лучший результат '+Math.max(...best)+'%':'')+' · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'};
+  $('eduBox').innerHTML='<div class="flt"><span class="mut small grow">Курс — это материалы из раздела «Документы» плюс тест или зачёт по изучению материалов (СМК-СОП-06, п. 8.8.3).</span>'+(isAdm()?'<button class="btn" onclick="testForm()">+ Создать курс</button>':'')+'</div>'+(act.length?act.map(card).join(''):'<div class="empty">Курсов нет</div>')+(isAdm()&&arch.length?'<h3 style="margin:20px 0 8px">Архив курсов</h3>'+arch.map(card).join(''):'')};
+async function studied(id){if(!confirm('Подтвердите, что вы изучили материалы курса. Отметка равна устному опросу и засчитывается как «зачёт».'))return;try{await rpc('mark_studied',{p_test:id});toast('Отметка об изучении сохранена');if(S.view==='tests')EDU.tests()}catch(e){fail(e)}}
+/* --- контроль сроков --- */
+EDU.due=async function(){
+  const[ev,res,pr]=await Promise.all([q('training_events','test_id=not.is.null&order=planned_on'),q('test_results','passed=eq.true&select=test_id,employee_id,taken_at'),q('training_programs','select=id,year')]);
+  if(!S.tests.length)await eduBase();
+  const passed=new Set(res.map(r=>r.test_id+'|'+r.employee_id));
+  const rows=[];
+  ev.forEach(e=>{const ts=S.tests.find(t=>t.id===e.test_id);if(!ts||!ts.required)return;
+    S.emps.filter(m=>m.active&&(isAdm()||m.branch_id===S.me.branch_id)&&(!e.target_roles||!e.target_roles.length||e.target_roles.includes(m.role))&&(e.branch_id==null||e.branch_id===m.branch_id)).forEach(m=>{
+      if(passed.has(ts.id+'|'+m.id))return;const due=e.held_on?addDays(e.held_on,14):e.planned_on;
+      rows.push({m,ts,e,due,st:!due?'Нет срока':due<today()?'Просрочено':daysTo(due)<=30?'Скоро срок':'В плане'})})});
+  S.dueRows=rows;
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="duF" onchange="dueDraw()">'+opts([['','Все незакрытые'],['Просрочено','Только просроченные'],['Скоро срок','Срок в ближайшие 30 дней']],'')+'</select><select class="i" id="duE" onchange="dueDraw()">'+opts(S.emps.filter(e=>e.active&&(isAdm()||e.branch_id===S.me.branch_id)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span><button class="btn sec" onclick="window.print()">Печать</button></div><div class="note" style="margin:-6px 0 10px">Кто не прошёл обязательное обучение по программе. Срок — дата мероприятия по плану (если проведено — 14 дней после).</div><div id="duL"></div>';dueDraw()};
+function dueDraw(){const f=val('duF'),e=val('duE');const L=S.dueRows.filter(r=>(!f||r.st===f)&&(!e||r.m.id===e));
+  $('duL').innerHTML=L.length?'<div class="tw"><table><tr><th>Сотрудник</th><th>Филиал</th><th>Курс</th><th>Мероприятие</th><th>Срок</th><th>Состояние</th></tr>'+L.map(r=>'<tr><td>'+h(fio(r.m.full_name))+'</td><td>'+h(brName(r.m.branch_id))+'</td><td>'+h(r.ts.title)+'</td><td class="small">'+h(r.e.topic.slice(0,90))+'</td><td>'+fd(r.due)+'</td><td>'+badge(r.st)+'</td></tr>').join('')+'</table></div>':'<div class="empty">Все обязательные курсы пройдены</div>'}
 /* --- план-программы --- */
 EDU.plan=async function(){
   const[pr,ev]=await Promise.all([q('training_programs','order=year.desc,created_at.desc'),q('training_events','order=planned_on.nullslast')]);
@@ -459,7 +475,7 @@ EDU.plan=async function(){
   S.progs=pr;S.evs=ev;
   const years=[...new Set(pr.map(p=>p.year).concat(ev.map(e=>+(e.planned_on||'').slice(0,4)).filter(Boolean)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
   if(!S.eduYear)S.eduYear=new Date().getFullYear();
-  $('eduBox').innerHTML='<div class="flt"><select class="i" id="pY" onchange="S.eduYear=+this.value;planDraw()">'+opts(years.map(y=>[y,y+' год']),S.eduYear)+'</select>'+(isAdm()?'<span class="grow"></span><button class="btn" onclick="progForm()">+ План-программа</button><button class="btn sec" onclick="evForm()">+ Мероприятие вне плана</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="pList"></div>';
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="pY" onchange="S.eduYear=+this.value;planDraw()">'+opts(years.map(y=>[y,y+' год']),S.eduYear)+'</select>'+(isAdm()?'<span class="grow"></span><button class="btn" onclick="progForm()">+ План-программа</button><button class="btn sec" onclick="evForm()">+ Мероприятие вне плана</button><button class="btn sec" onclick="coursesFromPlan()">Создать курсы из плана</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="pList"></div>';
   planDraw()};
 function planDraw(){
   const y=S.eduYear,P=S.progs.filter(p=>p.year===y);
@@ -494,6 +510,12 @@ async function evSave(id){
   try{const f=$('evF').files[0];if(f){row.protocol_file_path='training/protocols/'+Date.now()+'.'+ext(f.name);await upload('documents',row.protocol_file_path,f)}
     if(id)await upd('training_events','id=eq.'+id,row);else await ins('training_events',row);closeModal();toast('Сохранено');EDU.plan()}
   catch(e){fail(e);busy('evBtn',false)}}
+async function coursesFromPlan(){
+  const ids=S.progs.filter(p=>p.year===S.eduYear).map(p=>p.id);const E2=S.evs.filter(e=>ids.includes(e.program_id)&&!e.test_id);
+  if(!E2.length)return toast('У всех мероприятий плана на '+S.eduYear+' год курсы уже есть');
+  if(!confirm('Создать курсы для '+E2.length+' мероприятий без курса? Материалы курса — документы мероприятия; вопросы теста можно добавить потом.'))return;
+  try{for(const e of E2){const t=await ins('tests',{title:e.topic.length>140?e.topic.slice(0,137)+'…':e.topic,document_ids:e.document_ids||[],description:'Курс по план-программе '+S.eduYear+' г. ('+e.kind+')',required:true,active:true});await upd('training_events','id=eq.'+e.id,{test_id:t[0].id})}
+    toast('Создано курсов: '+E2.length);await eduBase();EDU.plan()}catch(er){fail(er)}}
 /* --- журнал обучения --- */
 EDU.results=async function(){
   if(!S.tests.length)await eduBase();
@@ -514,7 +536,7 @@ async function zachSave(){
   catch(e){fail(e);busy('zB',false)}}
 async function resDel(id){if(!confirm('Удалить запись о результате?'))return;try{await del('test_results','id=eq.'+id);toast('Удалено');EDU.results()}catch(e){fail(e)}}
 /* --- редактор тестов --- */
-EDU.editor=async function(){
+EDU._editor=async function(){
   await eduBase();
   $('eduBox').innerHTML='<div class="flt"><span class="grow"></span><button class="btn" onclick="testForm()">+ Новый курс / тест</button></div><div class="tw"><table><tr><th>Курс / тест</th><th>Вопросов в базе</th><th>В попытке</th><th>Время</th><th>Порог</th><th>Состояние</th><th></th></tr>'+S.tests.map(t=>'<tr><td>'+h(t.title)+'</td><td>'+(S.qn[t.id]||'<span class="mut">0 — зачёт</span>')+'</td><td>'+t.questions_per_attempt+'</td><td>'+t.time_limit_min+' мин</td><td>'+t.pass_percent+'%</td><td>'+(t.active?'<span class="b grn">активен</span>':'<span class="b gry">в архиве</span>')+'</td><td style="white-space:nowrap"><button class="btn sec sm" onclick="testForm(\''+t.id+'\')">Настройки</button> <button class="btn sm" onclick="qList(\''+t.id+'\')">Вопросы</button></td></tr>').join('')+'</table></div>'};
 function testForm(id){
@@ -525,7 +547,7 @@ async function testSave(id){
   const row={title:val('tT'),description:nul(val('tDs')),questions_per_attempt:+val('tQ')||10,time_limit_min:+val('tM')||15,pass_percent:+val('tP')||75,required:$('tR').checked,active:$('tA').checked,document_ids:[...$('tDoc').selectedOptions].map(o=>o.value)};
   if(!row.title)return toast('Укажите наименование',true);
   busy('tB',true);
-  try{if(id)await upd('tests','id=eq.'+id,row);else await ins('tests',row);closeModal();toast('Сохранено');EDU.editor()}catch(e){fail(e);busy('tB',false)}}
+  try{if(id)await upd('tests','id=eq.'+id,row);else await ins('tests',row);closeModal();toast('Сохранено');EDU.tests()}catch(e){fail(e);busy('tB',false)}}
 async function qList(tid){
   const t=S.tests.find(x=>x.id===tid);const qs=await q('questions','test_id=eq.'+tid+'&order=id');S.qs=qs;
   openModal('Вопросы: '+h(t.title),(qs.length?qs.map((x,n)=>'<div class="q"><div class="row"><div class="grow qt">'+(n+1)+'. '+h(x.text)+'</div><button class="btn sec sm" onclick="qForm(\''+tid+'\',\''+x.id+'\')">Изм.</button><button class="btn red sm" onclick="qDel(\''+tid+'\',\''+x.id+'\')">×</button></div>'+(x.options||[]).map((o,i)=>'<div class="small" style="padding:2px 6px;'+((x.correct||[]).includes(i)?'color:var(--g);font-weight:600':'')+'">'+((x.correct||[]).includes(i)?'✓ ':'○ ')+h(o)+'</div>').join('')+(x.sop_point?'<div class="small mut">Пункт СОП: '+h(x.sop_point)+'</div>':'')+'</div>').join(''):'<div class="empty">Вопросов нет — курс оценивается зачётом</div>')+'<div class="mf"><button class="btn" onclick="qForm(\''+tid+'\')">+ Вопрос</button></div>',true)}
@@ -538,7 +560,7 @@ async function qSave(tid,id){
   if(!val('qT')||o.length<2||!c.length)return toast('Нужны текст, минимум 2 варианта и номер правильного',true);
   const row={test_id:tid,text:val('qT'),options:o,correct:[...new Set(c)].sort(),sop_point:nul(val('qS')),explanation:nul(val('qE'))};
   busy('qB',true);
-  try{if(id)await upd('questions','id=eq.'+id,row);else await ins('questions',row);toast('Сохранено');await eduBase();qList(tid)}catch(e){fail(e);busy('qB',false)}}
+  try{if(id)await upd('questions','id=eq.'+id,row);else await ins('questions',row);toast('Сохранено');await eduBase();qList(tid);if(S.edu==='tests')EDU.tests()}catch(e){fail(e);busy('qB',false)}}
 async function qDel(tid,id){if(!confirm('Удалить вопрос?'))return;try{await del('questions','id=eq.'+id);await eduBase();qList(tid)}catch(e){fail(e)}}
 
 async function docMat(id){const v=await q('document_versions','document_id=eq.'+id+'&is_current=eq.true&select=id,file_path,document_id');if(v[0]&&v[0].file_path){S.vers[v[0].id]=v[0];openVer(v[0].id)}else toast('Файл материала не загружен',true)}
