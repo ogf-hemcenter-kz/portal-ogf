@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета специалиста ОГФ · итоги 2026 года</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f8a4c'/%3E%3Cpath d='M20 18h24v30H20z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M26 28h12M26 36h12' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b2530;--ink2:#56606b;--line:#d5dbe1;--line2:#edf1f4;--bg:#eef2f5;--acc:#17415a;--accl:#e4edf2;--g:#2e6f3e;--gl:#e6f2e8;--red:#a3342a;--redl:#f8e6e4;--org:#9a5b00;--orgl:#fdf1dc;--r:6px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+.hidden{display:none!important}
+header{background:var(--acc);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header b{font-size:17px}
+header .sp{flex:1}
+header .who{font-size:13px;opacity:.9}
+header a{color:#fff}
+.wrap{max-width:1050px;margin:0 auto;padding:20px 16px 150px}
+.card{scroll-margin-top:80px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(10,30,45,.08);padding:20px 22px;margin-bottom:16px;border-left:5px solid var(--acc)}
+.card.g{border-left-color:var(--g)}
+h1{font-size:22px;margin:0 0 4px;color:var(--acc)}
+h2{font-size:18px;margin:0 0 6px;color:var(--acc)}
+.sub{color:var(--ink2);margin-bottom:14px}
+.note{color:var(--ink2);font-size:13.5px;margin:0 0 12px}
+label.q{display:block;font-weight:600;margin:14px 0 6px}
+textarea,input.i,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input.i:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.row{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbfcfd}
+.row .rl{font-weight:600;margin-bottom:8px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.grid label{display:block;font-size:13px;color:var(--ink2);margin-bottom:3px}
+.grid textarea{min-height:64px}
+.sc{display:flex;gap:6px;flex-wrap:wrap}
+.sc label{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;background:#fff;font-size:14px;color:var(--ink)}
+.sc input{display:none}
+.sc input:checked+span{font-weight:700}
+.sc label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+.radio label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:var(--r);border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+.btn.g{background:var(--g);border-color:var(--g)}
+.btn.l{background:#fff;color:var(--acc)}
+.btn:disabled{opacity:.6;cursor:default}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:5}
+.bar .st{color:var(--ink2);font-size:13.5px}
+.err{background:var(--redl);color:var(--red);padding:10px 12px;border-radius:var(--r);margin:10px 0}
+.ok{background:var(--gl);color:var(--g);padding:10px 12px;border-radius:var(--r);margin:10px 0}
+.b{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12.5px;font-weight:600}
+.b.grn{background:var(--gl);color:var(--g)}.b.org{background:var(--orgl);color:var(--org)}.b.gry{background:var(--line2);color:var(--ink2)}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.t th{font-size:13px;color:var(--ink2);font-weight:600}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#17415a 0%,#17415a 38%,var(--bg) 38%)}
+.lbox{background:#fff;border-radius:10px;box-shadow:0 10px 40px rgba(10,30,45,.18);width:100%;max-width:430px;padding:28px;border-top:6px solid var(--g)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.toc a{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--accl);color:var(--acc);text-decoration:none}
+.ans{white-space:pre-wrap}
+.ro .row{background:#fff}
+.ro .ansv{white-space:pre-wrap;padding:6px 0;border-bottom:1px dashed var(--line2)}
+@media print{header,.bar,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <div class="lbox">
+    <h1 style="margin-bottom:2px">Анкета специалиста ОГФ</h1>
+    <div class="sub">по итогам 2026 года · вход как в портал ОГФ</div>
+    <label class="q">Почта, с которой вы входите в портал</label>
+    <input class="i" id="lEmail" type="email" autocomplete="username">
+    <label class="q">Код доступа</label>
+    <input class="i" id="lCode" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="lErr" class="err hidden"></div>
+    <div style="margin-top:16px"><button class="btn" id="lBtn" onclick="doLogin()">Войти</button></div>
+    <p class="note" style="margin-top:14px">Если вы ещё ни разу не входили в портал, сначала откройте <a href="./">портал ОГФ</a> и пройдите «Первый вход».</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header><b>Анкета специалиста ОГФ · итоги 2026 года</b><span class="sp"></span><span class="who" id="who"></span><a href="./" class="who">Портал</a><a href="#" class="who" onclick="logout();return false">Выйти</a></header>
+  <div class="wrap" id="view"></div>
+</div>
+<div class="bar hidden" id="bar"><span class="st" id="saveSt"></span><button class="btn l" id="bSave" onclick="save(false)">Сохранить черновик</button><button class="btn g" id="bSend" onclick="send()">Отправить руководителю</button></div>
+
+<script>
+const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
+const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
+const LS='ogf_portal_session_v1';
+const SURVEY='itogi-2026';
+const DEADLINE='2026-12-25';
+const S={sess:null,me:null,branches:[],row:null,dirty:false,timer:null};
+const $=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fdt=s=>{if(!s)return '';const d=new Date(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const brName=id=>{const b=S.branches.find(x=>x.id===id);return b?b.name:''};
+
+/* ---------- структура анкеты ---------- */
+const APPS=['Электронное рабочее место ОГФ (портал)','Telegram-бот портала ОГФ','Анализ остатков','Сроки годности','Годовая заявка','Заявки на ЛС и МИ','Выписка требований (требования выписывают медсестры; оцените, удобно ли аптеке их получать и обрабатывать)','Контроль цен (приказ № ҚР ДСМ-77)','ФармаБаланс (перераспределение между филиалами)','Проверка знаний медсестер по СОПам','Другое (укажите в поле «что дает»)'];
+const SEC=[
+ {id:'s1',t:'1. Что я сделал(а) за 2026 год',n:'Что вы провели, внедрили, довели до конца, придумали или улучшили сами: порядок работы, таблицу, форму, способ контроля, обучение коллег, проверку отделения и т.д.',
+  items:[{k:'done',type:'rows',rows:5,num:'Дело',cols:['Что сделано','Какую задачу это решило','Что получилось в итоге']},
+         {k:'proud',type:'q',q:'Чем из сделанного за год вы больше всего довольны?'}]},
+ {id:'s2',t:'2. Что изменилось в моей работе за год',n:'Что появилось или изменилось на рабочем месте и в порядке работы и что это вам дало. Если изменений нет, напишите «нет».',
+  items:[{k:'chg',type:'rows',labels:['Оборудование (холодильники, логгеры, термометры и др.)','Мебель, стеллажи, помещение','Компьютер, оргтехника, связь','Программы и приложения','Процедуры (СОПы), формы, порядок работы','Обучение и поддержка','Другое'],cols:['Как было','Как стало','Что это дало в работе']}]},
+ {id:'s3',t:'3. Приложения ОГФ: помогают ли они мне',n:'Все приложения созданы в отделе в 2025-2026 годах. Нам важно понять, что они реально дают в работе. Оценка: 5 - очень помогает, без него уже не представляю работу; 4 - помогает; 3 - пользуюсь, но пользы немного; 2 - скорее мешает; 1 - не помогает. Если приложением не пользуетесь, отметьте «нет» и напишите почему.',
+  items:[{k:'apps',type:'apps'},
+         {k:'time',type:'q',q:'Сколько времени, по вашей оценке, приложения экономят вам в неделю или в месяц? На какой работе больше всего?'},
+         {k:'errors',type:'q',q:'Стало ли меньше ошибок, пересчетов, звонков и переписки? Приведите пример.'},
+         {k:'next',type:'q',q:'Какую работу вы хотели бы автоматизировать следующей?'}]},
+ {id:'s4',t:'4. Обучение',items:[
+   {k:'tr_best',type:'q',q:'Какое обучение 2026 года было для вас самым полезным и почему?'},
+   {k:'tr_used',type:'q',q:'Что из изученного вы применили в работе?'},
+   {k:'tr_fmt',type:'q',q:'Какой формат обучения вам удобнее: семинар, практикум на рабочем месте, деловая игра, разбор случаев, самообучение с тестом? Почему?'},
+   {k:'tr_new',type:'q',q:'Какие темы, по вашему мнению, нужно добавить в обучение 2027 года?'},
+   {k:'tr_me',type:'q',q:'Готовы ли вы провести обучение для коллег? По какой теме?'}]},
+ {id:'s5',t:'5. Что мешало и что я предлагаю',items:[
+   {k:'hinder',type:'q',q:'Что больше всего мешало работать в 2026 году?'},
+   {k:'double',type:'q',q:'Какая работа занимает лишнее время или выполняется дважды (в разных программах, на бумаге и в электронном виде)?'},
+   {k:'lack',type:'q',q:'Чего не хватает для работы: оборудования, программ, мебели, персонала, обучения, информации?'},
+   {k:'prop',type:'rows',rows:3,num:'Предложение',cols:['Что предлагаю улучшить','Какую проблему это решит','Что для этого нужно']}]},
+ {id:'s6',t:'6. Риски моего участка работы на 2027 год',n:'Назовите два основных риска своего участка: что может пойти не так. Ответы используются на установочной сессии 29.01.2027 и при оценке рисков (СМК-СОП-05).',
+  items:[{k:'risk',type:'rows',rows:2,num:'Риск',cols:['Риск','К чему может привести','Что предлагаю сделать']}]},
+ {id:'s7',t:'7. Одной фразой',items:[
+   {k:'main',type:'q',q:'Главное, что изменилось в моей работе за 2026 год:',small:1},
+   {k:'one',type:'q',q:'Если бы я мог(ла) изменить в работе отдела одну вещь, это было бы:',small:1}]},
+ {id:'s8',t:'8. Можно ли привести ваши слова в презентации',items:[
+   {k:'cite',type:'radio',opts:['можно, с указанием Ф.И.О. и филиала','можно, без указания Ф.И.О.','прошу не цитировать']}]}
+];
+
+/* ---------- база ---------- */
+function loadSess(){try{S.sess=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){S.sess=null}}
+function saveSess(s){S.sess=s;try{s?localStorage.setItem(LS,JSON.stringify(s)):localStorage.removeItem(LS)}catch(e){}}
+function ru(m){m=String(m||'');
+  if(/row-level security|permission denied/i.test(m))return 'Недостаточно прав для этого действия';
+  if(/JWT expired/i.test(m))return 'Сеанс истёк — войдите снова';
+  if(/Failed to fetch|NetworkError/i.test(m))return 'Нет связи с базой. Проверьте интернет';
+  return m}
+async function authReq(path,body){
+  let r;try{r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error(ru(e.message))}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const er=new Error(ru(j.msg||j.message||j.error_description||j.error||('Ошибка '+r.status)));er.code=j.error_code||j.code;throw er}
+  return j}
+function keepSess(j){if(j&&j.access_token){saveSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000});return true}return false}
+async function token(){
+  if(!S.sess)return null;
+  if(Date.now()>S.sess.exp-60000){
+    try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:S.sess.rt}))}
+    catch(e){saveSess(null);showLogin('Сеанс истёк — войдите снова');throw e}}
+  return S.sess.at}
+async function api(path,o={}){
+  const hd=Object.assign({apikey:KEY},o.headers||{});let body=o.body;
+  if(!o.anon){const t=await token();if(t)hd.Authorization='Bearer '+t}
+  if(body!==undefined){hd['Content-Type']='application/json';body=JSON.stringify(body)}
+  let r;try{r=await fetch(SB+path,{method:o.method||'GET',headers:hd,body})}catch(e){throw new Error(ru(e.message))}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
+  if(!r.ok)throw new Error(ru((j&&(j.message||j.msg||j.error_description||j.error))||('Ошибка '+r.status)));
+  return j}
+const q=(t,p)=>api('/rest/v1/'+t+(p?'?'+p:''));
+const rpc=(fn,args,anon)=>api('/rest/v1/rpc/'+fn,{method:'POST',body:args||{},anon});
+
+/* ---------- вход ---------- */
+function showLogin(msg){$('app').classList.add('hidden');$('bar').classList.add('hidden');$('login').classList.remove('hidden');if(msg){$('lErr').textContent=msg;$('lErr').classList.remove('hidden')}
+  try{const le=localStorage.getItem('ogf_last_email');if(le)$('lEmail').value=le}catch(e){}}
+async function doLogin(){
+  const email=$('lEmail').value.trim().toLowerCase(),code=$('lCode').value.trim().toLowerCase();
+  $('lErr').classList.add('hidden');
+  if(!email||!code){$('lErr').textContent='Введите почту и код';$('lErr').classList.remove('hidden');return}
+  const b=$('lBtn');b.disabled=true;b.textContent='Вход…';
+  try{
+    const c=await rpc('check_login',{p_email:email,p_code:code},true);
+    if(c==='bad_code')throw new Error('Неверный код доступа');
+    if(c==='no_email')throw new Error('Эта почта не привязана ни к одному сотруднику. Войдите сначала в портал ОГФ через «Первый вход».');
+    keepSess(await authReq('token?grant_type=password',{email,password:'ogf-'+code}));
+    try{localStorage.setItem('ogf_last_email',email)}catch(e){}
+    await start();
+  }catch(e){$('lErr').textContent=e.message;$('lErr').classList.remove('hidden')}
+  finally{b.disabled=false;b.textContent='Войти'}}
+async function logout(){if(S.dirty)await save(false,true);try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}saveSess(null);location.reload()}
+
+/* ---------- старт ---------- */
+async function start(){
+  const me=await rpc('me');
+  if(!me||!me.id){saveSess(null);return showLogin('Почта не найдена среди действующих сотрудников ОГФ')}
+  S.me=me;S.branches=await q('branches','order=id');
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  $('who').textContent=me.full_name+(me.branch_id?' · '+brName(me.branch_id):'');
+  if(me.role==='Руководитель ОГФ')return headView();
+  const r=await q('survey_responses','survey=eq.'+SURVEY+'&employee_id=eq.'+me.id);
+  S.row=r[0]||null;
+  renderForm();
+}
+
+/* ---------- форма ---------- */
+const A=()=>(S.row&&S.row.answers)||{};
+function fld(key,ph,small){return '<textarea data-k="'+key+'" placeholder="'+h(ph||'')+'"'+(small?' style="min-height:56px"':'')+'>'+h(A()[key]||'')+'</textarea>'}
+function renderItem(it){
+  if(it.type==='q')return '<label class="q">'+h(it.q)+'</label>'+fld(it.k,'',it.small);
+  if(it.type==='rows'){
+    const list=it.labels||Array.from({length:it.rows},(_,i)=>it.num+' '+(i+1));
+    return list.map((lb,i)=>'<div class="row"><div class="rl">'+h(lb)+'</div><div class="grid">'+it.cols.map((c,j)=>'<div><label>'+h(c)+'</label>'+fld(it.k+'_'+i+'_'+j)+'</div>').join('')+'</div></div>').join('')}
+  if(it.type==='apps'){
+    return APPS.map((ap,i)=>{const use=A()['app_'+i+'_use']||'',sc=A()['app_'+i+'_score']||'';
+      return '<div class="row"><div class="rl">'+h(ap)+'</div>'+
+      '<div class="grid" style="margin-bottom:10px"><div><label>Пользуюсь</label><div class="sc">'+['часто','иногда','нет'].map(v=>'<label><input type="radio" name="u'+i+'" data-k="app_'+i+'_use" value="'+v+'"'+(use===v?' checked':'')+'><span>'+v+'</span></label>').join('')+'</div></div>'+
+      '<div><label>Оценка</label><div class="sc">'+['1','2','3','4','5'].map(v=>'<label><input type="radio" name="s'+i+'" data-k="app_'+i+'_score" value="'+v+'"'+(sc===v?' checked':'')+'><span>'+v+'</span></label>').join('')+'</div></div></div>'+
+      '<div class="grid"><div><label>Что оно мне дает (пример из работы)</label>'+fld('app_'+i+'_gives')+'</div><div><label>Чего не хватает, что исправить</label>'+fld('app_'+i+'_lack')+'</div></div></div>'}).join('')}
+  if(it.type==='radio'){const v=A()[it.k]||'';
+    return '<div class="radio">'+it.opts.map(o=>'<label><input type="radio" name="'+it.k+'" data-k="'+it.k+'" value="'+h(o)+'"'+(v===o?' checked':'')+'> '+h(o)+'</label>').join('')+'</div>'}
+  return ''}
+function renderForm(){
+  const r=S.row,sent=r&&r.status==='Отправлено';
+  let html='<div class="card g"><h1>Анкета специалиста отдела госпитальной фармации</h1><div class="sub">по итогам 2026 года · '+h(S.me.full_name)+' · '+h(S.me.role)+(S.me.branch_id?' · '+h(brName(S.me.branch_id)):'')+'</div>'+
+    '<p>Заполните анкету самостоятельно и своими словами. Правильных и неправильных ответов нет: нам важно ваше мнение о том, что вы сделали за год, что изменилось в работе, что помогает и что мешает. Ответы войдут в итоги года и в установочную сессию 29.01.2027.</p>'+
+    '<p class="note">Срок — <b>до 25.12.2026</b>. Ответы сохраняются автоматически, можно заполнять в несколько приемов. Когда закончите, нажмите «Отправить руководителю». Ваши ответы видите только вы и руководитель ОГФ.</p>'+
+    (sent?'<div class="ok">Анкета отправлена '+fdt(r.submitted_at)+'. До 25.12.2026 ее можно дополнить — изменения сохранятся автоматически.</div>':'')+
+    '<div class="toc noprint">'+SEC.map(s=>'<a href="#'+s.id+'">'+h(s.t.split('. ')[0])+'. '+h(s.t.split('. ').slice(1).join('. '))+'</a>').join('')+'</div></div>';
+  html+=SEC.map(s=>'<div class="card" id="'+s.id+'"><h2>'+h(s.t)+'</h2>'+(s.n?'<p class="note">'+h(s.n)+'</p>':'')+s.items.map(renderItem).join('')+'</div>').join('');
+  html+='<div id="formErr" class="err hidden"></div>';
+  $('view').innerHTML=html;
+  $('bar').classList.remove('hidden');
+  $('bSend').textContent=sent?'Сохранить изменения':'Отправить руководителю';
+  $('saveSt').textContent=r?'Сохранено '+fdt(r.updated_at):'Черновик еще не сохранен';
+  $('view').addEventListener('input',onEdit);$('view').addEventListener('change',onEdit);
+}
+function collect(){const a={};
+  document.querySelectorAll('#view textarea[data-k]').forEach(t=>{const v=t.value.trim();if(v)a[t.dataset.k]=v});
+  document.querySelectorAll('#view input[type=radio][data-k]:checked').forEach(t=>a[t.dataset.k]=t.value);
+  return a}
+function onEdit(){S.dirty=true;$('saveSt').textContent='Есть несохраненные изменения…';clearTimeout(S.timer);S.timer=setTimeout(()=>save(false,true),2500)}
+async function save(submit,quiet){
+  clearTimeout(S.timer);
+  const answers=collect();
+  const status=submit||(S.row&&S.row.status==='Отправлено')?'Отправлено':'Черновик';
+  const bs=$('bSave'),bd=$('bSend');if(!quiet){bs.disabled=bd.disabled=true}
+  try{
+    let res;
+    if(S.row)res=await api('/rest/v1/survey_responses?id=eq.'+S.row.id,{method:'PATCH',body:{answers,status},headers:{Prefer:'return=representation'}});
+    else res=await api('/rest/v1/survey_responses',{method:'POST',body:{survey:SURVEY,answers,status},headers:{Prefer:'return=representation'}});
+    S.row=res[0];S.dirty=false;
+    $('saveSt').textContent=(status==='Отправлено'?'Отправлено · сохранено ':'Черновик сохранен ')+fdt(S.row.updated_at);
+    return true
+  }catch(e){$('saveSt').textContent='Не сохранилось: '+e.message;if(!quiet)alert('Не сохранилось: '+e.message);return false}
+  finally{bs.disabled=bd.disabled=false}}
+async function send(){
+  const a=collect(),miss=[];
+  if(!Object.keys(a).some(k=>k.startsWith('done_')))miss.push('раздел 1 — хотя бы одно дело');
+  const noApp=APPS.slice(0,-1).filter((_,i)=>!a['app_'+i+'_use']);
+  if(noApp.length)miss.push('раздел 3 — отметьте «Пользуюсь» для: '+noApp.map(x=>x.split(' (')[0]).join(', '));
+  if(!a.cite)miss.push('раздел 8 — можно ли приводить ваши слова');
+  const er=$('formErr');
+  if(miss.length){er.innerHTML='<b>Перед отправкой заполните:</b><br>'+miss.map(h).join('<br>');er.classList.remove('hidden');er.scrollIntoView({behavior:'smooth',block:'center'});return}
+  er.classList.add('hidden');
+  const first=!(S.row&&S.row.status==='Отправлено');
+  if(first&&!confirm('Отправить анкету руководителю ОГФ? До 25.12.2026 ее можно будет дополнить.'))return;
+  if(await save(true)){if(first){renderForm();window.scrollTo(0,0)}}
+}
+window.addEventListener('beforeunload',e=>{if(S.dirty){save(false,true);e.preventDefault();e.returnValue=''}});
+
+/* ---------- руководитель ---------- */
+async function headView(){
+  const st=await rpc('survey_status',{p_survey:SURVEY});
+  const all=await q('survey_responses','survey=eq.'+SURVEY);
+  S.all=all;
+  const sent=st.filter(x=>x.status==='Отправлено').length;
+  let html='<div class="card g"><h1>Анкеты специалистов · итоги 2026 года</h1><div class="sub">Срок — 25.12.2026 · отправлено '+sent+' из '+st.length+'</div>'+
+   '<table class="t"><tr><th>Сотрудник</th><th>Филиал</th><th>Статус</th><th>Обновлено</th><th></th></tr>'+
+   st.map(x=>{const r=all.find(a=>a.employee_id===x.employee_id);
+     return '<tr><td>'+h(x.full_name)+'<br><small class="note">'+h(x.role)+'</small></td><td>'+h(brName(x.branch_id))+'</td><td><span class="b '+(x.status==='Отправлено'?'grn':x.status==='Черновик'?'org':'gry')+'">'+h(x.status)+'</span>'+(x.submitted_at?'<br><small class="note">'+fdt(x.submitted_at)+'</small>':'')+'</td><td>'+fdt(x.updated_at)+'</td><td>'+(r?'<button class="btn l" onclick="showOne(\''+r.id+'\')">Открыть</button>':'')+'</td></tr>'}).join('')+'</table>'+
+   '<p class="note" style="margin-top:12px">Черновики видны, но учитываются только отправленные анкеты. Не отправившим бот напоминает в утренней сводке — анкета стоит у них в «Поручениях» со сроком 25.12.2026.</p>'+
+   '<div class="noprint"><button class="btn l" onclick="showAll()">Все отправленные анкеты одной страницей (для печати)</button></div></div><div id="one"></div>';
+  $('view').innerHTML=html}
+function roHtml(r){const a=r.answers||{};const e=v=>v?'<div class="ansv">'+h(v)+'</div>':'<div class="ansv note">—</div>';
+  const emp=r._emp||{};
+  let out='<div class="card ro"><h2>'+h(emp.full_name||'')+' · '+h(brName(emp.branch_id))+'</h2><div class="sub">'+h(r.status)+(r.submitted_at?' '+fdt(r.submitted_at):'')+'</div>';
+  SEC.forEach(s=>{out+='<h2 style="font-size:16px;margin-top:16px">'+h(s.t)+'</h2>';
+    s.items.forEach(it=>{
+      if(it.type==='q')out+='<label class="q">'+h(it.q)+'</label>'+e(a[it.k]);
+      else if(it.type==='rows'){const list=it.labels||Array.from({length:it.rows},(_,i)=>it.num+' '+(i+1));
+        list.forEach((lb,i)=>{if(!it.cols.some((_,j)=>a[it.k+'_'+i+'_'+j]))return;out+='<div class="row"><div class="rl">'+h(lb)+'</div>'+it.cols.map((c,j)=>'<label class="note" style="margin:4px 0 0">'+h(c)+'</label>'+e(a[it.k+'_'+i+'_'+j])).join('')+'</div>'})}
+      else if(it.type==='apps')APPS.forEach((ap,i)=>{out+='<div class="row"><div class="rl">'+h(ap)+' — пользуюсь: '+h(a['app_'+i+'_use']||'—')+' · оценка: '+h(a['app_'+i+'_score']||'—')+'</div>'+(a['app_'+i+'_gives']?'<label class="note">Что дает</label>'+e(a['app_'+i+'_gives']):'')+(a['app_'+i+'_lack']?'<label class="note">Чего не хватает</label>'+e(a['app_'+i+'_lack']):'')+'</div>'});
+      else if(it.type==='radio')out+=e(a[it.k]);
+    })});
+  return out+'</div>'}
+async function empOf(r){if(!S.emps)S.emps=await q('employees','select=id,full_name,branch_id');r._emp=S.emps.find(x=>x.id===r.employee_id);return r}
+async function showOne(id){const r=await empOf(S.all.find(x=>x.id===id));$('one').innerHTML=roHtml(r)+'<div class="noprint"><button class="btn l" onclick="window.print()">Печать</button></div>';$('one').scrollIntoView({behavior:'smooth'})}
+async function showAll(){const rs=S.all.filter(x=>x.status==='Отправлено');for(const r of rs)await empOf(r);$('one').innerHTML=rs.length?rs.map(roHtml).join('')+'<div class="noprint"><button class="btn l" onclick="window.print()">Печать</button></div>':'<div class="card">Отправленных анкет пока нет</div>';$('one').scrollIntoView({behavior:'smooth'})}
+
+/* ---------- запуск ---------- */
+loadSess();
+if(S.sess)start().catch(e=>showLogin(e.message));else showLogin();
+</script>
+</body>
+</html>
