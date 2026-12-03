@@ -388,8 +388,9 @@ tr.total td{background:var(--teal-l)!important;font-weight:700;color:var(--teal-
     </div>
     <div class="card">
       <h2>Свод и обмен данными между филиалами</h2>
-      <p class="sub">Каждый филиал сохраняет свои данные по срокам годности в файл и присылает вам. Кнопкой «Добавить из файла (свод)» вы собираете свод по всем филиалам — данные накапливаются (повторная загрузка того же месяца/филиала обновляет его). Формат файла совпадает с отдельным приложением «Сроки годности».</p>
+      <p class="sub"><b>Ежемесячно до 5 числа</b>: загрузите отчёты по срокам годности всех подразделений филиала (аптека, КС, ДС, кабинет разведения) — из 1С, из отдельного приложения «Сроки годности» (кнопка «Добавить из файла») или из Excel — и нажмите <b>«📤 Сдать отчёт в портал»</b>. Передаётся только отчёт за текущий месяц (до 5 декабря — за декабрь, до 5 января — за январь). Данные сразу попадут в свод руководителя ОГФ, пересылать файл не нужно. Приложение должно быть открыто из портала ОГФ (раздел «Приложения»).</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="expPortalSend" style="background:#0a7d4f">📤 Сдать отчёт в портал</button>
         <button class="btn" id="expBackupSave">💾 Сохранить данные в файл</button>
         <input type="file" id="expBackupFile" accept=".json" hidden>
         <button class="btn ghost" id="expBackupMerge">➕ Добавить из файла (свод)</button>
@@ -1259,7 +1260,34 @@ function expBackupImport(file,merge){
   r.readAsText(file);
 }
 let expImportMode="merge";
+
+/* ---------- Связь с порталом ОГФ (общая база) ---------- */
+const PORTAL={SB:"https://ikyjzwyggssgtzdquzhy.supabase.co",KEY:"sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k",LS:"ogf_portal_session_v1",
+  async tok(){let s=null;try{s=JSON.parse(localStorage.getItem(this.LS)||"null")}catch(e){}
+    if(!s||!s.at)throw new Error("Сначала войдите в портал ОГФ (https://ogf-hemcenter-kz.github.io/portal-ogf/) в этом же браузере, затем откройте приложение из раздела «Приложения».");
+    if(Date.now()>(s.exp||0)-60000){
+      const r=await fetch(this.SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:this.KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.rt})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.access_token)throw new Error("Сеанс портала истёк — войдите в портал ОГФ заново.");
+      s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};try{localStorage.setItem(this.LS,JSON.stringify(s))}catch(e){}}
+    return s.at},
+  async rpc(fn,args){const t=await this.tok();
+    const r=await fetch(this.SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:this.KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+    const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
+    if(!r.ok)throw new Error((j&&(j.message||j.msg))||("Ошибка "+r.status));return j}};
 document.getElementById("expBackupSave").onclick=expBackupExport;
+document.getElementById("expPortalSend").onclick=async function(){
+  const d=new Date(),per=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),perName=MONTHS[d.getMonth()]+" "+d.getFullYear();
+  const rows=EXP.filter(x=>x.snapKey===per);
+  if(!rows.length){alert("Нет отчёта по срокам годности за "+perName+".\nСначала загрузите во вкладку «Сроки годности» отчёты подразделений на "+perName+", затем нажмите «Сдать отчёт в портал».");return;}
+  const subs=[...new Set(rows.map(x=>x.subScope||x.sub))].filter(Boolean);const nPos=rows.reduce((s,x)=>s+((x.items&&x.items.length)||0),0);
+  if(!confirm("Сдать в портал отчёт по срокам годности за "+perName+"?\nПодразделения: "+(subs.join(", ")||"—")+"\nПозиций: "+nPos+"\n\nПередаётся только отчёт за "+perName+". Если сдаёте повторно — он заменит прежний."))return;
+  this.disabled=true;
+  try{const r=await PORTAL.rpc("submit_expiry_report",{p_payload:{app:"Сроки годности",v:1,exportedAt:new Date().toISOString(),EXP:rows}});
+    alert("✅ Отчёт за "+perName+" сдан ("+r+").\nРуководитель ОГФ получил уведомление.");}
+  catch(e){alert("Не удалось сдать отчёт: "+e.message);}
+  finally{this.disabled=false;}
+};
 document.getElementById("expBackupMerge").onclick=()=>{expImportMode="merge";document.getElementById("expBackupFile").click();};
 document.getElementById("expBackupReplace").onclick=()=>{expImportMode="replace";document.getElementById("expBackupFile").click();};
 document.getElementById("expBackupFile").onchange=function(){if(this.files[0]){expBackupImport(this.files[0],expImportMode==="merge");this.value="";}};
