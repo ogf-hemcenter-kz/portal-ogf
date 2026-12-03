@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.11 · 01.12.2026';
+const VER='Онлайн-портал ОГФ · v2.13 · 03.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -320,7 +320,17 @@ async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch(e
 const NAV=[['tasks','Мои задачи',()=>true,'#17415a','#e4edf2'],['apps','Приложения',()=>true,'#17415a','#e4edf2'],['docs','Документы',()=>true,'#2459a6','#e6eefa'],['tests','Обучение',()=>true,'#2e6f3e','#e6f2e8'],['equip','Оборудование',()=>!kab(),'#0d6b74','#e2f1f2'],['smk','СМК',()=>!S.me||S.me.role!==NURSE,'#a3342a','#fbe9e6'],['staff','Сотрудники',isBA,'#6d3f96','#f1eaf7'],['summary','Сводка руководителя',()=>isHead()&&!kab(),'#9a5b00','#fbf0dd'],['log','Журнал действий',()=>isHead()&&!kab(),'#56606b','#eceef0']];
 const ICONS={apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',tasks:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3 5l1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>',docs:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',tests:'<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9M22 7v6"/>',equip:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h4M7 13h7"/>',staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',smk:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',summary:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',log:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'};
 const icon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[id]||'')+'</svg>';
-function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+(n[0]==='tasks'&&isBA()&&kab()?'Задачи кабинета':n[1])+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('')}
+function buildNav(){$('navItems').innerHTML=NAV.filter(n=>n[2]()).map(n=>'<button id="nv_'+n[0]+'" style="--c:'+n[3]+'" onclick="go(\''+n[0]+'\')"><span>'+(n[0]==='tasks'&&isBA()&&kab()?'Задачи кабинета':n[1])+'</span><span class="cnt hidden" id="nc_'+n[0]+'"></span></button>').join('');inboxCnt()}
+/* ---- «входящие» руководителя: счётчик на вкладке, в заголовке и на значке ---- */
+let INBOX=[],INBOX_T=null,ICON0=null;
+async function inboxCnt(){
+  if(!S.me||!isHead())return;
+  try{INBOX=await rpc('head_inbox')||[]}catch(e){return}
+  const n=INBOX.length;setCnt('summary',n);document.title=(n?'('+n+') ':'')+'Портал ОГФ';
+  try{const l=document.querySelector('link[rel="icon"]');if(!ICON0)ICON0=l.href;
+    if(!n){l.href=ICON0}else{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const im=new Image();
+      im.onload=()=>{x.drawImage(im,0,0,64,64);x.fillStyle='#e0262f';x.beginPath();x.arc(46,18,18,0,7);x.fill();x.fillStyle='#fff';x.font='bold 24px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(n>9?'9+':String(n),46,19);l.href=c.toDataURL('image/png')};im.src=ICON0}}catch(e){}
+  if(!INBOX_T)INBOX_T=setInterval(inboxCnt,60000)}
 function setCnt(v,n){const c=$('nc_'+v);if(!c)return;c.textContent=n;c.classList.toggle('hidden',!n)}
 const VIEWS={};
 async function go(v){
@@ -385,7 +395,21 @@ VIEWS.tasks=async function(){
   $('view').innerHTML=html};
 async function openVer(vid){let v=S.vers[vid];if(!v){const r=await q('document_versions','id=eq.'+vid+'&select=id,file_path,document_id,edition');v=r[0];S.vers[vid]=v}if(!v||!v.file_path)return toast('К этой редакции файл не загружен',true);const ln=await legacyNames();const d=S.docs.find(x=>x.id===v.document_id);openFile('documents',v.file_path,ln[v.file_path]||((d&&(d.code||d.title))||'документ')+'.'+ext(v.file_path))}
 async function ackNow(vid){try{await rpc('acknowledge',{p_version:vid});toast('Ознакомление отмечено');if(S.view==='docs'&&$('mback').classList.contains('hidden')===false){closeModal()}go(S.view)}catch(e){fail(e)}}
-async function taskSet(id,st){try{await upd('tasks','id=eq.'+id,{status:st,done_on:st==='Выполнено'?today():null});toast('Сохранено');go(S.view)}catch(e){fail(e)}}
+async function taskSet(id,st){try{await upd('tasks','id=eq.'+id,{status:st,done_on:st==='Выполнено'?today():null});toast(st==='Выполнено'?'Отмечено — руководитель получит уведомление на проверку':'Сохранено');go(S.view)}catch(e){fail(e)}}
+async function taskAccept(id){try{await upd('tasks','id=eq.'+id,{accepted_at:new Date().toISOString()});toast('Принято');await inboxCnt();VIEWS.summary()}catch(e){fail(e)}}
+async function taskReturn(id){const c=prompt('Что доработать? (комментарий уйдёт сотруднику в Telegram)','');if(c===null)return;
+  const d=prompt('Новый срок (ДД.ММ.ГГГГ) — оставьте пустым, чтобы не менять','');let due;
+  if(d&&d.trim()){const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)return toast('Срок в формате ДД.ММ.ГГГГ',true);due=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+  const p={status:'В работе',comment:c||null};if(due)p.due_on=due;
+  try{await upd('tasks','id=eq.'+id,p);toast('Возвращено сотруднику');await inboxCnt();VIEWS.summary()}catch(e){fail(e)}}
+async function jrnLoad(){const m=val('jrM');const el=$('jrBody');if(!el)return;el.innerHTML='<div class="loading">Загрузка…</div>';
+  try{const L=await rpc('tasks_journal',{p_month:m});
+    if(!L.length){el.innerHTML='<div class="empty">Поручений со сроком в этом месяце нет</div>';return}
+    const T=k=>L.reduce((s,r)=>s+(r[k]||0),0);
+    el.innerHTML='<table><tr><th>Сотрудник</th><th>Филиал</th><th>Поручений</th><th>Выполнено в срок</th><th>С опозданием</th><th>Просрочено, не выполнено</th><th>В работе (срок не наступил)</th><th>Возвратов</th><th>Исполнение в срок</th></tr>'+
+    L.map((r,i)=>{const pc=r.assigned?Math.round(100*r.on_time/r.assigned):0;return '<tr style="cursor:pointer" onclick="const d=document.getElementById(\'jrD'+i+'\');d.classList.toggle(\'hidden\')"><td>'+h(fio(r.employee))+' ▾</td><td>'+h(brName(r.branch_id))+'</td><td>'+r.assigned+'</td><td>'+r.on_time+'</td><td>'+(r.late?'<b style="color:#c77700">'+r.late+'</b>':'0')+'</td><td>'+(r.overdue?'<b style="color:var(--red)">'+r.overdue+'</b>':'0')+'</td><td>'+r.in_time_open+'</td><td>'+(r.returned||0)+'</td><td><b>'+pc+'%</b></td></tr><tr id="jrD'+i+'" class="hidden"><td colspan="9" class="small">'+r.items.map(x=>'• '+h(x.title)+' — срок '+fd(x.due)+(x.done?', выполнено '+fd(x.done)+(x.done>x.due?' <b style="color:#c77700">(опоздание)</b>':''):(x.due<today()?' <b style="color:var(--red)">не выполнено</b>':' в работе'))+(x.ret?' · возвратов: '+x.ret:'')).join('<br>')+'</td></tr>'}).join('')+
+    '<tr style="font-weight:600"><td colspan="2">Итого</td><td>'+T('assigned')+'</td><td>'+T('on_time')+'</td><td>'+T('late')+'</td><td>'+T('overdue')+'</td><td>'+T('in_time_open')+'</td><td>'+T('returned')+'</td><td>'+(T('assigned')?Math.round(100*T('on_time')/T('assigned')):0)+'%</td></tr></table><div class="small mut" style="margin-top:6px">Поручения считаются по сроку исполнения в выбранном месяце. «С опозданием» — отмечено выполненным позже срока. Показатель «Исполнение в срок» пригодится для KPI.</div>'}
+  catch(e){el.innerHTML='<div class="err">'+h(e.message)+'</div>'}}
 function oblDone(id){openModal('Отметить выполнение','<label class="f">Дата выполнения</label><input class="i" type="date" id="ocD" value="'+today()+'"><label class="f">Комментарий</label><textarea class="i" id="ocC"></textarea><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="ocB" onclick="oblSave(\''+id+'\')">Сохранить</button></div>')}
 async function oblSave(id){busy('ocB',true);try{await ins('obligation_completions',{obligation_id:id,done_on:val('ocD')||today(),employee_id:S.me.id,comment:nul(val('ocC'))});closeModal();toast('Выполнение отмечено');go(S.view)}catch(e){fail(e);busy('ocB',false)}}
 
@@ -474,7 +498,7 @@ const EDU={};
 async function eduBase(){
   const[tests,cnt]=await Promise.all([q('tests','order=title'),rpc('test_question_counts')]);
   S.tests=tests;S.qn={};cnt.forEach(c=>S.qn[c.test_id]=c.n);return tests}
-const docLinks=ids=>(ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean).map(d=>'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>').join(' · ');
+const docLinks=ids=>(ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean).map(d=>(!d.code&&d.external_url?'<a href="'+h(d.external_url)+'" target="_blank" rel="noopener">🎞 '+h(d.title)+'</a>':'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>')).join(' · ');
 EDU.tests=async function(){
   const[tests,res]=await Promise.all([eduBase(),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
   const act=tests.filter(t=>t.active&&subOK(t.subdivision)),arch=tests.filter(t=>!t.active&&subOK(t.subdivision));
@@ -593,7 +617,7 @@ async function qSave(tid,id){
   try{if(id)await upd('questions','id=eq.'+id,row);else await ins('questions',row);toast('Сохранено');await eduBase();qList(tid);if(S.edu==='tests')EDU.tests()}catch(e){fail(e);busy('qB',false)}}
 async function qDel(tid,id){if(!confirm('Удалить вопрос?'))return;try{await del('questions','id=eq.'+id);await eduBase();qList(tid)}catch(e){fail(e)}}
 
-async function docMat(id){const v=await q('document_versions','document_id=eq.'+id+'&is_current=eq.true&select=id,file_path,document_id');if(v[0]&&v[0].file_path){S.vers[v[0].id]=v[0];openVer(v[0].id)}else toast('Файл материала не загружен',true)}
+async function docMat(id){const v=await q('document_versions','document_id=eq.'+id+'&is_current=eq.true&select=id,file_path,document_id');if(v[0]&&v[0].file_path){S.vers[v[0].id]=v[0];openVer(v[0].id)}else{const d=S.docs.find(x=>x.id===id);if(d&&d.external_url)window.open(d.external_url,'_blank','noopener');else toast('Файл материала не загружен',true)}}
 async function startTest(id){
   try{
     let ts=S.tests.find(x=>x.id===id);if(!ts){ts=(await q('tests','id=eq.'+id))[0];S.tests.push(ts)}
@@ -919,6 +943,8 @@ VIEWS.summary=async function(){
   const od=A.filter(a=>a.state==='Просрочено').length,eqOd=E2.filter(x=>x.verification_state==='Просрочено').length;
   let html='<h1>Сводка руководителя</h1><div class="sub">'+(bf?h(brName(bf)):'Все филиалы')+' · '+h(curSub()?SUBL[curSub()]:'Аптека ОГФ и Кабинет подготовки ЛС')+' · на '+fd(today())+'</div>';
   html+='<div class="tiles"><div class="tile '+(od?'bad':'ok')+'"><div class="n">'+od+'</div><div class="t">ознакомлений просрочено</div></div><div class="tile"><div class="n">'+A.length+'</div><div class="t">ознакомлений ожидает</div></div><div class="tile '+(eqOd?'bad':'ok')+'"><div class="n">'+eqOd+'</div><div class="t">СИ с просроченной поверкой</div></div><div class="tile '+(C.length?'warn':'ok')+'"><div class="n">'+C.length+'</div><div class="t">сертификатов истекает ≤90 дн.</div></div><div class="tile '+(ncs.length?'warn':'ok')+'"><div class="n">'+ncs.filter(n=>B(n.branch_id)).length+'</div><div class="t">открытых несоответствий</div></div><div class="tile"><div class="n">'+tasks.filter(t=>B(t.branch_id)).length+'</div><div class="t">поручений в работе</div></div></div>';
+  await inboxCnt();
+  if(isHead())html+='<div class="card" style="border-left:5px solid var(--red)"><h2>На проверке — отмечено выполненным <span class="cnt">'+INBOX.length+'</span></h2>'+(INBOX.length?INBOX.map(t=>'<div class="li"><div class="m">'+h(t.title)+'<small>'+h(fio(t.assignee||''))+' · '+h(brName(t.branch_id))+' · выполнено '+fd(t.done_on)+(t.due_on?' · срок '+fd(t.due_on):'')+(t.late?' · <b style="color:#c77700">с опозданием</b>':'')+'</small></div><button class="btn sm" onclick="taskAccept(\''+t.id+'\')">✓ Принять</button> <button class="btn sec sm" onclick="taskReturn(\''+t.id+'\')">↩ Вернуть</button></div>').join(''):'<div class="empty">Нечего проверять</div>')+'</div>';
   const olk=S.emps.find(e=>e.is_olk);const CO=ctl.filter(i=>olk&&i.responsible_id===olk.id);
   if(isAdm())html+='<div class="card" style="border-left-color:var(--red)"><h2>Не выполнено менеджером по качеству'+(olk?' ('+h(fio(olk.full_name))+')':'')+' <span class="cnt">'+CO.length+'</span></h2>'+(CO.length?'<div class="small mut">Просрочено: <b style="color:var(--red)">'+CO.filter(i=>i.state==='Просрочено').length+'</b> · скоро срок: '+CO.filter(i=>i.state==='Скоро срок').length+'</div>'+ctrlHtml(CO):'<div class="empty">Всё выполнено</div>')+'</div>';
   // поверки по филиалам
@@ -928,6 +954,8 @@ VIEWS.summary=async function(){
   html+='<div class="card"><h2>Ознакомления, которые не выполнены</h2>'+(Object.keys(byEmp).length?'<table><tr><th>Сотрудник</th><th>Филиал</th><th>Ожидает</th><th>Просрочено</th><th>Документы</th></tr>'+Object.values(byEmp).sort((a,b)=>b.od-a.od||b.n-a.n).map(o=>'<tr><td>'+h(fio(o.name))+'</td><td>'+h(brName(o.br))+'</td><td>'+o.n+'</td><td>'+(o.od?'<b style="color:var(--red)">'+o.od+'</b>':'0')+'</td><td class="small">'+o.list.slice(0,6).map(a=>h(a.code||a.title)+' (до '+fd(a.due_on)+')').join('; ')+(o.list.length>6?' …':'')+'</td></tr>').join('')+'</table>':'<div class="empty">Все сотрудники ознакомлены с действующими редакциями</div>')+'</div>';
   // поручения
   html+='<div class="card"><h2>Поручения</h2><div class="row" style="margin-bottom:8px"><select class="i" id="tkA" style="max-width:260px">'+opts(S.emps.filter(e=>e.active&&(isAdm()||e.branch_id===S.me.branch_id)).map(e=>[e.id,fio(e.full_name)+' ('+brName(e.branch_id)+')']),'','Кому')+'</select><input class="i grow" id="tkT" placeholder="Что сделать" style="min-width:220px;width:auto"><input class="i" type="date" id="tkD" style="width:auto"><button class="btn" id="tkB" onclick="taskAdd()">Поручить</button></div>'+(tasks.filter(t=>B(t.branch_id)).map(t=>'<div class="li"><div class="m">'+h(t.title)+'<small>'+h(fio(t.assignee&&t.assignee.full_name))+' · '+fd(t.assigned_on)+(t.due_on?' · срок '+fd(t.due_on):'')+'</small></div>'+(t.due_on&&t.due_on<today()?badge('Просрочено'):badge(t.status))+'<button class="btn red sm" onclick="taskSet(\''+t.id+'\',\'Отменено\')">Отменить</button></div>').join('')||'<div class="empty">Поручений в работе нет</div>')+'</div>';
+  {const now=new Date();const ms=[];for(let k=0;k<12;k++){const d=new Date(now.getFullYear(),now.getMonth()-k,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][d.getMonth()]+' '+d.getFullYear()])}
+  html+='<div class="card"><h2>Журнал исполнения поручений</h2><div class="row" style="margin-bottom:8px"><select class="i" id="jrM" style="max-width:220px" onchange="jrnLoad()">'+ms.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><span class="small mut">Нажмите на сотрудника — откроется список поручений</span></div><div id="jrBody"></div></div>';}
   // тесты
   html+='<div class="card"><h2>Последние результаты тестов</h2>'+(R.length?'<div class="tw" style="max-height:360px"><table><tr><th>Дата</th><th>Сотрудник</th><th>Тест</th><th>Результат</th><th>Оценка</th></tr>'+R.slice(0,40).map(r=>'<tr><td class="small">'+fdt(r.taken_at)+'</td><td>'+h(fio(r.employees.full_name))+'</td><td class="small">'+h(r.tests?r.tests.title:'')+'</td><td>'+(r.assessment==='Зачёт'?'зачёт':(r.score_percent+'%'+(r.total_count?' ('+r.right_count+'/'+r.total_count+')':'')))+'</td><td>'+badge(r.passed?'Сдан':'Не сдан')+'</td></tr>').join('')+'</table></div>':'<div class="empty">Результатов нет</div>')+'</div>';
   // сертификаты
@@ -936,7 +964,7 @@ VIEWS.summary=async function(){
   const N=ncs.filter(n=>B(n.branch_id));
   html+='<div class="card"><h2>Несоответствия (CAPA) и изменения</h2>'+(N.map(n=>'<div class="li"><div class="m">'+h(n.description)+'<small>'+h(brName(n.branch_id))+' · выявлено '+fd(n.detected_on)+(n.due_on?' · срок '+fd(n.due_on):'')+'</small></div>'+badge(n.status)+'</div>').join('')||'<div class="empty">Открытых несоответствий нет</div>')+(chs.length?'<div style="margin-top:8px">'+chs.map(c=>'<div class="li"><div class="m">'+h(c.number||'')+' '+h(c.subject)+'<small>зарегистрировано '+fd(c.received_on)+'</small></div><span class="b org">'+h(c.status)+'</span></div>').join('')+'</div>':'<div class="empty">Незакрытых изменений нет</div>')+'</div>';
   html+='<div class="card"><h2>Самоинспекции</h2>'+(sis.filter(s=>B(s.branch_id)).map(s=>'<div class="li"><div class="m">№ '+h(s.number||'')+' · '+h(s.object||s.scope||'')+'<small>'+h(brName(s.branch_id))+' · '+h(s.kind||'')+' · '+fd(s.planned_on)+(s.done_on&&!s.report_file_path?' · отчёт до '+fd(s.report_due_on):'')+'</small></div><span class="b gry">'+h(s.status||'')+'</span></div>').join('')||'<div class="empty">Нет</div>')+'</div>';
-  $('view').innerHTML=html};
+  $('view').innerHTML=html;if($('jrM'))jrnLoad()};
 async function taskAdd(){
   const a=val('tkA'),t=val('tkT');if(!a||!t)return toast('Выберите сотрудника и опишите поручение',true);
   const e=S.emps.find(x=>x.id===a);busy('tkB',true);
