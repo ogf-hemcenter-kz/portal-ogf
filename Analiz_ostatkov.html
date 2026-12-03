@@ -170,6 +170,8 @@ tr.total td{background:var(--teal-l)!important;font-weight:700;color:var(--teal-
       <p class="sub">Хранятся локально в этом браузере. Добавляйте месяцы и подразделения — анализ обновится сам.</p>
       <div id="dsList"></div>
       <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <select id="pubPer" class="sm" style="padding:6px;border-radius:8px"></select>
+        <button class="btn sm" id="pubOb" style="background:#0a7d4f">📤 Отправить оборотки филиалам</button>
         <button class="btn ghost sm" id="exportAll">Выгрузить всё (CSV)</button>
         <button class="btn ghost sm" id="clearAll" style="color:var(--red);border-color:var(--red)">Очистить всё</button>
       </div>
@@ -1288,6 +1290,25 @@ const PORTAL={SB:"https://ikyjzwyggssgtzdquzhy.supabase.co",KEY:"sb_publishable_
     const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
     if(!r.ok)throw new Error((j&&(j.message||j.msg))||("Ошибка "+r.status));return j}};
 document.getElementById("expBackupSave").onclick=expBackupExport;
+function fillPubPer(){const el=document.getElementById("pubPer");if(!el)return;const cur=el.value;
+  const ps=[...new Map(DB.map(d=>[d.periodKey,d.periodLabel])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+  el.innerHTML=ps.map(([k,l])=>`<option value="${esc(k)}">${esc(l||k)}</option>`).join("")||'<option value="">нет данных</option>';
+  if([...el.options].some(o=>o.value===cur))el.value=cur;}
+fillPubPer();document.getElementById("pubPer").addEventListener("mousedown",fillPubPer);document.getElementById("pubPer").addEventListener("focus",fillPubPer);
+document.getElementById("pubOb").onclick=async function(){
+  fillPubPer();const per=document.getElementById("pubPer").value;
+  const recs=DB.filter(d=>d.periodKey===per);
+  if(!recs.length){alert("Нет оборотки за выбранный месяц.");return;}
+  const byBr={};recs.forEach(r=>{(byBr[r.branch]=byBr[r.branch]||[]).push(r.sub+(r.type?" ("+r.type+")":""))});
+  if(!confirm("Отправить филиалам оборотки за "+(recs[0].periodLabel||per)+"?\n\n"+Object.entries(byBr).map(([b,l])=>"• "+b+": "+l.join(", ")).join("\n")+"\n\nКаждый филиал сможет забрать только свои оборотки. Сотрудники получат уведомление в Telegram."))return;
+  this.disabled=true;const old=this.textContent;let n=0,bad=new Set();
+  try{for(let i=0;i<recs.length;i++){this.textContent="Отправка "+(i+1)+" из "+recs.length+"…";
+      const r=await PORTAL.rpc("publish_oborotki",{p_records:[recs[i]]});n+=r.published||0;(r.unmatched||[]).forEach(x=>bad.add(x));}
+    const k=await PORTAL.rpc("oborotki_notify",{p_period:per});
+    alert("✅ Отправлено оборотных ведомостей: "+n+" из "+recs.length+".\nУведомлено сотрудников: "+k+"."+(bad.size?"\n\n⚠️ Не распознан филиал: "+[...bad].join(", ")+".\nНазвание филиала должно начинаться с «Астана», «Караганда» или «Усть-Каменогорск».":""));}
+  catch(e){alert("Не удалось отправить: "+e.message);}
+  finally{this.disabled=false;this.textContent=old;}
+};
 document.getElementById("expPortalGet").onclick=async function(){
   this.disabled=true;
   try{const L=await PORTAL.rpc("expiry_reports_latest");

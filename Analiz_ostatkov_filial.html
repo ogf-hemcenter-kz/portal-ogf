@@ -169,6 +169,7 @@ tr.total td{background:var(--teal-l)!important;font-weight:700;color:var(--teal-
       <p class="sub">Хранятся локально в этом браузере. Добавляйте месяцы и подразделения — анализ обновится сам.</p>
       <div id="dsList"></div>
       <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sm" id="getOb" style="background:#0a7d4f">📥 Забрать оборотки из портала</button>
         <button class="btn ghost sm" id="exportAll">Выгрузить всё (CSV)</button>
         <button class="btn ghost sm" id="clearAll" style="color:var(--red);border-color:var(--red)">Очистить всё</button>
       </div>
@@ -1276,6 +1277,16 @@ const PORTAL={SB:"https://ikyjzwyggssgtzdquzhy.supabase.co",KEY:"sb_publishable_
     const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=txt}
     if(!r.ok)throw new Error((j&&(j.message||j.msg))||("Ошибка "+r.status));return j}};
 document.getElementById("expBackupSave").onclick=expBackupExport;
+document.getElementById("getOb").onclick=async function(){
+  this.disabled=true;
+  try{const L=await PORTAL.rpc("my_oborotki",{});
+    if(!L||!L.length){alert("Руководитель ОГФ ещё не отправил оборотки вашего филиала.");return;}
+    L.forEach(r=>{DB=DB.filter(d=>!(d.branch===r.branch&&d.sub===r.sub&&d.type===r.type&&d.periodKey===r.periodKey));DB.push(Object.assign({},r,{id:uid(),addedAt:Date.now()}));});
+    save();refreshAll();
+    alert("✅ Загружено оборотных ведомостей: "+L.length+" за "+(L[0].periodLabel||L[0].periodKey)+"\n"+L.map(r=>"• "+r.branch+" — "+r.sub+(r.type?" ("+r.type+")":"")).join("\n"));}
+  catch(e){alert("Не удалось забрать оборотки: "+e.message);}
+  finally{this.disabled=false;}
+};
 document.getElementById("expPortalSend").onclick=async function(){
   const d=new Date(),per=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),perName=MONTHS[d.getMonth()]+" "+d.getFullYear();
   const rows=EXP.filter(x=>x.snapKey===per);
