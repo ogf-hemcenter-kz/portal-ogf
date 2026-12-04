@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.13 · 03.12.2026';
+const VER='Онлайн-портал ОГФ · v2.16 · 04.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -306,7 +306,7 @@ async function afterLogin(){
   const me=await rpc('me');
   if(!me||!me.id){saveSess(null);throw new Error('Почта не найдена среди действующих сотрудников ОГФ')}
   S.me=me;
-  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id&order=branch_id,full_name')]);
+  const[br,em]=await Promise.all([q('branches','order=id'),q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id,birth_day,birth_month,birth_year,gender&order=branch_id,full_name')]);
   S.branches=br;S.emps=em;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('whoName').textContent=fio(me.full_name);
@@ -811,16 +811,16 @@ SMK.si=async function(){
 function siDraw(){
   const y=val('siY'),b=val('siB');const L=S.sis.filter(s=>(!y||String(s.year)===y)&&(!b||String(s.branch_id)===b));
   const t=today();
-  $('siList').innerHTML=L.length?'<div class="tw"><table><tr><th>№</th><th>Филиал</th><th>Объект</th><th>Вид</th><th>Дата</th><th>Программа до</th><th>Проведена</th><th>Отчёт до</th><th>Аудиторы</th><th>Статус</th><th>Сканы</th></tr>'+L.map(s=>{const late=s.done_on&&!s.report_file_path&&!((s.extra||{}).files||[]).length&&s.report_due_on<t;return '<tr class="click" onclick="'+(isOlk()?'siForm(\''+s.id+'\')':'')+'"><td><b>'+h(s.number||'')+'</b></td><td>'+h(brName(s.branch_id))+'</td><td class="small">'+h(s.object||s.scope||'')+'</td><td class="small">'+h(s.kind||'')+'</td><td>'+fd(s.planned_on)+'</td><td>'+fd(s.program_due_on)+'</td><td>'+fd(s.done_on)+'</td><td>'+(late?'<b style="color:var(--red)">'+fd(s.report_due_on)+'</b>':fd(s.report_due_on))+'</td><td class="small">'+h(s.auditors_text||'')+'</td><td>'+(s.status?'<span class="b '+(s.status==='Завершена'?'grn':'blu')+'">'+h(s.status)+'</span>':'')+'</td><td onclick="event.stopPropagation()">'+(s.report_file_path?filesHtml([{path:s.report_file_path,name:'Отчёт.'+ext(s.report_file_path),title:'Отчёт'}],'documents')+' ':'')+filesHtml((s.extra||{}).files,'documents')+'</td></tr>'}).join('')+'</table></div><div class="note">Программа направляется не позднее чем за 7 дней до самоинспекции, отчёт оформляется в течение 20 календарных дней после неё (СМК-СОП-04).</div>':'<div class="empty">Самоинспекций нет</div>'}
+  $('siList').innerHTML=L.length?'<div class="tw"><table><tr><th>№</th><th>Филиал</th><th>Объект</th><th>Вид</th><th>Дата</th><th>Программа до</th><th>Проведена</th><th>Отчёт до</th><th>Аудиторы</th><th>Статус</th><th>Сканы</th></tr>'+L.map(s=>{const rp=((s.extra||{}).rep)||{};const late=s.done_on&&!s.report_file_path&&!((s.extra||{}).files||[]).length&&!(rp.madeBy&&(rp.result||rp.meetComments))&&s.report_due_on<t;return '<tr class="click" onclick="'+(isOlk()?'siForm(\''+s.id+'\')':'')+'"><td><b>'+h(s.number||'')+'</b></td><td>'+h(brName(s.branch_id))+'</td><td class="small">'+h(s.object||s.scope||'')+'</td><td class="small">'+h(s.kind||'')+'</td><td>'+fd(s.planned_on)+'</td><td>'+fd(s.program_due_on)+'</td><td>'+fd(s.done_on)+'</td><td>'+(late?'<b style="color:var(--red)">'+fd(s.report_due_on)+'</b>':fd(s.report_due_on))+'</td><td class="small">'+h(s.auditors_text||'')+'</td><td>'+(s.status?'<span class="b '+(s.status==='Завершена'?'grn':'blu')+'">'+h(s.status)+'</span>':'')+'</td><td onclick="event.stopPropagation()"><button class="btn sm" onclick="siDocs(\''+s.id+'\')">📄 Пакет документов</button> '+(s.report_file_path?filesHtml([{path:s.report_file_path,name:'Отчёт.'+ext(s.report_file_path),title:'Отчёт'}],'documents')+' ':'')+filesHtml((s.extra||{}).files,'documents')+'</td></tr>'}).join('')+'</table></div><div class="note">Программа направляется не позднее чем за 7 дней до самоинспекции, отчёт оформляется в течение 20 календарных дней после неё (СМК-СОП-04).</div>':'<div class="empty">Самоинспекций нет</div>'}
 function siForm(id){
   if(!isOlk())return;
-  const s=id?S.sis.find(x=>x.id===id):{year:new Date().getFullYear(),kind:'Плановая',status:'Запланирована'};
-  openModal(id?'Самоинспекция № '+h(s.number||''):'Новая самоинспекция','<div class="g2"><div><label class="f">Номер</label><input class="i" id="sN" value="'+h(s.number||'')+'"></div><div><label class="f">Год</label><input class="i" type="number" id="sY" value="'+h(s.year)+'"></div><div><label class="f">Филиал</label><select class="i" id="sB">'+brOpts(s.branch_id,'—')+'</select></div><div class="full"><label class="f">Объект / область проверки</label><input class="i" id="sO" value="'+h(s.object||s.scope||'')+'"></div><div><label class="f">Вид</label><select class="i" id="sK">'+opts(['Плановая','Внеплановая'],s.kind)+'</select></div><div><label class="f">Статус</label><select class="i" id="sSt">'+opts(SI_ST,s.status)+'</select></div><div><label class="f">Дата проведения по плану</label><input class="i" type="date" id="sP" value="'+h(s.planned_on||'')+'"></div><div><label class="f">Фактически проведена</label><input class="i" type="date" id="sD" value="'+h(s.done_on||'')+'"></div><div><label class="f">Руководитель группы</label><input class="i" id="sL" value="'+h(s.lead||'')+'"></div><div><label class="f">Аудиторы</label><input class="i" id="sA" value="'+h(s.auditors_text||'')+'"></div><div class="full"><label class="f">Скан отчёта'+(s.report_file_path?' — уже загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="sR" accept=".pdf,image/*"></div><div class="full"><label class="f">Другие сканы (программа, чек-лист, протокол несоответствий, план CAPA) — можно несколько</label><input class="i" type="file" id="sF" multiple accept=".pdf,image/*,.doc,.docx"></div>'+(((s.extra||{}).files||[]).length?'<div class="full small">Загружено: '+filesHtml(s.extra.files,'documents')+'</div>':'')+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="sBt" onclick="siSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
+  const s=id?S.sis.find(x=>x.id===id):{year:new Date().getFullYear(),kind:'Плановая',status:'Запланирована'};const rp=((s.extra||{}).rep)||{};
+  openModal(id?'Самоинспекция № '+h(s.number||''):'Новая самоинспекция','<div class="g2"><div><label class="f">Номер</label><input class="i" id="sN" value="'+h(s.number||'')+'"></div><div><label class="f">Год</label><input class="i" type="number" id="sY" value="'+h(s.year)+'"></div><div><label class="f">Филиал</label><select class="i" id="sB">'+brOpts(s.branch_id,'—')+'</select></div><div class="full"><label class="f">Объект / область проверки</label><input class="i" id="sO" value="'+h(s.object||s.scope||'')+'"></div><div><label class="f">Вид</label><select class="i" id="sK">'+opts(['Плановая','Внеплановая'],s.kind)+'</select></div><div><label class="f">Статус</label><select class="i" id="sSt">'+opts(SI_ST,s.status)+'</select></div><div><label class="f">Дата проведения по плану</label><input class="i" type="date" id="sP" value="'+h(s.planned_on||'')+'"></div><div><label class="f">Фактически проведена</label><input class="i" type="date" id="sD" value="'+h(s.done_on||'')+'"></div><div><label class="f">Руководитель группы</label><input class="i" id="sL" value="'+h(s.lead||'')+'"></div><div><label class="f">Аудиторы</label><input class="i" id="sA" value="'+h(s.auditors_text||'')+'"></div><div class="full"><details'+(s.done_on?' open':'')+'><summary style="cursor:pointer;font-weight:600;margin:6px 0">Отчёт самоинспекции (СМК-СОП-04-Ф4) — заполняется в портале, скан не обязателен</summary><div class="g2"><div><label class="f">Наименование субъекта самоинспекции</label><input class="i" id="r_subject" value="'+h(rp.subject||'')+'"></div><div><label class="f">Лицензия</label><input class="i" id="r_license" value="'+h(rp.license||'')+'"></div><div><label class="f">Виды деятельности</label><input class="i" id="r_activity" value="'+h(rp.activity||'')+'"></div><div class="full"><label class="f">Краткое описание деятельности</label><textarea class="i" rows="2" id="r_about">'+h(rp.about||'')+'</textarea></div><div class="full"><label class="f">Существенные изменения с предыдущей самоинспекции</label><textarea class="i" rows="2" id="r_changes">'+h(rp.changes||'')+'</textarea></div><div class="full"><label class="f">Цель самоинспекции</label><textarea class="i" rows="2" id="r_goal">'+h(rp.goal||'')+'</textarea></div><div class="full"><label class="f">Зоны, процессы самоинспекции</label><textarea class="i" rows="2" id="r_zones">'+h(rp.zones||'')+'</textarea></div><div class="full"><label class="f">Персонал, участвующий в самоинспекции</label><textarea class="i" rows="2" id="r_staff">'+h(rp.staff||'')+'</textarea></div><div class="full"><label class="f">Комментарии на заключительном совещании</label><textarea class="i" rows="2" id="r_meetComments">'+h(rp.meetComments||'')+'</textarea></div><div class="full"><label class="f">Оценка выявленных замечаний</label><textarea class="i" rows="2" id="r_meetAssess">'+h(rp.meetAssess||'')+'</textarea></div><div class="full"><label class="f">Результаты самоинспекции</label><textarea class="i" rows="2" id="r_result">'+h(rp.result||'')+'</textarea></div><div class="full"><label class="f">Рекомендации</label><textarea class="i" rows="2" id="r_recommend">'+h(rp.recommend||'')+'</textarea></div><div><label class="f">Отчёт составил</label><input class="i" id="r_madeBy" value="'+h(rp.madeBy||'')+'"></div><div><label class="f">Согласовал</label><input class="i" id="r_agreedBy" value="'+h(rp.agreedBy||'')+'"></div></div></details></div><div class="full"><label class="f">Скан отчёта'+(s.report_file_path?' — уже загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="sR" accept=".pdf,image/*"></div><div class="full"><label class="f">Другие сканы (программа, чек-лист, протокол несоответствий, план CAPA) — можно несколько</label><input class="i" type="file" id="sF" multiple accept=".pdf,image/*,.doc,.docx"></div>'+(((s.extra||{}).files||[]).length?'<div class="full small">Загружено: '+filesHtml(s.extra.files,'documents')+'</div>':'')+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="sBt" onclick="siSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>',true)}
 async function siSave(id){
   const old=id?S.sis.find(x=>x.id===id):null,x=Object.assign({},old&&old.extra||{});
   if(!val('sB')||!val('sY'))return toast('Укажите филиал и год',true);
   busy('sBt',true);
-  try{x.files=(x.files||[]).concat(await addFiles('sF','documents','smk/si/'+val('sY')));
+  try{x.files=(x.files||[]).concat(await addFiles('sF','documents','smk/si/'+val('sY')));x.rep=Object.assign({},x.rep||{});["subject", "license", "activity", "about", "changes", "goal", "zones", "staff", "meetComments", "meetAssess", "result", "recommend", "madeBy", "agreedBy"].forEach(k=>{const el=$('r_'+k);if(el)x.rep[k]=el.value.trim()});
     const row={number:nul(val('sN')),year:+val('sY'),branch_id:+val('sB'),subdivision:null,object:nul(val('sO')),kind:val('sK'),status:val('sSt'),planned_on:nul(val('sP')),done_on:nul(val('sD')),lead:nul(val('sL')),auditors_text:nul(val('sA')),extra:x};
     const f=$('sR').files[0];if(f){row.report_file_path='smk/si/'+row.year+'/report_'+Date.now()+'.'+ext(f.name);await upload('documents',row.report_file_path,f)}
     if(id)await upd('self_inspections','id=eq.'+id,row);else await ins('self_inspections',row);closeModal();toast('Сохранено');SMK.si()}
@@ -858,7 +858,7 @@ function apDraw(){
   const y=S.apY,o=S.ords.find(x=>x.year===y),L=S.apl.filter(p=>p.year===y&&subOK(p.subdivision));
   const ok=L.filter(p=>p.status==='Утверждён').length;
   let html='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">Приказ об утверждении годовых планов ОГФ на '+y+' год</h2>'+(o?'<div class="small mut">Срок утверждения: <b>'+fd(o.due_on)+'</b> · подписывает: '+h(o.signer||'')+'</div><div style="margin-top:6px">'+(o.order_no?'Приказ № <b>'+h(o.order_no)+'</b> от '+fd(o.order_date)+' ':'<span class="b org">приказ не внесён</span> ')+(o.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(o.file_path)+'\',\'Приказ о годовых планах '+y+'.'+ext(o.file_path)+'\')">Скан приказа</button>':'')+'</div>':'<div class="small mut">Перечень на этот год не создан</div>')+'</div>'+(isAdm()?(o?'<button class="btn sec sm" onclick="aoForm('+y+')">Внести приказ</button>':'<button class="btn" onclick="apCreate('+y+')">Создать перечень на '+y+' год</button>'):'')+'</div></div>';
-  if(L.length)html+='<div class="small mut" style="margin-bottom:6px">Утверждено '+ok+' из '+L.length+'</div><div class="tw"><table><tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>'+L.map(p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(o&&o.due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">Изм.</button>':'')+'</td></tr>').join('')+'</table></div>';
+  if(L.length)html+='<div class="small mut" style="margin-bottom:6px">Утверждено '+ok+' из '+L.length+'</div><div class="tw"><table><tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>'+L.map(p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(o&&o.due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)||(p.branch_id&&S.me.branch_id===p.branch_id&&S.me.role!==NURSE)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">'+(isAdm()?'Изм.':'Внести')+'</button>':'')+'</td></tr>').join('')+'</table></div>';
   $('apList').innerHTML=html}
 async function apCreate(y){
   try{const prev=S.apl.filter(p=>p.year===y-1);const olk=S.emps.find(e=>e.is_olk);
@@ -894,7 +894,7 @@ function ctrlHtml(items,showResp){
 
 /* ========== СОТРУДНИКИ ========== */
 VIEWS.staff=async function(){
-  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id&order=branch_id,full_name');
+  S.emps=await q('employees','select=id,full_name,position,role,subdivision,branch_id,access,active,email,start_date,is_olk,tg_chat_id,birth_day,birth_month,birth_year,gender&order=branch_id,full_name');
   const certs=await q('employee_certificates','select=employee_id,expires_on');
   const cc={};certs.forEach(c=>{const o=cc[c.employee_id]=cc[c.employee_id]||{n:0,bad:0};o.n++;if(c.expires_on&&daysTo(c.expires_on)<=90)o.bad++});
   const list=S.emps.filter(e=>(isAdm()||e.branch_id===S.me.branch_id)&&subOK(e.subdivision));
@@ -902,9 +902,11 @@ VIEWS.staff=async function(){
 function empForm(id){
   const e=id?S.emps.find(x=>x.id===id):{role:curSub()==='Кабинет подготовки ЛС'?'Медсестра кабинета подготовки ЛС':'Фармацевт ОГФ',subdivision:curSub()||'Аптека',access:'staff',active:true,branch_id:S.me.branch_id};
   const brs=isAdm()?S.branches:S.branches.filter(b=>b.id===S.me.branch_id);
-  openModal(id?'Карточка сотрудника':'Новый сотрудник','<div class="g2"><div class="full"><label class="f">ФИО полностью</label><input class="i" id="eF" value="'+h(e.full_name||'')+'"></div><div><label class="f">Должность (как в штатном)</label><input class="i" id="eP" value="'+h(e.position||'')+'"></div><div><label class="f">Роль в портале</label><select class="i" id="eR">'+opts(ROLES,e.role)+'</select></div><div><label class="f">Филиал</label><select class="i" id="eB2">'+opts(brs.map(b=>[b.id,b.name]),e.branch_id)+'</select></div><div><label class="f">Подразделение</label><select class="i" id="eSu">'+subOpts(e.subdivision)+'</select></div><div><label class="f">Права</label><select class="i" id="eA"'+(isAdm()?'':' disabled')+'>'+opts(Object.entries(ACCESS),e.access)+'</select></div><div><label class="f">Дата приёма</label><input class="i" type="date" id="eD" value="'+h(e.start_date||'')+'"></div><div class="full"><label><input type="checkbox" id="eAc"'+(e.active?' checked':'')+'> Работает (снимите отметку при увольнении — сотрудник не сможет войти)</label></div>'+(id?'<div class="full"><label class="f">Почта для входа</label><div class="row"><span class="grow">'+(e.email?h(e.email):'<span class="mut">не привязана — сотрудник привяжет сам при первом входе</span>')+'</span>'+(isAdm()&&e.email&&e.id!==S.me.id?'<button class="btn red sm" onclick="empReset(\''+id+'\')">Сбросить почту</button>':'')+'</div></div>':'')+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="eBtn" onclick="empSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>')}
+  openModal(id?'Карточка сотрудника':'Новый сотрудник','<div class="g2"><div class="full"><label class="f">ФИО полностью</label><input class="i" id="eF" value="'+h(e.full_name||'')+'"></div><div><label class="f">Должность (как в штатном)</label><input class="i" id="eP" value="'+h(e.position||'')+'"></div><div><label class="f">Роль в портале</label><select class="i" id="eR">'+opts(ROLES,e.role)+'</select></div><div><label class="f">Филиал</label><select class="i" id="eB2">'+opts(brs.map(b=>[b.id,b.name]),e.branch_id)+'</select></div><div><label class="f">Подразделение</label><select class="i" id="eSu">'+subOpts(e.subdivision)+'</select></div><div><label class="f">Права</label><select class="i" id="eA"'+(isAdm()?'':' disabled')+'>'+opts(Object.entries(ACCESS),e.access)+'</select></div><div><label class="f">Дата приёма</label><input class="i" type="date" id="eD" value="'+h(e.start_date||'')+'"></div><div><label class="f">День рождения (ДД.ММ или ДД.ММ.ГГГГ)</label><input class="i" id="eBd" placeholder="25.10.1996" value="'+h(e.birth_day?String(e.birth_day).padStart(2,'0')+'.'+String(e.birth_month).padStart(2,'0')+(e.birth_year?'.'+e.birth_year:''):'')+'"></div><div><label class="f">Пол (для открытки)</label><select class="i" id="eG">'+opts([['f','женский'],['m','мужской']],e.gender||'')+'</select></div><div class="full"><label><input type="checkbox" id="eAc"'+(e.active?' checked':'')+'> Работает (снимите отметку при увольнении — сотрудник не сможет войти)</label></div>'+(id?'<div class="full"><label class="f">Почта для входа</label><div class="row"><span class="grow">'+(e.email?h(e.email):'<span class="mut">не привязана — сотрудник привяжет сам при первом входе</span>')+'</span>'+(isAdm()&&e.email&&e.id!==S.me.id?'<button class="btn red sm" onclick="empReset(\''+id+'\')">Сбросить почту</button>':'')+'</div></div>':'')+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="eBtn" onclick="empSave('+(id?'\''+id+'\'':'')+')">Сохранить</button></div>')}
 async function empSave(id){
   const row={full_name:val('eF'),position:nul(val('eP')),role:val('eR'),branch_id:+val('eB2'),subdivision:val('eSu'),access:val('eA')||'staff',start_date:nul(val('eD')),active:$('eAc').checked};
+  {const bd=val('eBd').trim();if(bd){const m=bd.match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return toast('День рождения в формате ДД.ММ или ДД.ММ.ГГГГ',true);row.birth_day=+m[1];row.birth_month=+m[2];row.birth_year=m[3]?+m[3]:null}else{row.birth_day=null;row.birth_month=null;row.birth_year=null}
+   row.gender=val('eG')||null}
   if(!row.full_name)return toast('Укажите ФИО',true);
   busy('eBtn',true);
   try{if(id)await upd('employees','id=eq.'+id,row);else await ins('employees',row);closeModal();toast('Сохранено');VIEWS.staff()}catch(e){fail(e);busy('eBtn',false)}}
@@ -1006,6 +1008,313 @@ async function tgOff(){if(!confirm('Отключить уведомления в
   loadSess();
   if(S.sess){try{await afterLogin();return}catch(e){saveSess(null)}}
   showLogin()})();
+
+/* ==== Печатные формы самоинспекции (перенесены из файловой версии OGF.html) ==== */
+const SIK=(function(){
+var S={audits:[],emps:[],settings:{branch:"",branchInfo:{},headName:"Карамсакова Н.В.",qmName:"Василова А.М."}};
+function $(id){return document.getElementById(id)}
+function audById(id){return S.audits.filter(function(x){return x.id===id})[0]}
+function audBranchSel(){return ""}
+function headName(){return S.settings.headName}
+function qmName(){return S.settings.qmName}
+function doPrint(html){var w=window.open("","_blank");if(!w){alert("Разрешите всплывающие окна для печати");return}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Печать</title></head><body>'+html+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close()}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ruDate(d){ if(!d) return "—"; var p = String(d).slice(0,10).split("-"); return p.length===3 ? p[2]+"."+p[1]+"."+p[0] : d; }
+function ruDateLong(d){
+  if(!d) return "«____» ______________ 20___ г.";
+  var mg = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  return "«"+d.slice(8,10)+"» "+mg[+d.slice(5,7)-1]+" "+d.slice(0,4)+" г.";
+}
+var CHECKLIST = [{"type":"section","n":"1","title":"Разрешительные документы"},{"type":"q","n":"1.1","q":"Наличие государственной лицензии на фарм. деятельность","ref":"Глава 1. Общие положения, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"1.2","q":"Наличие приложения к лицензии на розничную реализацию ЛС","ref":"Глава 1. Общие положения, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"1.3","q":"Наличие уведомления о начале деятельности по розничной реализации медицинских изделий","ref":"Глава 1. Общие положения, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"1.4","q":"Наличие уведомдения о начале деятельности (эксплуатации) объекта незначительной эпидемиологической значимости","ref":"Глава 1. Общие положения, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"section","n":"2","title":"Персонал"},{"type":"q","n":"2.1","q":"Наличие Ответственного лица за качество (ОЛК)","ref":"Глава 7. Персонал, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"2.2","q":"Наличие руководителя ОФ с фармацевтическим образованием и стажем не менее 3 года","ref":"Глава 7. Персонал, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"section","n":"3","title":"Оснащение шкафами и мебелем"},{"type":"q","n":"3.1","q":"Наличие зоны для хранения бракованной продукции","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.2","q":"Наличие соответствующей маркировки зоны брака","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.3","q":"Наличие шкафа для хранения Карантинной продукции","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.4","q":"Наличие соответствующей маркировки зоны карантина","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.5","q":"Наличие шкафа для раздельного хранения верхней и санитарной одежды","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.6","q":"Наличие помещения для хранения уборочного инвентаря","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.7","q":"Наличие шкафа или стеллажа для хранения дезинфицирующих средств","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.8","q":"Наличие холодильника с температурным режимом 2–8 °С","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.9","q":"Наличие холодильника с температурным режимом 8–15 °С","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.10","q":"Наличие запасного холодильника","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.11","q":"Наличие кондиционеров в зонах хранения","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.12","q":"Наличие договора на дезинсекцию и дератизацию ОГФ","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"3.13","q":"Наличие дезинфицирующих средств для уборки помещения","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"section","n":"4","title":"Наличие журналов и актов"},{"type":"q","n":"4.1","q":"Наличие журнала учета температуры и относительной влажности","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"4.2","q":"Наличие журнала учета температурного режима холодильного оборудования","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"4.3","q":"Наличие журнала регистрации инструктажа по безопасности и охране труда на рабочем месте","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"4.4","q":"Наличие журнала регистрации вводного инструктажа","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"4.5","q":"Наличие листа учета ЛМК","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"4.6","q":"Наличие журнала регистрации посетителей ОГФ","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"section","n":"5","title":"Наличие табличек и вывески"},{"type":"q","n":"5.1","q":"Наличие вывески с указанием наименования субъекта фармацевтической деятельности, его организационно-правовой формы и режима работы на государственном и русском языках","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"q","n":"5.2","q":"Наличие информации о телефонах и адресах территориальных подразделений государственного органа в сфере обращения лекарственных средств и медицинских изделий","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP) Приказ МЗ РК №ҚР ДСМ-104/2020"},{"type":"section","n":"6","title":"Наличие средств измерений"},{"type":"q","n":"6.1","q":"Наличие средств изменения в помещениях хранения","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"6.2","q":"Наличие термометров в холодильниках","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"6.3","q":"Наличие запасных средств измерений","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"6.4","q":"Актуальность сроков поверки средств измерений","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"section","n":"7","title":"Наличие уборочного инвентаря"},{"type":"q","n":"7.1","q":"Наличие уборочного инвентаря для помещений хранения","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"7.2","q":"Наличие отдельного уборочного инвентаря для санитарного узла","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"7.3","q":"Наличие ведра для приготовления дезинфицирующих средств","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"q","n":"7.4","q":"Соответствующая маркировка уборочного инвентаря","ref":"Глава 6. Помещения и оборудование, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP)"},{"type":"section","n":"8","title":"Условия хранения ЛС и МИ"},{"type":"q","n":"8.1","q":"Назначено ответственное лицо за сохранность ЛС и МИ","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.2","q":"Осуществляется визуальный контроль состояния упаковки не реже одного раза в неделю","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.3.","q":"Ведётся учёт сроков годности ЛС и МИ на бумажном или электронном носителе","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.4.","q":"Температура и влажность в помещениях хранения ежедневно фиксируется?","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.4a","show":"","q":"Обеспечено разделение зон приёмки, карантина, хранения, брака и отгрузки?","ref":"Приказ МЗ РК № ҚР ДСМ-19"},{"type":"q","n":"8.5.","q":"Продукция хранится в условиях, соответствующих маркировке и инструкции?","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.6.","q":"Проводилось температурное картирование зон хранения?","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"q","n":"8.7.","q":"Оборудование используется исправное, проводится очистка и дезинфекция?","ref":"Приказ МЗ РК № ҚР ДСМ-19, п.6, Глава 1п.7, Глава 1 п.8, Глава 1 п.22, Глава 2 п.28, Глава 2 п.4, Глава 1 п.16, Глава 2 п.20, Глава 2"},{"type":"section","n":"9","title":"Самоинспеция"},{"type":"q","n":"9.1.","q":"Проводится ли регулярная самоинспекция в ОГФ?","ref":"Глава 10. Самоинспекция, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP), п.74, п.75"},{"type":"q","n":"9.2.","q":"Назначены ли ответственные лица за проведение самоинспекции?","ref":"Глава 10. Самоинспекция, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP), п.74, п.75"},{"type":"q","n":"9.3.","q":"Существует ли утверждённый график самоинспекций?","ref":"Глава 10. Самоинспекция, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP), п.74, п.75"},{"type":"section","n":"10","title":"Система качества"},{"type":"q","n":"10.1.","q":"Имеется ли утверждённое Руководство по качеств?","ref":"Глава 8. СОП, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP),п.66-68"},{"type":"q","n":"10.2.","q":"Имеются ли утверждённые стандартные операционные процедуры (СОП)?","ref":"Глава 8. СОП, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP),п.66-68"},{"type":"q","n":"10.3.","q":"Имеются ли должностные инструкции спциалистов?","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP), п. 69-71"},{"type":"q","n":"10.4.","q":"Проводится ли обучение персонала?","ref":"Глава 9. Документация, Приложения 5, Приказа и.о. МЗ РК №ҚР ДСМ-15 (GPP), п. 69-71"}];
+
+var AUD_KINDS = [
+  {id:"plan",  mark:"",   name:"Плановая"},
+  {id:"extra", mark:"W2", name:"Дополнительная по результатам предыдущих"},
+  {id:"third", mark:"3",  name:"Инспекция третьей стороной"},
+  {id:"unpl",  mark:"!",  name:"Внеплановая"}
+];
+var LEVELS = ["Критическое","Существенное","Прочее"];
+var AUD_PROG_DEFAULT = ["Начальное собрание в ОГФ","Разрешительные документы","Персонал",
+  "Оснащение шкафами и мебелью","Наличие журналов и актов","Наличие табличек и вывески",
+  "Наличие средств измерений","Наличие уборочного инвентаря"];
+var AUD_REP_AREAS = ["Пропаганда здорового образа жизни и профилактика заболеваний",
+  "Обеспечение рационального применения рецептурных лекарственных препаратов",
+  "Влияние на назначение и использование лекарственных средств","Самолечение",
+  "Помещения и оборудование","Приём, хранение и реализация","Персонал",
+  "Стандартные операционные процедуры","Документация","Самоинспекция",
+  "Система обеспечения качества в аптечной практике"];
+
+var AUD_AREA_MAP = {4:["3","5","6","7"], 5:["8"], 6:["2"], 7:["10.2."], 8:["1","4","10.3."], 9:["9"], 10:["10"]};
+function audKind(a){ return AUD_KINDS.filter(function(k){ return k.id === a.kind; })[0] || AUD_KINDS[0]; }
+function audAuditors(a){ return [a.lead, a.aud].filter(Boolean).join(", "); }
+function branchFull(branch){
+  if(!branch) return "ТОО «Центр гематологии»";
+  var b = binfo(branch);
+  return b.full || ("ТОО «Центр гематологии», филиал г. "+branch);
+}
+function binfo(branch){ var b = (S.settings.branchInfo||{})[branch] || {}; return b; }
+var PRN_FORM_CSS = '<style>@page{size:A4 portrait;margin:14mm 12mm}'+
+  '.frm{font-family:"Times New Roman",serif;font-size:12px;color:#000}'+
+  '.frm table{width:100%;border-collapse:collapse}.frm th,.frm td{border:1px solid #000;padding:4px 5px;vertical-align:top}'+
+  '.frm th{background:#fff;font-weight:bold;text-align:center}.frm .code{font-style:italic;margin-bottom:8px}'+
+  '.frm .ttl{text-align:center;font-weight:bold;font-size:14px;margin:8px 0}'+
+  '.frm .noborder td{border:0;padding:2px 4px}.frm .ln{border-bottom:1px solid #000;display:inline-block;min-width:150px}'+
+  '.frm .sec td{font-weight:bold;background:#f2f2f2}.frm .box{display:inline-block;width:11px;height:11px;border:1px solid #000;vertical-align:-1px;margin:0 3px 0 6px;text-align:center;line-height:10px;font-size:10px}'+
+  '.frm .sgn{margin-top:18px;width:100%}.frm .sgn td{border:0;padding:3px 6px;vertical-align:bottom}.frm .sgn .u{border-bottom:1px solid #000;height:18px}'+
+  '.frm .cap td{border:0;font-size:10px;text-align:center;padding-top:0}'+
+  '.frm tr,.frm tbody tr:nth-child(even),.frm tbody tr:hover{background:#fff}.frm .sec td{background:#f2f2f2}'+
+  '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>';
+function frmSign(role, name, date){
+  return '<table class="sgn"><tr><td style="width:22%"><b>«Составил»</b></td><td></td><td></td><td></td></tr>'+
+    '<tr><td class="u" style="text-align:center">'+esc(role||"")+'</td><td class="u" style="width:26%;text-align:center">'+esc(name||"")+
+    '</td><td class="u" style="width:18%"></td><td class="u" style="width:24%;text-align:center">'+(date?ruDate(date):"«____» ___________ 20___ г.")+"</td></tr>"+
+    '<tr class="cap"><td>Должность</td><td>Ф.И.О.</td><td>Подпись</td><td>Дата</td></tr></table>';
+}
+
+function printAudProgram(id){
+  var a = audById(id); if(!a) return;
+  var prog = a.prog && a.prog.length ? a.prog : AUD_PROG_DEFAULT.map(function(q){ return {q:q}; });
+  var f = function(k, v){ return "<tr><td style='width:38%;border:0;font-weight:bold;padding:3px 0'>"+k+"</td><td style='border:0;border-bottom:1px solid #000'>"+esc(v||"")+"</td></tr>"; };
+  doPrint(PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-04-Ф2 – Программа самоинспекции</div>'+
+    '<table style="margin-bottom:10px"><tbody>'+
+      f("Самоинспекция №:", a.num)+f("Проверка №:", a.checkNo)+
+      f("Дата составления программы:", a.progDate?ruDate(a.progDate):"")+
+      f("Дата самоинспекции:", a.date?ruDate(a.date):"")+
+      f("Подразделение (процесс):", (a.object||"")+(a.branch?", "+branchFull(a.branch):""))+
+      f("Особенности самоинспекции:", [audKind(a).id!=="plan"?audKind(a).name:"", a.features].filter(Boolean).join("; "))+
+    "</tbody></table>"+
+    '<div class="ttl">Программа</div>'+
+    '<table><thead><tr><th style="width:15%">Время начала</th><th style="width:15%">Время окончания</th><th>Контрольный вопрос</th><th style="width:18%">Продолжительность</th></tr></thead><tbody>'+
+      prog.map(function(x){ return "<tr><td style='text-align:center'>"+esc(x.start||"")+"</td><td style='text-align:center'>"+esc(x.end||"")+
+        "</td><td>"+esc(x.q||"")+"</td><td style='text-align:center'>"+esc(x.dur||"")+"</td></tr>"; }).join("")+
+    "</tbody></table>"+
+    frmSign("ОЛК", binfo(a.branch).olk || a.lead || "", a.progDate)+"</div>");
+}
+
+function audSheetHtml(a, blank){
+  var ans = blank ? {} : (a.answers || {});
+  var bx = function(on){ return '<span class="box">'+(on?"✓":"")+"</span>"; };
+  return PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-04-Ф3 – Проверочный лист самоинспекции</div>'+
+    '<div class="ttl">Проверочный лист</div>'+
+    '<div style="margin-bottom:6px">Самоинспекция № '+esc(a.num||"____")+(a.checkNo?", проверка № "+esc(a.checkNo):"")+
+      " · "+esc(a.object||"")+(a.branch?", "+esc(branchFull(a.branch)):"")+
+      " · дата: "+(a.date?ruDate(a.date):"«____» ___________ 20___ г.")+"</div>"+
+    '<table><thead><tr><th style="width:42px">№ п/п</th><th>Контрольный вопрос</th><th style="width:26%">Ссылка на требование</th>'+
+      '<th style="width:88px">Ответ:</th><th style="width:22%">Примечание/ наблюдение</th></tr></thead><tbody>'+
+    CHECKLIST.map(function(x){
+      if(x.type === "section")
+        return '<tr class="sec"><td style="text-align:center">'+esc(x.n)+'</td><td colspan="4">'+esc(x.title)+
+          '<div style="font-weight:normal;font-style:italic;font-size:10px">Проверяется во время аудита</div></td></tr>';
+      var v = ans[x.n] || {};
+      var answer = v.a === "na" ? "не применимо" : bx(v.a==="yes")+"Да<br>"+bx(v.a==="no")+"Нет";
+      return "<tr><td style='text-align:center'>"+esc(x.show!==undefined?x.show:x.n)+"</td><td>"+esc(x.q)+"</td><td style='font-style:italic;font-size:10.5px'>"+esc(x.ref||"")+"</td>"+
+        "<td>"+answer+"</td><td>"+esc(v.note||"")+"</td></tr>";
+    }).join("")+"</tbody></table>"+
+    '<table class="sgn"><tr><td style="width:22%"><i>Главный аудитор:</i></td><td class="u" style="text-align:center">'+esc(a.lead||"")+'</td><td class="u" style="width:22%"></td><td style="width:28%">'+
+      (a.date&&!blank?ruDate(a.date):"«____» ___________ 20___ г.")+'</td></tr><tr class="cap"><td></td><td>Ф.И.О.</td><td>Подпись</td><td></td></tr></table></div>';
+}
+function printAudSheet(id){ var a = audById(id); if(a) doPrint(audSheetHtml(a, false)); }
+function printAudSheetBlank(id){
+  var a = id ? audById(id) : {object:"", branch:audBranchSel()||S.settings.branch||""};
+  doPrint(audSheetHtml(a || {}, true));
+}
+
+function audPrev(a){
+  return S.audits.filter(function(x){
+    return x.id !== a.id && x.branch === a.branch && x.object === a.object && x.date && (!a.date || x.date < a.date);
+  }).sort(function(x,y){ return y.date.localeCompare(x.date); })[0];
+}
+function printAudReport(id){
+  var a = audById(id); if(!a) return;
+  var r = a.rep || {}, k = audKind(a), prev = audPrev(a), fs = a.findings || [];
+  var cnt = function(l){ return fs.filter(function(f){ return f.level === l; }).length; };
+  var row = function(t, v, it){ return "<tr><td style='width:42%'>"+(it?"<i>"+t+"</i>":t)+"</td><td>"+esc(v||"")+"</td></tr>"; };
+  var hd = function(t){ return '<tr><td colspan="2"><b><i>'+t+"</i></b></td></tr>"; };
+  doPrint(PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-04-Ф4 – Отчет самоинспекции</div>'+
+    '<div class="ttl">Отчет самоинспекции</div>'+
+    "<table><tbody>"+
+      row("<b>Объект самоинспекции</b>", (a.object||"")+(a.branch?", "+branchFull(a.branch):""))+
+      row("Тип самоинспекции", k.name+(k.mark?" ("+k.mark+")":""))+
+      row("Основание", a.reason)+
+      hd("1. Резюме")+
+      row("Наименование субъекта самоинспекции<br><i>(название и полный адрес объекта)</i>", r.subject || (branchFull(a.branch)+(binfo(a.branch).address?", "+binfo(a.branch).address:"")))+
+      row("Лицензия", r.license)+
+      row("Виды деятельности компании", r.activity)+
+      row("Дата проведения самоинспекции", a.date?ruDate(a.date):"")+
+      row("<b>Данные об аудиторах:</b><br><i>Фамилия, имя, отчество (при его наличии), должность</i>", audAuditors(a))+
+      hd("2. Вводная информация")+
+      row("Краткое описание компании и ее деятельности", r.about)+
+      row("Дата предыдущей самоинспекции", prev?ruDate(prev.date):"", true)+
+      row("Фамилия, имя, отчество (при его наличии), должность аудиторов, проводивших предыдущую самоинспекцию", prev?audAuditors(prev):"", true)+
+      row("Существенные изменения по сравнению с предыдущей самоинспекцией", r.changes, true)+
+      row("Цель самоинспекции", r.goal)+
+      row("Зоны, процессы самоинспекции", r.zones || audZonesAuto(a))+
+      row("Персонал организации, участвующий в проведении самоинспекции", r.staff || audAuditors(a))+
+      hd("3. Наблюдения и результаты самоинспекции")+
+      AUD_REP_AREAS.map(function(t, i){ return row("<b><i>"+t+"</i></b>", r["area"+i] || audAreaAuto(a, i)); }).join("")+
+      hd("4. Перечень несоответствий")+
+      row("Критические", fs.length?String(cnt("Критическое")):"")+
+      row("Существенные", fs.length?String(cnt("Существенное")):"")+
+      row("Прочие", fs.length?String(cnt("Прочее")):"")+
+      '<tr><td colspan="2"><b>Список несоответствий</b> <i>(описываются результаты самоинспекции и выявленные несоответствия, а также указывается классификация несоответствий)</i>'+
+        (fs.length ? "<ol style='margin:4px 0 0 18px;padding:0'>"+fs.map(function(f){
+          return "<li>"+(f.n?"п. "+esc(f.n)+" — ":"")+esc(f.q)+(f.note?" ("+esc(f.note)+")":"")+" — <i>"+esc((f.level||"").toLowerCase())+"</i></li>"; }).join("")+"</ol>"
+          : (a.status!=="Запланирована" ? "<div>Несоответствий не выявлено.</div>" : "<div style='height:40px'></div>"))+"</td></tr>"+
+      hd("5. Заключительное совещание самоинспекции")+
+      row("<b><i>Комментарии Главного аудитора и Аудиторов, сделанные в ходе заключительного совещания</i></b>", r.meetComments)+
+      row("<b><i>Оценка Главного аудитора и Аудиторов по выявленным замечаниям</i></b>", r.meetAssess)+
+      hd("6. Результаты самоинспекции и рекомендации")+
+      row("<b><i>Результаты самоинспекции</i></b>", r.result || audResultAuto(a))+
+      row("<b><i>Рекомендации</i></b>", r.recommend)+
+    "</tbody></table>"+
+    '<div style="margin-top:12px">Отчет о проведении самоинспекции составлен и подписан:</div>'+
+    frmSign("", r.madeBy || a.lead || "", "").replace("«Составил»","«Составил»")+
+    frmSign("", r.agreedBy || "", "").replace("«Составил»","«Согласовал»")+
+    "</div>");
+}
+
+function audSource(a){
+  return a.ncOnly ? (a.initiator || "Выявлено специалистом ОГФ")
+    : "Самоинспекция № "+(a.num||"")+(a.checkNo?", проверка № "+a.checkNo:"")+" — "+(a.object||"");
+}
+function capaOf(a){ return a.capa || {}; }
+function capaPlanClose(a){
+  return (a.findings||[]).map(function(f){ return f.due||""; }).filter(Boolean).sort().pop() || "";
+}
+function printAudFind(id){
+  var a = audById(id); if(!a) return;
+  var fs = a.findings || [];
+  doPrint(PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-03-Ф1 - Протокол несоответствий</div>'+
+    '<div class="ttl">Протокол несоответствий</div>'+
+    '<div style="text-align:center;margin-bottom:6px">'+ruDateLong(a.protoDate||a.date)+"</div>"+
+    '<div style="margin-bottom:6px">'+esc(audSource(a))+(a.branch?", "+esc(branchFull(a.branch)):"")+"</div>"+
+    '<table><thead><tr><th style="width:24%">Классификация несоответствия</th><th>Описание несоответствия</th><th style="width:30%">Примечание</th></tr></thead><tbody>'+
+    (fs.length ? fs.map(function(f){
+      return "<tr><td>"+esc(f.level||"")+"</td><td>"+(f.n?"п. "+esc(f.n)+". ":"")+esc(f.q)+"</td><td>"+esc([f.note, f.ref].filter(Boolean).join("; "))+"</td></tr>";
+    }).join("") : [1,2,3,4,5].map(function(){ return "<tr><td style='height:28px'></td><td></td><td></td></tr>"; }).join(""))+
+    "</tbody></table>"+
+    '<div style="margin-top:8px">Всего выявлено несоответствий: <span class="ln" style="min-width:60px;text-align:center">'+(fs.length||"")+"</span>"+
+      (fs.length?" (критических — "+fs.filter(function(f){return f.level==="Критическое";}).length+", существенных — "+fs.filter(function(f){return f.level==="Существенное";}).length+", прочих — "+fs.filter(function(f){return f.level==="Прочее";}).length+")":"")+"</div>"+
+    sgnRow("Составил", "ОЛК", a.protoBy || qmName(a.branch))+
+    sgnRow("Согласовал (-и)", "", a.protoAgreed || "")+
+    "</div>");
+}
+
+function printCapaPlan(id){
+  var a = audById(id); if(!a) return;
+  var c = capaOf(a), fs = a.findings || [];
+  doPrint(PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-03-Ф2 – САРА план</div>'+
+    capaHead(a, "ПЛАН", "корректирующих и предупреждающих действий")+
+    '<table style="margin-bottom:8px"><tbody><tr><td style="width:35%"><b>Дата составления</b></td><td>'+(c.date?ruDate(c.date):"")+"</td></tr>"+
+      "<tr><td><b>Источник (основание для составления Плана)</b></td><td>"+esc(c.source||("Протокол несоответствий от "+ruDate(a.protoDate||a.date)+". "+audSource(a)))+"</td></tr></tbody></table>"+
+    '<table><thead><tr><th rowspan="2" style="width:30px">№</th><th rowspan="2">Пункт стандарта и несоответствия, комментарии</th><th rowspan="2" style="width:90px">Классификация</th>'+
+      '<th colspan="2">Корректирующие и предупреждающие мероприятия</th><th rowspan="2" style="width:80px">Срок исполнения</th></tr>'+
+      '<tr><th>Описание</th><th style="width:110px">Ответственное лицо</th></tr></thead><tbody>'+
+    (fs.length ? fs.map(function(f, i){
+      return "<tr><td style='text-align:center'>"+(i+1)+"</td><td>"+(f.n?"п. "+esc(f.n)+". ":"")+esc(f.q)+(f.note?"<br><i>"+esc(f.note)+"</i>":"")+"</td>"+
+        "<td>"+esc(f.level||"")+"</td><td>"+esc(f.action||"")+"</td><td>"+esc(f.resp||"")+"</td><td style='text-align:center'>"+(f.due?ruDate(f.due):"")+"</td></tr>";
+    }).join("") : "<tr><td style='height:28px'></td><td></td><td></td><td></td><td></td><td></td></tr>")+
+    "</tbody></table>"+
+    '<table class="sgn" style="margin-top:16px"><tr class="cap"><td style="width:18%"></td><td style="width:26%">Должность</td><td style="width:26%">Ф.И.О.</td><td style="width:14%">Подпись</td><td>Дата</td></tr>'+
+      '<tr><td><b>Разработал</b></td><td class="u">Руководитель ОГФ</td><td class="u">'+esc(c.dev||headName())+'</td><td class="u"></td><td class="u">'+(c.date?ruDate(c.date):"")+"</td></tr></table>"+
+    "</div>");
+}
+function printCapaReport(id){
+  var a = audById(id); if(!a) return;
+  var c = capaOf(a), fs = a.findings || [];
+  doPrint(PRN_FORM_CSS + '<div class="frm">'+
+    '<div class="code">СМК-СОП-03-Ф3 – Отчет по САРА плану</div>'+
+    capaHead(a, "ОТЧЕТ", "о выполнении корректирующих и предупреждающих действий")+
+    '<table style="margin-bottom:8px"><tbody><tr><td style="width:35%"><b>Дата составления</b></td><td>'+(c.reportDate?ruDate(c.reportDate):"")+"</td></tr>"+
+      "<tr><td><b>Источник (основание для составления отчета)</b></td><td>"+esc("САРА план от "+(c.date?ruDate(c.date):"____")+". "+(c.source||audSource(a)))+"</td></tr></tbody></table>"+
+    '<table><thead><tr><th rowspan="2" style="width:30px">№</th><th rowspan="2">Пункт стандарта и несоответствия, комментарии</th><th rowspan="2" style="width:90px">Классификация несоответствия</th>'+
+      '<th>Корректирующие и предупреждающие мероприятия</th><th rowspan="2" style="width:100px">Ответственное за исполнение лицо</th><th rowspan="2" style="width:22%">Факт исполнения</th></tr>'+
+      "<tr><th>Описание</th></tr></thead><tbody>"+
+    (fs.length ? fs.map(function(f, i){
+      return "<tr><td style='text-align:center'>"+(i+1)+"</td><td>"+(f.n?"п. "+esc(f.n)+". ":"")+esc(f.q)+"</td><td>"+esc(f.level||"")+"</td>"+
+        "<td>"+esc(f.action||"")+"</td><td>"+esc(f.resp||"")+"</td><td>"+esc(f.fact||(f.done?"Выполнено":""))+(f.doneDate?" ("+ruDate(f.doneDate)+")":"")+"</td></tr>";
+    }).join("") : "<tr><td style='height:28px'></td><td></td><td></td><td></td><td></td><td></td></tr>")+
+    "</tbody></table>"+
+    (c.effect ? '<div style="margin-top:8px"><b>Оценка результативности:</b> '+esc(c.effect)+"</div>" : "")+
+    '<table class="sgn" style="margin-top:16px"><tr class="cap"><td style="width:18%"></td><td style="width:26%">Должность</td><td style="width:26%">Ф.И.О.</td><td style="width:14%">Подпись</td><td>Дата</td></tr>'+
+      '<tr><td><b>Разработал</b></td><td class="u">Руководитель ОГФ</td><td class="u">'+esc(c.dev||headName())+'</td><td class="u"></td><td class="u">'+(c.reportDate?ruDate(c.reportDate):"")+"</td></tr></table>"+
+    "</div>");
+}
+
+function audAreaAuto(a, idx){
+  var keys = AUD_AREA_MAP[idx]; if(!keys) return "";
+  var qs = audQsFor(keys), ans = a.answers || {};
+  var done = qs.filter(function(x){ return ans[x.n] && ans[x.n].a; });
+  if(!done.length) return "";
+  var yes = done.filter(function(x){ return ans[x.n].a === "yes"; }).length;
+  var na = done.filter(function(x){ return ans[x.n].a === "na"; }).length;
+  var no = done.filter(function(x){ return ans[x.n].a === "no"; });
+  var notes = done.filter(function(x){ return ans[x.n].a !== "no" && ans[x.n].note; })
+    .map(function(x){ return "п. "+(x.show!==undefined&&x.show?x.show:x.n)+" — "+ans[x.n].note; });
+  return "Проверено вопросов: "+done.length+", соответствует: "+yes+(na?", не применимо: "+na:"")+". "+
+    (no.length ? "Несоответствия: "+no.map(function(x){ return "п. "+(x.show||x.n)+" — "+x.q+(ans[x.n].note?" ("+ans[x.n].note+")":""); }).join("; ")+"."
+               : "Несоответствий не выявлено.")+
+    (notes.length ? " Наблюдения: "+notes.join("; ")+"." : "");
+}
+function audResultAuto(a){
+  var n = audAnswered(a), fs = a.findings || [];
+  if(!n && !fs.length) return "";
+  var c = function(l){ return fs.filter(function(f){ return f.level === l; }).length; };
+  return (n ? "Проверено "+n+" из "+audTotal()+" вопросов проверочного листа. " : "")+
+    (fs.length ? "Выявлено несоответствий: "+fs.length+" (критических — "+c("Критическое")+", существенных — "+c("Существенное")+", прочих — "+c("Прочее")+"). Разработан САРА план."
+               : "Несоответствий не выявлено.");
+}
+function audZonesAuto(a){
+  if(!audAnswered(a) && !(a.prog||[]).length) return "";
+  return ((a.prog||[]).length ? a.prog : AUD_PROG_DEFAULT.map(function(q){ return {q:q}; })).map(function(x){ return x.q; }).filter(function(q){ return q && !/собрание/i.test(q); }).join(", ");
+}
+
+function sgnRow(title, pos, name, withDate){
+  return '<table class="sgn"><tr><td colspan="4"><b>'+title+"</b></td></tr>"+
+    '<tr><td class="u" style="width:30%;text-align:center">'+esc(name||"")+'</td><td class="u" style="width:28%;text-align:center">'+esc(pos||"")+
+    '</td><td class="u" style="width:18%"></td><td class="u" style="text-align:center">'+(withDate?withDate:"")+"</td></tr>"+
+    '<tr class="cap"><td>Ф.И.О.</td><td>должность</td><td>подпись</td><td>'+(withDate!==undefined?"дата":"")+"</td></tr></table>";
+}
+function capaHead(a, title, sub){
+  var c = capaOf(a);
+  return '<table class="noborder" style="width:auto;margin-left:auto;margin-bottom:8px"><tr><td style="font-weight:bold">«УТВЕРЖДАЮ»<br>Менеджер по управлению качеством<br>ТОО «Центр гематологии»<br>'+
+    '<span class="ln" style="min-width:110px"></span> '+esc(c.approvedBy||qmName(a.branch)||"Ф.И.О.")+"<br>"+ruDateLong(c.approved)+"</td></tr></table>"+
+    '<div class="ttl">'+title+"<br>"+sub+"</div>";
+}
+var MONTHS_RP = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+var MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function audAnswered(a){
+  var ans = a.answers || {}, n = 0;
+  CHECKLIST.forEach(function(x){ if(x.type === "q" && ans[x.n] && ans[x.n].a) n++; });
+  return n;
+}
+function audTotal(){ return CHECKLIST.filter(function(x){ return x.type === "q"; }).length; }
+function audQsFor(keys){
+  var out = [], cur = null;
+  CHECKLIST.forEach(function(x){
+    if(x.type === "section"){ cur = x.n; return; }
+    if(keys.indexOf(cur) >= 0 || keys.indexOf(x.n) >= 0) out.push(x);
+  });
+  return out;
+}
+return {load:function(list){S.audits=list},
+  run:function(fn,id){var f={printAudProgram:printAudProgram,printAudSheet:printAudSheet,printAudSheetBlank:printAudSheetBlank,printAudFind:printAudFind,printCapaPlan:printCapaPlan,printCapaReport:printCapaReport,printAudReport:printAudReport}[fn];if(f)f(id)}};
+})();
+
+function siAud(s){const x=Object.assign({},s.extra||{});x.id=s.id;x.num=x.num||s.number;x.branch=x.branch||brName(s.branch_id);x.date=x.date||s.done_on||s.planned_on;x.object=x.object||s.object||s.scope;return x}
+function siDocs(id){const s=S.sis.find(x=>x.id===id);if(!s)return;SIK.load(S.sis.map(siAud));
+  const b=(fn,t,c)=>'<button class="btn sec" style="width:100%;text-align:left;margin-bottom:6px" onclick="SIK.run(\''+fn+'\',\''+id+'\')"><b>'+t+'</b> <span class="small mut">'+c+'</span></button>';
+  openModal('Документы самоинспекции № '+h(s.number||'')+' — '+h(brName(s.branch_id)),'<div class="note" style="margin-bottom:8px">Документы формируются из данных карточки (как в файловой версии) и открываются в новой вкладке — для печати или сохранения в PDF.</div>'+
+  b('printAudProgram','Программа','СМК-СОП-04-Ф2')+b('printAudSheet','Проверочный лист — заполненный','СМК-СОП-04-Ф3')+b('printAudSheetBlank','Проверочный лист — пустой','СМК-СОП-04-Ф3')+
+  b('printAudFind','Протокол несоответствий','СМК-СОП-03-Ф1')+b('printCapaPlan','План CAPA','СМК-СОП-03-Ф2')+b('printCapaReport','Отчёт по плану CAPA','СМК-СОП-03-Ф3')+b('printAudReport','Отчёт самоинспекции','СМК-СОП-04-Ф4'),
+  '<button class="btn sec" onclick="closeModal()">Закрыть</button>')}
 </script>
 </body>
 </html>
