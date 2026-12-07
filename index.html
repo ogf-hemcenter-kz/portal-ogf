@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.17 · 04.12.2026';
+const VER='Онлайн-портал ОГФ · v2.18 · 07.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -742,22 +742,64 @@ async function eqImpSave(){
   catch(e){fail(e);busy('imBtn',false)}}
 /* --- печать сводных форм --- */
 const FORMNO={1:'ТЕХ-СОП-02',2:'ТЕХ-СОП-04',3:'ТЕХ-СОП-03'};
-function eqForms(){
+async function apOrd(){try{return ((await q('app_settings','key=eq.approval_orders&select=value'))[0]||{}).value||{}}catch(e){return {}}}
+async function eqForms(){
   const y=new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear();
-  openModal('Сводные формы для утверждения','<div class="g2"><div><label class="f">Филиал</label><select class="i" id="pfB">'+opts(S.branches.map(b=>[b.id,b.name]),val('eB')||S.me.branch_id||1)+'</select></div><div><label class="f">Год графиков</label><input class="i" type="number" id="pfY" value="'+y+'"></div></div><div class="li" style="margin-top:10px"><div class="m">Перечень средств измерения<small>ТЕХ-СОП-01-Ф1</small></div><button class="btn sm" onclick="printEq(\'si\')">Печать</button></div><div class="li"><div class="m">График поверки (калибровки) средств измерения<small>ТЕХ-СОП-01-Ф2</small></div><button class="btn sm" onclick="printEq(\'grv\')">Печать</button></div><div class="li"><div class="m">Сводный перечень оборудования<small>'+'ТЕХ-СОП-02/03/04-Ф1 (по филиалу)'+'</small></div><button class="btn sm" onclick="printEq(\'eq\')">Печать</button></div><div class="li"><div class="m">График ТО и ППР оборудования<small>ТЕХ-СОП-02/03/04-Ф2 (по филиалу)</small></div><button class="btn sm" onclick="printEq(\'to\')">Печать</button></div><div class="note">Формы собираются из текущих данных портала: новые сертификаты поверки сразу отражаются в перечне и графике.</div>')}
+  const ord=await apOrd();
+  const li=(k,t,c)=>'<div class="li"><div class="m">'+t+'<small>'+c+'</small></div><button class="btn sm" onclick="printEq(\''+k+'\')">Печать</button></div>';
+  openModal('Сводные формы для утверждения','<div class="g2"><div><label class="f">Филиал</label><select class="i" id="pfB" onchange="pfOrd()">'+opts(S.branches.map(b=>[b.id,b.name]),val('eB')||S.me.branch_id||1)+'</select></div><div><label class="f">Год графиков</label><input class="i" type="number" id="pfY" value="'+y+'" onchange="pfOrd()"></div></div>'+
+  '<div id="pfOrdBox" style="margin-top:10px"></div>'+
+  '<div class="li" style="margin-top:10px;background:#eef6ff"><div class="m"><b>Контроль поверок за год</b><small>какие СИ поверены, какие ожидаются, где нет сертификата</small></div><button class="btn sm" onclick="verCtl()">Открыть</button></div>'+
+  li('si','Перечень средств измерения','ТЕХ-СОП-01-Ф1')+li('grv','График поверки (калибровки) средств измерения','ТЕХ-СОП-01-Ф2')+li('eq','Сводный перечень оборудования','ТЕХ-СОП-02/03/04-Ф1 (по филиалу)')+li('to','График ТО и ППР оборудования','ТЕХ-СОП-02/03/04-Ф2 (по филиалу)')+
+  '<div class="note">Формы собираются из текущих данных портала: новые сертификаты поверки сразу отражаются в перечне и графике. С 2027 года формы утверждаются приказом исполнительного директора — номер и дату приказа вносит руководитель ОГФ.</div>');
+  S.apOrd=ord;pfOrd()}
+function pfOrd(){const y=+val('pfY'),o=(S.apOrd||{})[y]||{},box=$('pfOrdBox');if(!box)return;
+  if(y<2027){box.innerHTML='';return}
+  box.innerHTML=isAdm()?'<div class="g2"><div><label class="f">Приказ об утверждении на '+y+' г.: №</label><input class="i" id="pfON" value="'+h(o.no||'')+'" placeholder="оставьте пустым — будет линия"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="pfOD" value="'+h(o.date||'')+'"></div></div><button class="btn sm" style="margin-top:6px" onclick="pfOrdSave()">Сохранить приказ</button>'
+   :'<div class="note" style="margin-top:0">Приказ на '+y+' г.: '+(o.no?'№ '+h(o.no)+' от '+fd(o.date):'номер и дата ещё не внесены')+'</div>'}
+async function pfOrdSave(){const y=+val('pfY');const v=Object.assign({},S.apOrd||{});v[y]={no:val('pfON').trim(),date:val('pfOD')};
+  try{await api('/rest/v1/app_settings?on_conflict=key',{method:'POST',body:{key:'approval_orders',value:v},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});S.apOrd=v;toast('Приказ сохранён')}catch(e){fail(e)}}
+const RU_MON_RP=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function apprBlock(y,bi,br,ord){
+  if(y>=2027){const o=(ord||{})[y]||{};const dt=o.date?'«'+o.date.slice(8,10)+'» '+RU_MON_RP[+o.date.slice(5,7)-1]+' '+o.date.slice(0,4)+' г.':'«___» ____________ '+(y-1)+' г.';
+    return '<div class="appr">УТВЕРЖДЕНО<br>приказом исполнительного директора<br>ТОО «Центр гематологии»<br>Сергазиной Ж.Х.<br>№ '+(o.no?h(o.no):'________')+' от '+dt+'</div>'}
+  return '<div class="appr">УТВЕРЖДАЮ<br>Директор<br>'+h(bi.full||br.name)+'<br>______________ '+h(bi.director||'')+'<br>«___» ____________ '+(y-1)+' г.</div>'}
+/* план поверок СИ на год: месяц(ы) из всех сертификатов + факт поверки в году */
+function verPlan(x,vers,y){const V=vers.filter(v=>v.equipment_id===x.id);
+  const due=new Set();V.forEach(v=>{if(v.valid_until){const n=addDays(v.valid_until,1);if(+n.slice(0,4)===y)due.add(+n.slice(5,7))}});
+  if(!due.size&&x.valid_until){const n=addDays(x.valid_until,1);if(n<y+'-01-01')due.add(1)}
+  const done=V.filter(v=>v.verified_on&&+v.verified_on.slice(0,4)===y).sort((a,b)=>a.verified_on<b.verified_on?-1:1);
+  return {due:[...due].sort((a,b)=>a-b),done}}
+async function verCtl(){
+  const b=+val('pfB'),y=+val('pfY');const br=S.branches.find(x=>x.id===b);
+  const L=(await q('v_equipment','branch_id=eq.'+b+'&order=location,name')).filter(x=>x.status!=='Списано'&&x.is_measuring);
+  const vers=L.length?await q('verifications','equipment_id=in.('+L.map(x=>x.id).join(',')+')&order=verified_on'):[];
+  const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];const today=iso(new Date());const curM=+today.slice(5,7),curY=+today.slice(0,4);
+  let nOk=0,nWait=0,nLate=0,nNoFile=0,nNone=0;
+  const rows=L.map((x,i)=>{const p=verPlan(x,vers,y);let st,c;
+    const last=p.done[p.done.length-1];
+    if(p.done.length){st='Поверено '+fd(last.verified_on)+(last.certificate_no?', св. № '+h(last.certificate_no):'');c='#1b7f3a';nOk++;if(!last.file_path){st+=' — <b style="color:#c00">нет скана сертификата</b>';nNoFile++}}
+    else if(!p.due.length){st='В '+y+' г. поверка не требуется'+(x.valid_until?' (действует до '+fd(x.valid_until)+')':'');c='#777';nNone++}
+    else if(y<curY||(y===curY&&p.due[0]<curM)||(y===curY&&p.due[0]===curM&&false)){st='<b>Просрочено</b> — сертификат за '+y+' г. не загружен';c='#c00';nLate++}
+    else{st='Ожидается: '+p.due.map(m=>MON[m-1]).join(', ');c='#b26b00';nWait++}
+    return '<tr><td>'+(i+1)+'</td><td>'+h(x.name)+(x.model?' <small>'+h(x.model)+'</small>':'')+'</td><td>'+h(x.serial_no||'')+'</td><td style="text-align:center">'+(p.due.map(m=>MON[m-1]).join(', ')||'—')+'</td><td style="color:'+c+'">'+st+'</td></tr>'}).join('');
+  openModal('Контроль поверок СИ — '+h(br.name)+', '+y+' г.','<div class="flt" style="gap:14px;flex-wrap:wrap"><span>Всего СИ: <b>'+L.length+'</b></span><span style="color:#1b7f3a">Поверено: <b>'+nOk+'</b></span><span style="color:#b26b00">Ожидается: <b>'+nWait+'</b></span><span style="color:#c00">Просрочено: <b>'+nLate+'</b></span><span style="color:#c00">Без скана: <b>'+nNoFile+'</b></span><span style="color:#777">Не требуется: <b>'+nNone+'</b></span></div>'+
+   '<div style="overflow:auto"><table><tr><th>№</th><th>Средство измерения</th><th>Зав. №</th><th>Месяц по графику</th><th>Состояние</th></tr>'+(rows||'<tr><td colspan="5">Средств измерения нет</td></tr>')+'</table></div>'+
+   '<div style="margin-top:10px;display:flex;gap:8px"><button class="btn sm" onclick="eqForms()">← К формам</button></div>')}
 async function printEq(kind){
   const b=+val('pfB'),y=+val('pfY');const br=S.branches.find(x=>x.id===b);
   let info={};try{info=((await q('app_settings','key=eq.branch_info&select=value'))[0]||{}).value||{}}catch(e){}
   const bi=info[br.name]||{};const list=(await q('v_equipment','branch_id=eq.'+b+'&order=location,name')).filter(x=>x.status!=='Списано');
   const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  const appr='<div class="appr">УТВЕРЖДАЮ<br>Директор<br>'+h(bi.full||br.name)+'<br>______________ '+h(bi.director||'')+'<br>«___» ____________ '+(y-1)+' г.</div>';
+  const ord=await apOrd();const appr=apprBlock(y,bi,br,ord);
+  const vers=kind==='grv'?await q('verifications','equipment_id=in.('+(list.map(x=>x.id).join(',')||'00000000-0000-0000-0000-000000000000')+')&order=verified_on'):[];
   let title,body,code;
   if(kind==='si'){const L=list.filter(x=>x.is_measuring);code='ТЕХ-СОП-01-Ф1';title='Перечень средств измерения';
-    body='<table><tr><th>№</th><th>Наименование средства измерения / оборудования</th><th>Модель / марка</th><th>Серийный номер / идентификационный код</th><th>Место нахождения СИ (подразделение)</th><th>Лицо, ответственное за эксплуатацию (Ф.И.О., должность)</th><th>Дата поверки / калибровки</th><th>Дата следующей поверки / калибровки</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+h(x.name)+'</td><td>'+h(x.model||'')+'</td><td>'+h(x.serial_no||'')+'</td><td>'+h(x.location||'')+'</td><td>'+h(x.responsible_text||'')+'</td><td>'+fd(x.last_verified_on)+'</td><td>'+fd(x.valid_until?addDays(x.valid_until,1):'')+'</td></tr>').join('')+'</table>'}
+    body=(y>=2027?appr:'')+'<table><tr><th>№</th><th>Наименование средства измерения / оборудования</th><th>Модель / марка</th><th>Серийный номер / идентификационный код</th><th>Место нахождения СИ (подразделение)</th><th>Лицо, ответственное за эксплуатацию (Ф.И.О., должность)</th><th>Дата поверки / калибровки</th><th>Дата следующей поверки / калибровки</th></tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+h(x.name)+'</td><td>'+h(x.model||'')+'</td><td>'+h(x.serial_no||'')+'</td><td>'+h(x.location||'')+'</td><td>'+h(x.responsible_text||'')+'</td><td>'+fd(x.last_verified_on)+'</td><td>'+fd(x.valid_until?addDays(x.valid_until,1):'')+'</td></tr>').join('')+'</table>'}
   else if(kind==='grv'){const L=list.filter(x=>x.is_measuring&&x.status==='В работе');code='ТЕХ-СОП-01-Ф2';title='График поверки (калибровки) средств измерения на '+y+' год';
-    body=appr+'<table><tr><th rowspan="2">№ п/п</th><th rowspan="2">Наименование средств измерений</th><th rowspan="2">Идентификационный код</th><th colspan="12">Дата поверки / калибровки</th><th rowspan="2">Результат поверки / калибровки</th></tr><tr>'+MON.map(m=>'<th class="v">'+m+'</th>').join('')+'</tr>'+L.map((x,i)=>{const nx=x.valid_until?addDays(x.valid_until,1):null;const due=nx&&+nx.slice(0,4)===y?+nx.slice(5,7):(nx&&nx<y+'-01-01'?1:0);return '<tr><td>'+(i+1)+'</td><td>'+h(x.name)+(x.model&&!String(x.name).includes(x.model)?' '+h(x.model):'')+'</td><td>'+h(x.serial_no||'')+'</td>'+MON.map((m,k)=>'<td class="c">'+(due===k+1?'✓':'')+'</td>').join('')+'<td></td></tr>'}).join('')+'</table>'}
+    body=appr+'<table><tr><th rowspan="2">№ п/п</th><th rowspan="2">Наименование средств измерений</th><th rowspan="2">Идентификационный код</th><th colspan="12">Дата поверки / калибровки</th><th rowspan="2">Результат поверки / калибровки</th></tr><tr>'+MON.map(m=>'<th class="v">'+m+'</th>').join('')+'</tr>'+L.map((x,i)=>{const p=verPlan(x,vers,y);const dm=new Set(p.done.map(v=>+v.verified_on.slice(5,7)));const res=p.done.map(v=>(v.result||'Пригоден')+', '+fd(v.verified_on)+(v.certificate_no?', св. № '+h(v.certificate_no):'')).join('; ');return '<tr><td>'+(i+1)+'</td><td>'+h(x.name)+(x.model&&!String(x.name).includes(x.model)?' '+h(x.model):'')+'</td><td>'+h(x.serial_no||'')+'</td>'+MON.map((m,k)=>'<td class="c">'+(dm.has(k+1)?'✔':(p.due.includes(k+1)?'✓':''))+'</td>').join('')+'<td>'+res+'</td></tr>'}).join('')+'</table>'+'<p style="font-size:9.5pt">✓ — плановая поверка; ✔ — поверка проведена (по загруженному сертификату).</p>'}
   else if(kind==='eq'){code=FORMNO[b]+'-Ф1';title='Сводный перечень оборудования';
-    body='<p>Подразделение: отдел госпитальной фармации, '+h(br.name)+'</p><table><tr><th>№</th><th>Наименование оборудования</th><th>Марка / вид / код оборудования</th><th>Серийный номер</th><th>Год выпуска</th><th>Соответствие рабочего состояния</th><th>Примечание</th></tr>'+list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+h(x.name)+'</td><td>'+h([x.model,x.kind].filter(Boolean).join(', '))+'</td><td>'+h(x.serial_no||'')+'</td><td>'+h(x.year_made||'')+'</td><td>'+(x.status==='В работе'?'соответствует':h(x.status))+'</td><td>'+h(x.location||'')+'</td></tr>').join('')+'</table>'}
+    body=(y>=2027?appr:'')+'<p>Подразделение: отдел госпитальной фармации, '+h(br.name)+'</p><table><tr><th>№</th><th>Наименование оборудования</th><th>Марка / вид / код оборудования</th><th>Серийный номер</th><th>Год выпуска</th><th>Соответствие рабочего состояния</th><th>Примечание</th></tr>'+list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+h(x.name)+'</td><td>'+h([x.model,x.kind].filter(Boolean).join(', '))+'</td><td>'+h(x.serial_no||'')+'</td><td>'+h(x.year_made||'')+'</td><td>'+(x.status==='В работе'?'соответствует':h(x.status))+'</td><td>'+h(x.location||'')+'</td></tr>').join('')+'</table>'}
   else{const L=list.filter(x=>x.status==='В работе');code=FORMNO[b]+'-Ф2';title='График технического обслуживания и планово-предупредительного ремонта оборудования на '+y+' год';
     body=appr+'<table><tr><th>№</th><th>Наименование оборудования</th><th>Серийный номер</th><th>Место нахождения</th>'+MON.map(m=>'<th class="v">'+m+'</th>').join('')+'</tr>'+L.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+h(x.name)+'</td><td>'+h(x.serial_no||'')+'</td><td>'+h(x.location||'')+'</td>'+MON.map((m,k)=>'<td class="c">'+((x.to_months||[]).includes(k+1)?'ТО':'')+'</td>').join('')+'</tr>').join('')+'</table>'+(L.some(x=>(x.to_months||[]).length)?'':'<p><i>Месяцы ТО не указаны в карточках оборудования.</i></p>')}
   const w=window.open('','_blank');
