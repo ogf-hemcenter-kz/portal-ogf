@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.30 · 08.12.2026';
+const VER='Онлайн-портал ОГФ · v2.31 · 08.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -363,7 +363,7 @@ VIEWS.tasks=async function(){
     (me.branch_id&&me.role!=='Руководитель ОГФ'&&me.role!==NURSE)?q('v_equipment','branch_id=eq.'+me.branch_id+'&is_measuring=eq.true&status=eq.'+E('В работе')+'&verification_state='+inList(['Просрочено','Скоро срок','Нет данных о поверке'])+'&order=valid_until.nullsfirst'):[],
     q('employee_certificates','employee_id=eq.'+me.id+'&order=expires_on.nullslast'),
     q('v_obligations','state='+inList(['Просрочено','Скоро срок'])+'&order=next_due_on'),
-    q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on'),
+    q('training_events','test_id=not.is.null&select=id,topic,test_id,target_roles,branch_id,planned_on,exclude_ids'),
     q('test_results','employee_id=eq.'+me.id+'&select=test_id,passed,score_percent,taken_at&order=taken_at.desc'),
     q('tests','active=eq.true&select=id,title,required'),rpc('test_question_counts'),rpc('control_items')]);
   // тесты к сдаче
@@ -373,7 +373,7 @@ VIEWS.tasks=async function(){
   const qn={};qc.forEach(c=>qn[c.test_id]=c.n);
   tests.forEach(ts=>{
     if(passed.has(ts.id))return;
-    const ev=tevs.find(v=>v.test_id===ts.id&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
+    const ev=tevs.find(v=>v.test_id===ts.id&&!(v.exclude_ids||[]).includes(me.id)&&(!v.target_roles||!v.target_roles.length||v.target_roles.includes(me.role))&&(v.branch_id==null||v.branch_id===me.branch_id));
     if(ev||last[ts.id])todo.push({ts,ev,last:last[ts.id]})});
   const myObl=obl.filter(o=>o.responsible_id===me.id||(!o.responsible_id&&(o.responsible_role?o.responsible_role===me.role:me.role!=='Руководитель ОГФ')&&(o.branch_id==null||o.branch_id===me.branch_id)&&(!o.subdivision||o.subdivision===me.subdivision)));
   const ctl=ctl0.filter(i=>i.responsible_id===me.id);
@@ -516,7 +516,7 @@ EDU.due=async function(){
   const passed=new Set(res.map(r=>r.test_id+'|'+r.employee_id));
   const rows=[];
   ev.forEach(e=>{const ts=S.tests.find(t=>t.id===e.test_id);if(!ts||!ts.required||!subOK(ts.subdivision))return;
-    S.emps.filter(m=>(m.active||m.subdivision===KAB)&&subOK(m.subdivision)&&(isAdm()||m.branch_id===S.me.branch_id)&&(!e.target_roles||!e.target_roles.length||e.target_roles.includes(m.role))&&(e.branch_id==null||e.branch_id===m.branch_id)).forEach(m=>{
+    S.emps.filter(m=>(m.active||m.subdivision===KAB)&&subOK(m.subdivision)&&(isAdm()||m.branch_id===S.me.branch_id)&&!(e.exclude_ids||[]).includes(m.id)&&(!e.target_roles||!e.target_roles.length||e.target_roles.includes(m.role))&&(e.branch_id==null||e.branch_id===m.branch_id)).forEach(m=>{
       if(passed.has(ts.id+'|'+m.id))return;const due=e.held_on?addDays(e.held_on,14):e.planned_on;
       rows.push({m,ts,e,due,st:!due?'Нет срока':due<today()?'Просрочено':daysTo(due)<=30?'Скоро срок':'В плане'})})});
   S.dueRows=rows;
