@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.32 · 08.12.2026';
+const VER='Онлайн-портал ОГФ · v2.33 · 09.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -1125,27 +1125,35 @@ SMK.plans=async function(){
   const cy=new Date().getFullYear(),years=[...new Set(ords.map(o=>o.year).concat(pls.map(p=>p.year)).concat([cy,cy+1]))].sort((a,b)=>b-a);
   if(!S.apY)S.apY=new Date().getMonth()===11?cy+1:cy;
   $('smkBox').innerHTML='<div class="flt"><select class="i" id="apY" onchange="S.apY=+this.value;apDraw()">'+opts(years.map(y=>[y,'Планы на '+y+' год']),S.apY)+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn sec" onclick="apForm()">+ План в перечень</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="apList"></div>';apDraw()};
+const AO_K={equip:'Приказ об утверждении перечней и графиков поверки, ТО и ППР оборудования ОГФ',edu:'Приказ об утверждении план-программы обучения персонала ОГФ',si:'Приказ об утверждении плана самоинспекций ОГФ',all:'Приказ об утверждении годовых планов ОГФ'};
+function apKind(t){t=(t||'').toLowerCase();return t.includes('обучен')?'edu':t.includes('самоинспек')?'si':'equip'}
 function apDraw(){
-  const y=S.apY,o=S.ords.find(x=>x.year===y),L=S.apl.filter(p=>p.year===y&&subOK(p.subdivision));
+  const y=S.apY,os=S.ords.filter(x=>x.year===y),L=S.apl.filter(p=>p.year===y&&subOK(p.subdivision));
   const ok=L.filter(p=>p.status==='Утверждён').length;
-  let html='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">Приказ об утверждении годовых планов ОГФ на '+y+' год</h2>'+(o?'<div class="small mut">Срок утверждения: <b>'+fd(o.due_on)+'</b> · подписывает: '+h(o.signer||'')+'</div><div style="margin-top:6px">'+(o.order_no?'Приказ № <b>'+h(o.order_no)+'</b> от '+fd(o.order_date)+' ':'<span class="b org">приказ не внесён</span> ')+(o.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(o.file_path)+'\',\'Приказ о годовых планах '+y+'.'+ext(o.file_path)+'\')">Скан приказа</button>':'')+'</div>':'<div class="small mut">Перечень на этот год не создан</div>')+'</div>'+(isAdm()?(o?'<button class="btn sec sm" onclick="aoForm('+y+')">Внести приказ</button>':'<button class="btn" onclick="apCreate('+y+')">Создать перечень на '+y+' год</button>'):'')+'</div></div>';
-  if(L.length)html+='<div class="small mut" style="margin-bottom:6px">Утверждено '+ok+' из '+L.length+'</div><div class="tw"><table><tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>'+L.map(p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(o&&o.due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)||(p.branch_id&&S.me.branch_id===p.branch_id&&S.me.role!==NURSE)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">'+(isAdm()?'Изм.':'Внести')+'</button>':'')+'</td></tr>').join('')+'</table></div>';
+  const ord=['equip','edu','si','all'];os.sort((a,b)=>ord.indexOf(a.kind)-ord.indexOf(b.kind));
+  const row=p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(os[0]&&os[0].due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)||(p.branch_id&&S.me.branch_id===p.branch_id&&S.me.role!==NURSE)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">'+(isAdm()?'Изм.':'Внести')+'</button>':'')+'</td></tr>';
+  const head='<tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>';
+  let html='';
+  if(!os.length)html='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Приказы об утверждении годовых планов ОГФ на '+y+' год</h2><div class="small mut">Перечень на этот год не создан</div></div>'+(isAdm()?'<button class="btn" onclick="apCreate('+y+')">Создать перечень на '+y+' год</button>':'')+'</div></div>';
+  else html='<div class="small mut" style="margin-bottom:6px">Утверждено планов: '+ok+' из '+L.length+'</div>';
+  os.forEach(o=>{const LL=o.kind==='all'?L:L.filter(p=>apKind(p.title)===o.kind);
+    html+='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(AO_K[o.kind]||AO_K.all)+' на '+y+' год</h2><div class="small mut">Срок утверждения: <b>'+fd(o.due_on)+'</b> · подписывает: '+h(o.signer||'')+'</div><div style="margin-top:6px">'+(o.order_no?'Приказ № <b>'+h(o.order_no)+'</b> от '+fd(o.order_date)+' ':'<span class="b org">приказ не внесён</span> ')+(o.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(o.file_path)+'\',\'Приказ '+y+' '+o.kind+'.'+ext(o.file_path)+'\')">Скан приказа</button>':'')+'</div></div>'+(isAdm()?'<button class="btn sec sm" onclick="aoForm('+y+',\''+o.kind+'\')">Внести приказ</button>':'')+'</div>'+(LL.length?'<div class="tw" style="margin-top:8px"><table>'+head+LL.map(row).join('')+'</table></div>':'')+'</div>'});
   $('apList').innerHTML=html}
 async function apCreate(y){
-  try{const prev=S.apl.filter(p=>p.year===y-1);const olk=S.emps.find(e=>e.is_olk);
-    await ins('annual_orders',{year:y,due_on:(y-1)+'-12-31'});
+  try{const prev=S.apl.filter(p=>p.year===y-1);
+    for(const k of ['equip','edu','si'])await ins('annual_orders',{year:y,kind:k,due_on:(y-1)+'-12-30'});
     const rows=prev.length?prev.map(p=>({year:y,title:p.title,branch_id:p.branch_id,subdivision:p.subdivision,responsible_id:p.responsible_id,sort:p.sort})):[];
     for(const r of rows)await ins('annual_plans',r);
     toast('Перечень на '+y+' год создан'+(rows.length?' по образцу '+(y-1)+' года':''));S.apY=y;SMK.plans()}catch(e){fail(e)}}
-function aoForm(y){
-  const o=S.ords.find(x=>x.year===y);
-  openModal('Приказ о годовых планах на '+y+' год','<div class="g2"><div><label class="f">Срок утверждения</label><input class="i" type="date" id="aoD" value="'+h(o.due_on)+'"></div><div><label class="f">Подписывает</label><input class="i" id="aoS" value="'+h(o.signer||'')+'"></div><div><label class="f">Номер приказа</label><input class="i" id="aoN" value="'+h(o.order_no||'')+'"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="aoDt" value="'+h(o.order_date||'')+'"></div><div class="full"><label class="f">Скан подписанного приказа'+(o.file_path?' — загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="aoF" accept=".pdf,image/*"></div><div class="full"><label><input type="checkbox" id="aoAll"> Отметить все планы перечня как утверждённые этим приказом</label></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="aoB" onclick="aoSave('+y+')">Сохранить</button></div>')}
-async function aoSave(y){
+function aoForm(y,k){
+  const o=S.ords.find(x=>x.year===y&&x.kind===k);
+  openModal(h(AO_K[k]||AO_K.all)+' на '+y+' год','<div class="g2"><div><label class="f">Срок утверждения</label><input class="i" type="date" id="aoD" value="'+h(o.due_on)+'"></div><div><label class="f">Подписывает</label><input class="i" id="aoS" value="'+h(o.signer||'')+'"></div><div><label class="f">Номер приказа</label><input class="i" id="aoN" value="'+h(o.order_no||'')+'"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="aoDt" value="'+h(o.order_date||'')+'"></div><div class="full"><label class="f">Скан подписанного приказа'+(o.file_path?' — загружен, выберите новый, чтобы заменить':'')+'</label><input class="i" type="file" id="aoF" accept=".pdf,image/*"></div><div class="full"><label><input type="checkbox" id="aoAll"> Отметить планы этого приказа как утверждённые</label></div></div><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="aoB" onclick="aoSave('+y+',\''+k+'\')">Сохранить</button></div>')}
+async function aoSave(y,k){
   busy('aoB',true);
   try{const row={due_on:val('aoD'),signer:nul(val('aoS')),order_no:nul(val('aoN')),order_date:nul(val('aoDt'))};const f=$('aoF').files[0];
-    if(f){row.file_path='smk/annual/'+y+'/order_'+Date.now()+'.'+ext(f.name);await upload('documents',row.file_path,f)}
-    await upd('annual_orders','year=eq.'+y,row);
-    if($('aoAll').checked)await upd('annual_plans','year=eq.'+y,{status:'Утверждён'});
+    if(f){row.file_path='smk/annual/'+y+'/order_'+k+'_'+Date.now()+'.'+ext(f.name);await upload('documents',row.file_path,f)}
+    await upd('annual_orders','year=eq.'+y+'&kind=eq.'+k,row);
+    if($('aoAll').checked){const ids=S.apl.filter(p=>p.year===y&&(k==='all'||apKind(p.title)===k)).map(p=>p.id);if(ids.length)await upd('annual_plans','id=in.('+ids.join(',')+')',{status:'Утверждён'})}
     closeModal();toast('Сохранено');SMK.plans()}catch(e){fail(e);busy('aoB',false)}}
 function apForm(id){
   const p=id?S.apl.find(x=>x.id===id):{year:S.apY,status:'Не подготовлен',responsible_id:(S.emps.find(e=>e.is_olk)||{}).id};
