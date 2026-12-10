@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.34 · 09.12.2026';
+const VER='Онлайн-портал ОГФ · v2.35 · 10.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -814,7 +814,7 @@ async function eqImpSave(){
 /* --- печать сводных форм --- */
 const LOCS=['Аптека, зона приёмки','Аптека, склад хранения ЛС','Аптека, склад хранения МИ','Аптека, склад хранения ЛС и МИ','Аптека, склад хранения НС и ПВ','Аптека, склад хранения реагентов','Аптека, помещение отпуска ЛС и МИ','Аптека, резерв','Кабинет подготовки ЛС'];
 const FORMNO={1:'ТЕХ-СОП-02',2:'ТЕХ-СОП-04',3:'ТЕХ-СОП-03'};
-async function apOrd(){try{return ((await q('app_settings','key=eq.approval_orders&select=value'))[0]||{}).value||{}}catch(e){return {}}}
+async function apOrd(k){k=k||'equip';try{const L=await q('annual_orders','kind=in.('+k+',all)');const o={};L.sort((a,b)=>a.kind==='all'?-1:1).forEach(x=>{if(x.order_no||!o[x.year])o[x.year]={no:x.order_no||'',date:x.order_date||''}});return o}catch(e){return {}}}
 async function eqForms(){
   const y=new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear();
   const ord=await apOrd();
@@ -831,7 +831,7 @@ function pfOrd(){const y=+val('pfY'),o=(S.apOrd||{})[y]||{},box=$('pfOrdBox');if
   box.innerHTML=isAdm()?'<div class="g2"><div><label class="f">Приказ об утверждении на '+y+' г.: №</label><input class="i" id="pfON" value="'+h(o.no||'')+'" placeholder="оставьте пустым — будет линия"></div><div><label class="f">Дата приказа</label><input class="i" type="date" id="pfOD" value="'+h(o.date||'')+'"></div></div><button class="btn sm" style="margin-top:6px" onclick="pfOrdSave()">Сохранить приказ</button>'
    :'<div class="note" style="margin-top:0">Приказ на '+y+' г.: '+(o.no?'№ '+h(o.no)+' от '+fd(o.date):'номер и дата ещё не внесены')+'</div>'}
 async function pfOrdSave(){const y=+val('pfY');const v=Object.assign({},S.apOrd||{});v[y]={no:val('pfON').trim(),date:val('pfOD')};
-  try{await api('/rest/v1/app_settings?on_conflict=key',{method:'POST',body:{key:'approval_orders',value:v},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});S.apOrd=v;toast('Приказ сохранён')}catch(e){fail(e)}}
+  try{await api('/rest/v1/annual_orders?on_conflict=year,kind',{method:'POST',body:{year:y,kind:'equip',order_no:v[y].no||null,order_date:v[y].date||null,due_on:(y-1)+'-12-30'},headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});S.apOrd=v;toast('Приказ сохранён')}catch(e){fail(e)}}
 const RU_MON_RP=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 function apprBlock(y,bi,br,ord){
   if(y>=2027){const o=(ord||{})[y]||{};const dt=o.date?'«'+o.date.slice(8,10)+'» '+RU_MON_RP[+o.date.slice(5,7)-1]+' '+o.date.slice(0,4)+' г.':'«___» ____________ '+(y-1)+' г.';
@@ -1087,7 +1087,7 @@ function siPrn(title,body,land){const w=window.open('','_blank');if(!w)return to
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+h(title)+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt;margin:12mm}h2{text-align:center;font-size:13pt;margin:6px 0 10px}.code{font-style:italic;font-size:10pt;margin-bottom:6px}.appr{margin-left:auto;width:320px;margin-bottom:10px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px;font-size:10.5pt;vertical-align:top}th{text-align:center}td.k{width:34%;font-weight:bold}.sec td{background:#eee;font-weight:bold}.sig{margin-top:18px}.sig td{border:0;padding:4px 6px}@page{size:A4 '+(land?'landscape':'portrait')+';margin:10mm}</style></head><body>'+body+'<script>setTimeout(()=>print(),300)<\/script></body></html>');w.document.close()}
 const siSig=rows=>'<table class="sig">'+rows.map(r=>'<tr><td style="width:18%">'+r[0]+'</td><td style="width:32%">'+h(r[1])+'</td><td style="width:22%">'+h(r[2]||'')+'</td><td style="width:14%">__________</td><td>'+(r[3]?fd(r[3]):'«___» ________ 20__ г.')+'</td></tr>').join('')+'</table>';
 async function siPrintPlan(){const y=+(val('siY')||new Date().getFullYear());if(y<2027)return toast('План по форме Ф1 ред. 1.1 — с 2027 года. Выберите год 2027 и далее',true);
-  const L=S.sis.filter(s=>+s.year===y&&SI2(s)).sort((a,b)=>(+a.number||99)-(+b.number||99));const ord=await apOrd();const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  const L=S.sis.filter(s=>+s.year===y&&SI2(s)).sort((a,b)=>(+a.number||99)-(+b.number||99));const ord=await apOrd('si');const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   siPrn('План самоинспекций '+y,'<div class="code">СМК-СОП-04-Ф1 – План самоинспекций</div>'+apprBlock(y,{},{name:''},ord)+'<h2>План самоинспекций аптеки ОГФ на '+y+' год</h2><table><tr><th>№</th><th>Филиал (аптека ОГФ)</th><th>Проверяемые процессы</th><th>Месяц проведения</th><th>Вид</th><th>Отметка о проведении (дата, № акта)</th></tr>'+(L.map(s=>'<tr><td>'+h(s.number||'')+'</td><td>'+h(brName(s.branch_id))+'</td><td>'+h(((s.extra||{}).proc||SI2_PROC).join('; '))+'</td><td>'+(s.planned_on?MON[+s.planned_on.slice(5,7)-1]:'')+'</td><td>'+h((s.kind||'').toLowerCase())+'</td><td>'+(s.done_on?fd(s.done_on)+((s.extra||{}).act&&s.extra.act.made_on?', акт от '+fd(s.extra.act.made_on):''):'')+'</td></tr>').join('')||'<tr><td colspan="6">Самоинспекции на '+y+' год не внесены</td></tr>')+'</table>'+siSig([['Составил','ОЛК (менеджер по управлению качеством)',siOlkName()],['Согласовано','Руководитель ОГФ',siHeadName()]]),true)}
 function siPrintProg(id){const s=S.sis.find(x=>x.id===id),x=s.extra||{},p=x.prog||{};const kv=(k,v)=>'<tr><td class="k">'+k+'</td><td>'+h(v||'')+'</td></tr>';
   siPrn('Программа самоинспекции','<div class="code">СМК-СОП-04-Ф2 – Программа самоинспекции</div><h2>Программа самоинспекции</h2><table>'+kv('Самоинспекция №',s.number)+kv('Филиал',brName(s.branch_id)+' — аптека ОГФ')+kv('Дата и время',fd(s.planned_on)+(p.time?', '+p.time:''))+kv('Вид',(s.kind||'').toLowerCase())+kv('Проверяемые процессы',(x.proc||SI2_PROC).join('; '))+kv('Записи и данные, которые должны быть доступны',p.records)+kv('Помещения',p.rooms)+kv('Присутствуют от филиала',p.present)+kv('Дата составления программы',fd(p.made_on))+'</table>'+siSig([['Составил','ОЛК',siOlkName(),p.made_on]]))}
@@ -1148,18 +1148,19 @@ async function ncSave(id){
 /* --- годовые планы --- */
 const AP_ST=['Не подготовлен','Подготовлен','Утверждён'];
 SMK.plans=async function(){
+  try{await rpc('ap_sync',{p_year:S.apY||(new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear())})}catch(e){}
   const[ords,pls]=await Promise.all([q('annual_orders','order=year.desc'),q('annual_plans','order=year.desc,sort,title,branch_id')]);
   S.ords=ords;S.apl=pls;
   const cy=new Date().getFullYear(),years=[...new Set(ords.map(o=>o.year).concat(pls.map(p=>p.year)).concat([cy,cy+1]))].sort((a,b)=>b-a);
   if(!S.apY)S.apY=new Date().getMonth()===11?cy+1:cy;
-  $('smkBox').innerHTML='<div class="flt"><select class="i" id="apY" onchange="S.apY=+this.value;apDraw()">'+opts(years.map(y=>[y,'Планы на '+y+' год']),S.apY)+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn sec" onclick="apForm()">+ План в перечень</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="apList"></div>';apDraw()};
+  $('smkBox').innerHTML='<div class="flt"><select class="i" id="apY" onchange="S.apY=+this.value;SMK.plans()">'+opts(years.map(y=>[y,'Планы на '+y+' год']),S.apY)+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn sec" onclick="apForm()">+ План в перечень</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="apList"></div>';apDraw()};
 const AO_K={equip:'Приказ об утверждении перечней и графиков поверки, ТО и ППР оборудования ОГФ',edu:'Приказ об утверждении план-программы обучения персонала ОГФ',si:'Приказ об утверждении плана самоинспекций ОГФ',all:'Приказ об утверждении годовых планов ОГФ'};
 function apKind(t){t=(t||'').toLowerCase();return t.includes('обучен')?'edu':t.includes('самоинспек')?'si':'equip'}
 function apDraw(){
   const y=S.apY,os=S.ords.filter(x=>x.year===y),L=S.apl.filter(p=>p.year===y&&subOK(p.subdivision));
   const ok=L.filter(p=>p.status==='Утверждён').length;
   const ord=['equip','edu','si','all'];os.sort((a,b)=>ord.indexOf(a.kind)-ord.indexOf(b.kind));
-  const row=p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(os[0]&&os[0].due_on<today()?badge('Просрочено'):'<span class="b org">не подготовлен</span>'))+'</td><td>'+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)||(p.branch_id&&S.me.branch_id===p.branch_id&&S.me.role!==NURSE)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">'+(isAdm()?'Изм.':'Внести')+'</button>':'')+'</td></tr>';
+  const row=p=>'<tr><td>'+h(p.title)+subBadge(p.subdivision)+(p.note?'<div class="small mut">'+h(p.note)+'</div>':'')+'</td><td>'+h(p.branch_id?brName(p.branch_id):'Все филиалы')+'</td><td class="small">'+h(empName(p.responsible_id))+'</td><td>'+(p.status==='Утверждён'?'<span class="b grn">утверждён</span>':p.status==='Подготовлен'?'<span class="b blu">подготовлен</span>':(os[0]&&os[0].due_on<today()?badge('Просрочено'):(y>=2027&&apKind(p.title)==='equip'?'<span class="b org" title="График формируется автоматически из карточек оборудования. «Подготовлен» — когда ответственный отметит выполненным поручение о проверке данных">данные не подтверждены</span>':'<span class="b org">не подготовлен</span>')))+'</td><td>'+(y>=2027&&!p.file_path?'<button class="btn sec sm" onclick="apOpen(\''+p.id+'\')">Открыть</button>':'')+(p.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(p.file_path)+'\',\''+h(p.title).replace(/\'/g,'')+'.'+ext(p.file_path)+'\')">Открыть</button>':'')+'</td><td class="noprint">'+(isAdm()||canBranch(p.branch_id)||(p.branch_id&&S.me.branch_id===p.branch_id&&S.me.role!==NURSE)?'<button class="btn sec sm" onclick="apForm(\''+p.id+'\')">'+(isAdm()?'Изм.':'Внести')+'</button>':'')+'</td></tr>';
   const head='<tr><th>План</th><th>Филиал</th><th>Ответственный</th><th>Статус</th><th>Файл</th><th class="noprint"></th></tr>';
   let html='';
   if(!os.length)html='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Приказы об утверждении годовых планов ОГФ на '+y+' год</h2><div class="small mut">Перечень на этот год не создан</div></div>'+(isAdm()?'<button class="btn" onclick="apCreate('+y+')">Создать перечень на '+y+' год</button>':'')+'</div></div>';
@@ -1167,6 +1168,12 @@ function apDraw(){
   os.forEach(o=>{const LL=o.kind==='all'?L:L.filter(p=>apKind(p.title)===o.kind);
     html+='<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(AO_K[o.kind]||AO_K.all)+' на '+y+' год</h2><div class="small mut">Срок утверждения: <b>'+fd(o.due_on)+'</b> · подписывает: '+h(o.signer||'')+'</div><div style="margin-top:6px">'+(o.order_no?'Приказ № <b>'+h(o.order_no)+'</b> от '+fd(o.order_date)+' ':'<span class="b org">приказ не внесён</span> ')+(o.file_path?'<button class="btn sec sm" onclick="openFile(\'documents\',\''+h(o.file_path)+'\',\'Приказ '+y+' '+o.kind+'.'+ext(o.file_path)+'\')">Скан приказа</button>':'')+'</div></div>'+(isAdm()?'<button class="btn sec sm" onclick="aoForm('+y+',\''+o.kind+'\')">Внести приказ</button>':'')+'</div>'+(LL.length?'<div class="tw" style="margin-top:8px"><table>'+head+LL.map(row).join('')+'</table></div>':'')+'</div>'});
   $('apList').innerHTML=html}
+async function apOpen(id){const p=S.apl.find(x=>x.id===id);if(!p)return;const k=apKind(p.title),y=p.year;
+  const tmp=(i,v)=>{let e=$(i);if(!e){e=document.createElement('input');e.type='hidden';e.id=i;document.body.appendChild(e)}e.value=v};
+  try{if(k==='equip'){tmp('pfB',p.branch_id||S.me.branch_id||1);tmp('pfY',y);await printEq(/поверк/i.test(p.title)?'grv':/ТО|ППР/.test(p.title)?'to':'eq')}
+  else if(k==='si'){S.sis=await q('self_inspections','order=planned_on.desc.nullslast');tmp('siY',y);await siPrintPlan()}
+  else{go('tests')}}catch(e){fail(e)}
+  ['pfB','pfY','siY'].forEach(i=>{const e=$(i);if(e&&e.type==='hidden'&&e.parentNode===document.body)e.remove()})}
 async function apCreate(y){
   try{const prev=S.apl.filter(p=>p.year===y-1);
     for(const k of ['equip','edu','si'])await ins('annual_orders',{year:y,kind:k,due_on:(y-1)+'-12-30'});
