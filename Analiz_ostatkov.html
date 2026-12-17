@@ -170,7 +170,7 @@ tr.total td{background:var(--teal-l)!important;font-weight:700;color:var(--teal-
       <p class="sub">Хранятся локально в этом браузере. Добавляйте месяцы и подразделения — анализ обновится сам.</p>
       <div id="dsList"></div>
       <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
-        <select id="pubPer" class="sm" style="padding:6px;border-radius:8px"></select>
+        <select id="pubPer" class="sm" autocomplete="off" style="padding:6px;border-radius:8px"></select>
         <button class="btn sm" id="pubOb" style="background:#0a7d4f">📤 Отправить оборотки филиалам</button>
         <button class="btn ghost sm" id="exportAll">Выгрузить всё (CSV)</button>
         <button class="btn ghost sm" id="clearAll" style="color:var(--red);border-color:var(--red)">Очистить всё</button>
@@ -1293,8 +1293,8 @@ document.getElementById("expBackupSave").onclick=expBackupExport;
 function fillPubPer(){const el=document.getElementById("pubPer");if(!el)return;const cur=el.value;
   const ps=[...new Map(DB.map(d=>[d.periodKey,d.periodLabel])).entries()].sort((a,b)=>b[0].localeCompare(a[0]));
   el.innerHTML=ps.map(([k,l])=>`<option value="${esc(k)}">${esc(l||k)}</option>`).join("")||'<option value="">нет данных</option>';
-  if([...el.options].some(o=>o.value===cur))el.value=cur;}
-fillPubPer();document.getElementById("pubPer").addEventListener("mousedown",fillPubPer);document.getElementById("pubPer").addEventListener("focus",fillPubPer);
+  if(window.pubPerTouched&&[...el.options].some(o=>o.value===cur))el.value=cur;else if(el.options.length)el.selectedIndex=0;}
+fillPubPer();document.getElementById("pubPer").addEventListener("mousedown",fillPubPer);document.getElementById("pubPer").addEventListener("focus",fillPubPer);document.getElementById("pubPer").addEventListener("change",()=>{window.pubPerTouched=true});
 document.getElementById("pubOb").onclick=async function(){
   fillPubPer();const per=document.getElementById("pubPer").value;
   const recs=DB.filter(d=>d.periodKey===per);
