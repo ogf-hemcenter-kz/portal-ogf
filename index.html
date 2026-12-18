@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.43 · 15.12.2026';
+const VER='Онлайн-портал ОГФ · v2.44 · 18.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -455,12 +455,36 @@ async function taskCard(id,done){
    +(t.comment?'<div class="full"><label class="f">Комментарий руководителя</label><div class="note" style="margin:0">'+h(t.comment)+'</div></div>':'')
    +'<div class="full"><label class="f">Отчёт исполнителя (что сделано)</label>'+((mine||boss)&&!t.accepted_at?'<textarea class="i" id="tkR" rows="3" placeholder="Например: Проверено, сходится с фактом…">'+h(t.report||'')+'</textarea>':'<div>'+h(t.report||'—')+'</div>')+'</div>'
    +'<div class="full"><label class="f">Файлы</label>'+(fl||'<div class="small mut">нет</div>')+((mine||boss)&&!t.accepted_at?'<input class="i" type="file" id="tkF" multiple style="margin-top:6px">':'')+'</div>'
-   +(t.returned_count?'<div class="full small mut">Возвращалось на доработку: '+t.returned_count+'</div>':'')+'</div>'+tkExcHtml(t,mine,boss,fin)
+   +(t.returned_count?'<div class="full small mut">Возвращалось на доработку: '+t.returned_count+'</div>':'')+'</div>'+tkExcHtml(t,mine,boss,fin)+'<div id="tkFu"></div>'
    +'<div class="mf"><button class="btn sec" onclick="closeModal()">Закрыть</button>'+((mine||boss)&&!t.accepted_at?'<button class="btn" id="tkB" onclick="tkSave()">Сохранить</button>':'')+'</div>');
-  if(done)setTimeout(()=>{const r=$('tkR');if(r)r.focus()},100)}
+  if(done)setTimeout(()=>{const r=$('tkR');if(r)r.focus()},100);tkFuLoad(t,boss)}
 async function tkUpFiles(t){const fs=$('tkF')?[...$('tkF').files]:[];const out=[];const br=t.branch_id||S.me.branch_id||1;
   for(const f of fs){const p=br+'/tasks/'+t.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'.'+ext(f.name);await upload('branch-files',p,f);out.push({name:f.name,path:p,at:new Date().toISOString(),by:S.me.id})}
   return out}
+
+/* ---------- мероприятия по отчёту исполнителя ---------- */
+async function tkFuLoad(t,boss){const box=$('tkFu');if(!box)return;
+  let ts=[],cs=[];try{[ts,cs]=await Promise.all([q('tasks','source=eq.'+E('fu:'+t.id)+'&order=assigned_on&select=id,title,assignee_id,due_on,status'),q('changes','extra->>from_task=eq.'+t.id+'&select=id,number,subject,status')])}catch(e){}
+  if(!ts.length&&!cs.length&&!boss){box.innerHTML='';return}
+  const open=ts.filter(x=>x.status!=='Выполнено').length+cs.filter(x=>!['Закрыто','Отклонено'].includes(x.status)).length;
+  box.innerHTML='<div class="card" style="margin:10px 0 0;border-left-color:#1565c0"><b>Мероприятия по отчёту</b>'+(ts.length||cs.length?' · открыто: '+open:'')
+   +'<div class="small mut" style="margin:2px 0 6px">Если в отчёте указано, что нужно что-то изменить (приказ, СОП, процедуру), заведите мероприятие — оно не потеряется, даже когда поручение будет принято.</div>'
+   +ts.map(x=>'<div class="li"><div class="m">📌 '+h(x.title.slice(0,180))+'<small>'+h(fio(empName(x.assignee_id)))+' · срок '+fd(x.due_on)+'</small></div>'+(x.status==='Выполнено'?'<span class="b grn">выполнено</span>':badge(x.status))+'</div>').join('')
+   +cs.map(x=>'<div class="li"><div class="m">📝 '+h(x.number)+' — '+h(String(x.subject).slice(0,180))+'<small>изменение документа</small></div>'+badge(x.status)+'</div>').join('')
+   +(boss?'<div class="row" style="margin-top:6px"><button class="btn sec sm" onclick="tkFuForm(\'task\')">+ Поручение по отчёту</button><button class="btn sec sm" onclick="tkFuForm(\'change\')">+ Изменение СОП / документа</button></div><div id="tkFuF"></div>':'')+'</div>'}
+async function tkFuForm(k){const t=S.tk,box=$('tkFuF');
+  const em=S.emps.filter(x=>x.active&&x.role!==NURSE);
+  if(k==='task'){box.innerHTML='<div class="note" style="margin-top:8px"><label class="f">Что сделать</label><textarea class="i" id="fuT" rows="3"></textarea><div class="g2"><div><label class="f">Исполнитель</label><select class="i" id="fuE">'+opts(em.map(x=>[x.id,fio(x.full_name)+' ('+brName(x.branch_id)+')']),t.assignee_id)+'</select></div><div><label class="f">Срок</label><input class="i" type="date" id="fuD" min="'+today()+'"></div></div><button class="btn sm" id="fuB" onclick="tkFuSave(\'task\')">Создать поручение</button></div>'}
+  else{const docs=await q('documents','status=eq.Действующий&select=id,code,title&order=code.nullslast');
+    box.innerHTML='<div class="note" style="margin-top:8px"><label class="f">Документ</label><select class="i" id="fuDoc">'+opts(docs.map(d=>[d.id,(d.code?d.code+' — ':'')+d.title.slice(0,80)]),'')+'</select><label class="f">Что предлагается изменить</label><textarea class="i" id="fuT" rows="4"></textarea><div class="small mut">Изменение будет зарегистрировано в «СМК → Изменения» (инициатор — исполнитель поручения), менеджеру по качеству придёт поручение рассмотреть предложение.</div><button class="btn sm" id="fuB" onclick="tkFuSave(\'change\')">Зарегистрировать изменение</button></div>'}}
+async function tkFuSave(k){const t=S.tk,x=val('fuT');if(x.length<10)return toast('Опишите подробнее',true);busy('fuB',true);
+  try{if(k==='task'){const d=val('fuD');if(!d){busy('fuB',false);return toast('Укажите срок',true)}const e=S.emps.find(z=>z.id===val('fuE'));
+      await ins('tasks',{title:x,assignee_id:e.id,author_id:S.me.id,branch_id:e.branch_id,assigned_on:today(),due_on:d,source:'fu:'+t.id})}
+    else{const y=new Date().getFullYear(),all=await q('changes','number=like.'+E('ИЗМ-'+y+'-*')+'&select=number');
+      const n='ИЗМ-'+y+'-'+String(all.length+1).padStart(2,'0'),doc=val('fuDoc'),olk=S.emps.find(z=>z.active&&z.is_olk);
+      await ins('changes',{number:n,received_on:today(),initiator_id:t.assignee_id,initiator_text:fio(empName(t.assignee_id)),subject:x,document_id:doc||null,status:'Зарегистрировано',responsible_id:olk?olk.id:null,responsible_text:olk?fio(olk.full_name):null,is_critical:false,extra:{from_task:t.id}});
+      if(olk)await ins('tasks',{title:'Рассмотреть предложение по изменению документа ('+n+', инициатор '+fio(empName(t.assignee_id))+'): '+x.slice(0,400)+' — СМК → Изменения → '+n+'. Оценить, при необходимости оформить служебную записку, оценку и программу внедрения.',assignee_id:olk.id,author_id:S.me.id,branch_id:olk.branch_id,assigned_on:today(),due_on:addDays(null,10),source:'fu:'+t.id})}
+    toast('Создано');tkFuLoad(t,true)}catch(e){fail(e);busy('fuB',false)}}
 function tkExcHtml(t,mine,boss,fin){
   const st=t.excuse_status;let o='';
   if(t.excuse)o+='<div class="card" style="margin:10px 0 0;border-left-color:'+(st==='Принято'?'#2e7d32':st==='Отклонено'?'var(--red)':'#c77700')+'"><b>Обоснование невыполнения</b> · '+(st==='Принято'?'<span class="b grn">принято</span>':st==='Отклонено'?'<span class="b red">не принято</span>':'<span class="b org">на рассмотрении</span>')+'<div style="white-space:pre-wrap;margin-top:4px">'+h(t.excuse)+'</div><div class="small mut">'+(t.excuse_at?'подано '+fdt(t.excuse_at):'')+(t.excuse_due?' · предлагаемый срок '+fd(t.excuse_due):'')+'</div>'+(t.excuse_answer?'<div class="small" style="margin-top:4px">Ответ руководителя: '+h(t.excuse_answer)+'</div>':'')
@@ -1368,10 +1392,12 @@ const LIC_END='2027-03-15';
 const LIC_B=[['L1','Лицензия и приложения: адреса, объекты, подвиды','2026-12-23'],['L2','Помещения хранения: укреплённость, охрана, сигнализация','2027-01-12'],['L3','Персонал с допуском к НС/ПВ: списки и документы','2027-01-12'],['L4','Локальные документы, журналы, учёт','2027-01-19'],['L5','Самопроверка готовности по чек-листу','2027-01-26']];
 async function licLoad(){const box=$('licBox');if(!box)return;
   const ts=await q('tasks','source=like.lic-ns-2027*&select=id,source,status,due_on,done_on,branch_id,assignee_id,report,accepted_at');
+  let FU=[];try{if(ts.length)FU=await q('tasks','source=in.('+ts.map(x=>'"fu:'+x.id+'"').join(',')+')&status=neq.Выполнено&select=source')}catch(e){}
+  const fuN=id=>FU.filter(x=>x.source==='fu:'+id).length;
   const days=daysTo(LIC_END);
   const cell=(b,br)=>{const t=ts.find(x=>x.source==='lic-ns-2027:'+b&&x.branch_id===br);if(!t)return '<td class="mut small">не назначено</td>';
     const od=t.status!=='Выполнено'&&t.due_on&&t.due_on<today();
-    return '<td style="cursor:pointer" onclick="taskCard(\''+t.id+'\')">'+(t.status==='Выполнено'?(t.accepted_at?'<span class="b grn">готово ✓</span>':'<span class="b blu">на проверке</span>'):od?badge('Просрочено'):'<span class="b org">'+h(t.status.toLowerCase())+'</span>')+'<div class="small mut">'+(t.done_on?'вып. '+fd(t.done_on):'срок '+fd(t.due_on))+'</div></td>'};
+    return '<td style="cursor:pointer" onclick="taskCard(\''+t.id+'\')">'+(t.status==='Выполнено'?(t.accepted_at?'<span class="b grn">готово ✓</span>':'<span class="b blu">на проверке</span>')+(fuN(t.id)?' <span class="b org">мероприятий: '+fuN(t.id)+'</span>':''):od?badge('Просрочено'):'<span class="b org">'+h(t.status.toLowerCase())+'</span>')+'<div class="small mut">'+(t.done_on?'вып. '+fd(t.done_on):'срок '+fd(t.due_on))+'</div></td>'};
   const brs=S.branches.filter(b=>[1,2,3].includes(b.id));
   box.innerHTML='<div class="card" style="border-left:5px solid var(--red)"><h2>Лицензия НС/ПВ/прекурсоры — готовность филиалов</h2><div class="small" style="margin-bottom:6px">Срок действия текущей лицензии — <b>до '+fd(LIC_END)+'</b> (осталось <b style="color:var(--red)">'+days+' дн.</b>). Плановое получение новой — до 05.03.2027. Контроль ОГФ ведётся по поручениям; нажмите на ячейку — откроется поручение и отчёт.</div><div class="tw"><table><tr><th>Блок</th><th>Срок ОГФ</th>'+brs.map(b=>'<th>'+h(b.name)+'</th>').join('')+'</tr>'+LIC_B.map(([k,t,d])=>'<tr><td>'+h(t)+'</td><td>'+fd(d)+'</td>'+brs.map(b=>cell(k,b.id)).join('')+'</tr>').join('')+'</table></div>'+(ts.length?'':'<div class="note">Поручения ещё не выданы.</div>')+'</div>'}
 /* ---------- исполнительность по поручениям ---------- */
