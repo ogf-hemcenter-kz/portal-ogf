@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.53 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.54 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -980,7 +980,7 @@ async function eqForms(){
   openModal('Сводные формы для утверждения','<div class="g2"><div><label class="f">Филиал</label><select class="i" id="pfB" onchange="pfOrd()">'+opts(S.branches.map(b=>[b.id,b.name]),val('eB')||S.me.branch_id||1)+'</select></div><div><label class="f">Год графиков</label><input class="i" type="number" id="pfY" value="'+y+'" onchange="pfOrd()"></div></div>'+
   '<div id="pfOrdBox" style="margin-top:10px"></div>'+
   '<div class="li" style="margin-top:10px;background:#f3f0ff"><div class="m"><b>Сводка для проверяющих (GPP)</b><small>по годам с 2025 г.: сколько было, введено, выведено, поверено, перерывы в поверке</small></div><button class="btn sm" onclick="gppSum()">Печать</button></div>'+
-  '<div class="li" style="margin-top:6px;background:#fff1f0"><div class="m"><b>Неподтверждённые ТО, ППР и поверки</b><small>с 2025 г. по выбранный год: нет графика, нет акта ТО, нет сертификата или скана — с указанием ответственного; для передачи заместителям директора</small></div><button class="btn sm" onclick="eqUnconf()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#eef6ff"><div class="m"><b>Контроль поверок за год</b><small>какие СИ поверены, какие ожидаются, где нет сертификата</small></div><button class="btn sm" onclick="verCtl()">Открыть</button></div>'+
+  '<div class="li" style="margin-top:6px;background:#f1f8e9"><div class="m"><b>Выполнение графика ТО и ППР за год</b><small>по утверждённому графику выбранного года: по каждому ТО — есть ли акт; процент выполнения</small></div><button class="btn sm" onclick="eqToExec()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#fff1f0"><div class="m"><b>Неподтверждённые ТО, ППР и поверки</b><small>с 2025 г. по выбранный год: нет графика, нет акта ТО, нет сертификата или скана — с указанием ответственного; для передачи заместителям директора</small></div><button class="btn sm" onclick="eqUnconf()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#eef6ff"><div class="m"><b>Контроль поверок за год</b><small>какие СИ поверены, какие ожидаются, где нет сертификата</small></div><button class="btn sm" onclick="verCtl()">Открыть</button></div>'+
   li('si','Перечень средств измерения','ТЕХ-СОП-01-Ф1')+li('grv','График поверки (калибровки) средств измерения','ТЕХ-СОП-01-Ф2')+li('eq','Сводный перечень оборудования','ТЕХ-СОП-02/03/04-Ф1 (по филиалу)')+li('to','График ТО и ППР оборудования','ТЕХ-СОП-02/03/04-Ф2 (по филиалу)')+
   '<div class="note">Формы собираются из текущих данных портала: новые сертификаты поверки сразу отражаются в перечне и графике. С 2027 года формы утверждаются приказом исполнительного директора — номер и дату приказа вносит руководитель ОГФ.</div>');
   S.apOrd=ord;pfOrd()}
@@ -1007,6 +1007,33 @@ function siGapDays(x,vers,a,b){/* дни без действующей пове�
   let cur=a,gap=0;const dd=(p,q)=>Math.round((new Date(q)-new Date(p))/864e5);
   for(const [s,e] of V){if(e<cur)continue;if(s>b)break;if(s>cur){gap+=dd(cur,s<b?s:b)}if(e>cur)cur=addDays(e,1);if(cur>b)break}
   if(cur<=b)gap+=dd(cur,b)+1;return gap}
+/* месяцы ТО по году (утверждённый график года) и сопоставление актов с плановыми ТО */
+const toPlan=(x,y)=>((x.extra||{}).to_plan||{})[y]||x.to_months||[];
+function toMatch(x,y,mts){const months=[...toPlan(x,y)].sort((a,b)=>a-b),tight=months.length>=6,used=new Set();
+  const acts=mts.filter(t=>t.equipment_id===x.id&&t.done_on).sort((a,b)=>a.done_on<b.done_on?-1:1);
+  return months.map(m=>{const lo=tight?iso(new Date(y,m-1,1)):iso(new Date(y,m-2,1)),hi=tight?iso(new Date(y,m,0)):iso(new Date(y,m+1,0));
+    const f=acts.find(t=>!used.has(t.id)&&t.done_on>=lo&&t.done_on<=hi);if(f)used.add(f.id);return {m,f,due:iso(new Date(y,m,0))}})}
+async function eqToExec(){
+  const b=+val('pfB'),y=+val('pfY'),br=S.branches.find(x=>x.id===b),sub=curSub()||'Аптека',today=iso(new Date());
+  const [all,plans,ords]=await Promise.all([q('v_equipment','branch_id=eq.'+b+'&subdivision=eq.'+E(sub)+'&order=name'),q('annual_plans','branch_id=eq.'+b+'&year=eq.'+y),q('annual_orders','year=eq.'+y)]);
+  const pl=plans.find(p=>(p.title||'').includes('ТО и ППР')),ord=ords.find(o=>o.kind==='equip'||o.kind==='all');
+  const eqs=all.filter(x=>!x.is_measuring&&(()=>{const ex=x.extra||{},s=ex.ogf_from&&ex.ogf_from>(ex.commissioned_on||'')?ex.ogf_from:(ex.commissioned_on||'2000-01-01'),e=['Выведено','Списано'].includes(x.status)?(ex.withdrawn_on||today):'9999';return s<=y+'-12-31'&&e>=y+'-01-01'})());
+  const mts=eqs.length?await q('maintenance','equipment_id=in.('+eqs.map(x=>x.id).join(',')+')&order=done_on'):[];
+  let tot=0,ok=0,ns=0,no=0,fut=0;
+  const rows=eqs.map((x,i)=>{const M=toMatch(x,y,mts),c={};M.forEach(r=>{let v;
+      if(r.f){tot++;if(r.f.file_path){ok++;v='<b style="color:#1b5e20">✓</b><br><span style="font-size:8pt">'+fd(r.f.done_on).slice(0,5)+'</span>'}else{ns++;v='<b style="color:#c77700">✓*</b><br><span style="font-size:8pt">'+fd(r.f.done_on).slice(0,5)+'</span>'}}
+      else if(r.due>today){fut++;v='<span style="color:#777">план</span>'}else{tot++;no++;v='<b style="color:#c62828">✗</b>'}c[r.m]=v});
+    const extra=mts.filter(t=>t.equipment_id===x.id&&t.done_on&&t.done_on.startsWith(String(y))&&!M.some(r=>r.f&&r.f.id===t.id));
+    return '<tr><td style="text-align:center">'+(i+1)+'</td><td>'+h(x.name)+(x.serial_no?'<br>№ '+h(x.serial_no):'')+'</td>'+[...Array(12)].map((_,k)=>'<td style="text-align:center;padding:2px">'+(c[k+1]||'')+'</td>').join('')+'<td style="font-size:9pt">'+(toPlan(x,y).length?'':'месяц ТО не указан')+(extra.length?(toPlan(x,y).length?'':'; ')+'вне графика: '+extra.map(t=>fd(t.done_on)).join(', '):'')+'</td><td style="font-size:9pt">'+h((x.extra||{}).to_resp||'Заместитель директора по АХЧ')+'</td></tr>'}).join('');
+  const appr=y>=2027&&ord&&ord.order_no?'Утверждён приказом исполнительного директора № '+h(ord.order_no)+' от '+fd(ord.order_date):pl?(pl.file_path?'Утверждённый график загружен в ЭРМ ОГФ. ':'<b style="color:#c62828">Скан утверждённого графика не загружен.</b> ')+h(pl.note||''):'<b style="color:#c62828">График на '+y+' год в ЭРМ ОГФ отсутствует.</b>';
+  const pc=tot?Math.round(100*ok/tot):0;
+  siPrn('Выполнение графика ТО и ППР '+y+' — '+br.name,
+   '<div class="code">к ТЕХ-СОП-02/03/04-Ф2</div><h2>Выполнение графика ТО и ППР оборудования на '+y+' год<br>'+h(br.name)+' — '+h(sub)+' ОГФ</h2>'+
+   '<p style="font-size:10.5pt"><b>Основание:</b> График ТО и ППР оборудования на '+y+' год. '+appr+'<br>Вид работ в графике, обозначенный «+», считается техническим обслуживанием (ТО). Проведение ТО обеспечивает заместитель директора по АХЧ; аптека ОГФ контролирует выполнение графика по актам. <b>ТО, по которому акт не предоставлен, считается не проведённым.</b></p>'+
+   '<table><tr><th>№</th><th>Оборудование</th>'+RU_MON.map(m=>'<th style="font-size:8pt;padding:2px">'+m.slice(0,3)+'</th>').join('')+'<th>Примечание</th><th>Ответственный за ТО</th></tr>'+(rows||'<tr><td colspan="16" style="text-align:center">Оборудования с ТО нет</td></tr>')+'</table>'+
+   '<p style="font-size:10pt">✓ — акт ТО загружен (дата проведения); ✓* — ТО отмечено, скан акта не загружен; ✗ — акт не предоставлен, ТО не проведено; «план» — срок ещё не наступил.</p>'+
+   '<p><b>Итого на '+fd(today)+':</b> по графику должно быть проведено ТО — '+tot+'; подтверждено актом — '+ok+(ns?'; отмечено без скана акта — '+ns:'')+'; не подтверждено — '+no+(fut?'; предстоит — '+fut:'')+'. Выполнение графика (по актам): <b>'+pc+'%</b>.</p>'+
+   '<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:40%">Специалист ОГФ филиала</td><td>'+h(fio(S.me.full_name))+'</td><td>__________ '+fd(today)+'</td></tr><tr><td>Ознакомлен:</td><td>Заместитель директора по АХЧ</td><td>__________________</td><td>«___» ________ 20__ г.</td></tr></table>',true)}
 /* --- Реестр неподтверждённых ТО/ППР и поверок (контроль аптеки ОГФ: нет документа — работа не проведена) --- */
 async function eqUnconf(){
   const b=+val('pfB'),y2=+val('pfY'),br=S.branches.find(x=>x.id===b),sub=curSub()||'Аптека';
@@ -1021,13 +1048,12 @@ async function eqUnconf(){
     const a=y+'-01-01',z=(y+'-12-31')<today?y+'-12-31':today;if(a>today)break;
     [['ТО и ППР','ТО и ППР'],['поверки','поверк']].forEach(([lbl,key])=>{const p=plans.find(p=>p.year===y&&(p.title||'').includes(key));if(!p||!p.file_path)R.g.push([y,'График '+lbl+' на '+y+' г.',p?'Скан утверждённого графика не загружен в ЭРМ ОГФ':'График в ЭРМ ОГФ отсутствует']);});
     all.forEach(x=>{const [s,e]=life(x);if(s>z||e<a)return;
-      if(!x.is_measuring){const months=x.to_months||[];const resp=(x.extra||{}).to_resp||'Заместитель директора по АХЧ';
+      if(!x.is_measuring){const months=toPlan(x,y);const resp=(x.extra||{}).to_resp||'Заместитель директора по АХЧ';
         if(!months.length){R.t.push([y,nm(x),'—','Месяц ТО в графике не указан',h(resp)]);return}
-        if(months.length>6){R.t.push([y,nm(x),months.join(', '),'График ТО заполнен некорректно (отмечено месяцев: '+months.length+')',h(resp)])}
-        else months.forEach(m=>{const ms=y+'-'+pad(m)+'-01',me=iso(new Date(y,m,0));if(me>today||ms>e||me<s)return;
-          const lo=iso(new Date(y,m-2,1)),hi=iso(new Date(y,m+1,0));const f=mts.find(t=>t.equipment_id===x.id&&t.done_on&&t.done_on>=lo&&t.done_on<=hi);
-          if(!f)R.t.push([y,nm(x),RU_MON[m-1],'Акт ТО по графику не предоставлен — ТО считается не проведённым',h(resp)]);
-          else if(!f.file_path)R.t.push([y,nm(x),RU_MON[m-1],'ТО отмечено '+fd(f.done_on)+', скан акта не загружен',h(resp)])})}
+        if(months.length>6&&!((x.extra||{}).to_plan||{})[y]){R.t.push([y,nm(x),months.join(', '),'График ТО в ЭРМ ОГФ заполнен некорректно (отмечено месяцев: '+months.length+'), сверьте с утверждённым графиком',h(resp)])}
+        else toMatch(x,y,mts).forEach(r=>{const ms=y+'-'+pad(r.m)+'-01';if(r.due>today||ms>e||r.due<s)return;
+          if(!r.f)R.t.push([y,nm(x),RU_MON[r.m-1],'Акт ТО по графику не предоставлен — ТО считается не проведённым',h(resp)]);
+          else if(!r.f.file_path)R.t.push([y,nm(x),RU_MON[r.m-1],'ТО отмечено '+fd(r.f.done_on)+', скан акта не загружен',h(resp)])})}
       else{const from=s>a?s:a,to=e<z?e:z;if(from>to)return;
         const V=vers.filter(v=>v.equipment_id===x.id&&v.verified_on).sort((p,q2)=>p.verified_on<q2.verified_on?-1:1);
         let cur=from;const gaps=[];V.forEach(v=>{const vs=v.verified_on,ve=v.valid_until||'9999-12-31';if(ve<cur||vs>to)return;if(vs>cur)gaps.push([cur,iso(new Date(new Date(vs).getTime()-864e5))]);if(ve>=cur)cur=iso(new Date(new Date(ve).getTime()+864e5))});
