@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.48 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.49 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -689,9 +689,12 @@ async function coursesFromPlan(){
 EDU.results=async function(){
   if(!S.tests.length)await eduBase();
   const res=(await q('test_results','select=*,tests(title),employees(full_name,branch_id,subdivision)&order=taken_at.desc&limit=1000')).filter(r=>r.employees&&subOK(r.employees.subdivision));S.res=res;
-  const years=[...new Set(res.map(r=>+r.taken_at.slice(0,4)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
-  $('eduBox').innerHTML='<div class="flt"><select class="i" id="rY" onchange="resDraw()">'+opts(years.map(y=>[y,y+' год']),new Date().getFullYear())+'</select><select class="i" id="rT" onchange="resDraw()">'+opts(S.tests.filter(t=>subOK(t.subdivision)).map(t=>[t.id,t.title]),'','Все курсы')+'</select><select class="i" id="rE" onchange="resDraw()">'+opts(S.emps.filter(e=>(isAdm()||e.branch_id===S.me.branch_id)&&subOK(e.subdivision)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="zachForm()">+ Отметить зачёт</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="rList"></div>';
-  resDraw()};
+  const evs=await q('training_events','select=test_id,planned_on&test_id=not.is.null');
+  S.crsYear=t=>{const e=evs.find(x=>x.test_id===t.id&&x.planned_on);return +(e?e.planned_on:t.created_at).slice(0,4)};
+  const years=[...new Set(res.map(r=>+r.taken_at.slice(0,4)).concat(S.tests.map(S.crsYear)).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
+  $('eduBox').innerHTML='<div class="flt"><select class="i" id="rY" onchange="resCrs();resDraw()">'+opts(years.map(y=>[y,y+' год']),new Date().getFullYear())+'</select><select class="i" id="rT" onchange="resDraw()"></select><select class="i" id="rE" onchange="resDraw()">'+opts(S.emps.filter(e=>(isAdm()||e.branch_id===S.me.branch_id)&&subOK(e.subdivision)).map(e=>[e.id,fio(e.full_name)]),'','Все сотрудники')+'</select><span class="grow"></span>'+(isAdm()?'<button class="btn" onclick="zachForm()">+ Отметить зачёт</button>':'')+'<button class="btn sec" onclick="window.print()">Печать</button></div><div id="rList"></div>';
+  resCrs();resDraw()};
+function resCrs(){const y=+val('rY'),cur=val('rT');const L=S.tests.filter(t=>subOK(t.subdivision)&&(S.crsYear(t)===y||S.res.some(r=>r.test_id===t.id&&r.taken_at.startsWith(String(y)))));$('rT').innerHTML=opts(L.map(t=>[t.id,t.title.length>90?t.title.slice(0,87)+'…':t.title]),L.some(t=>t.id===cur)?cur:'','Все курсы '+y+' года')}
 function resDraw(){
   const y=val('rY'),t=val('rT'),e=val('rE');
   const L=S.res.filter(r=>r.taken_at.startsWith(y)&&(!t||r.test_id===t)&&(!e||r.employee_id===e));
