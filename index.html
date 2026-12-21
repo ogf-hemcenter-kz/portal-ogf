@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.46 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.47 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -612,11 +612,15 @@ async function eduBase(){
   S.tests=tests;S.qn={};cnt.forEach(c=>S.qn[c.test_id]=c.n);return tests}
 const docLinks=ids=>(ids||[]).map(id=>S.docs.find(d=>d.id===id)).filter(Boolean).map(d=>(!d.code&&d.external_url?'<a href="'+h(d.external_url)+'" target="_blank" rel="noopener">🎞 '+h(d.title)+'</a>':'<a href="#" onclick="docMat(\''+d.id+'\');return false">'+h(d.code||d.title)+'</a>')).join(' · ');
 EDU.tests=async function(){
-  const[tests,res]=await Promise.all([eduBase(),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc')]);
-  const act=tests.filter(t=>t.active&&subOK(t.subdivision)),arch=tests.filter(t=>!t.active&&subOK(t.subdivision));
+  const[tests,res,evs]=await Promise.all([eduBase(),q('test_results','employee_id=eq.'+S.me.id+'&order=taken_at.desc'),q('training_events','select=test_id,planned_on&test_id=not.is.null')]);
+  const cy=t=>{const e=evs.find(x=>x.test_id===t.id&&x.planned_on);return +(e?e.planned_on:t.created_at).slice(0,4)};
+  const yrs=[...new Set(tests.map(cy).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);
+  if(S.crsY===undefined)S.crsY=new Date().getFullYear();
+  const yOK=t=>!S.crsY||cy(t)===S.crsY;
+  const act=tests.filter(t=>t.active&&subOK(t.subdivision)&&yOK(t)),arch=tests.filter(t=>!t.active&&subOK(t.subdivision)&&yOK(t));
   const card=ts=>{const my=res.filter(r=>r.test_id===ts.id);const ok=my.some(r=>r.passed);const n=S.qn[ts.id]||0;const best=my.filter(r=>r.score_percent!=null).map(r=>r.score_percent);
     return '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0 0 4px">'+h(ts.title)+subBadge(curSub()?'':ts.subdivision)+(ts.active?'':' <span class="b gry">не опубликован</span>')+'</h2><div class="small mut">'+(n?'Тест: '+Math.min(n,ts.questions_per_attempt)+' вопр. из '+n+' · '+ts.time_limit_min+' мин · порог '+ts.pass_percent+'%':'Зачёт по изучению материалов')+(ts.required?'':' · необязательный')+'</div></div>'+(my.length?(ok?badge('Сдан'):badge('Не сдан')):'<span class="b gry">не проходили</span>')+(ts.active?(n?'<button class="btn" onclick="startTest(\''+ts.id+'\')">'+(my.length?'Пройти ещё раз':'Пройти тест')+'</button>':(ok?'':'<button class="btn" onclick="studied(\''+ts.id+'\')">Изучил(а) материалы</button>')):'')+(isAdm()?'<button class="btn sec sm" onclick="testForm(\''+ts.id+'\')">Настройки</button><button class="btn sec sm" onclick="qList(\''+ts.id+'\')">Вопросы ('+n+')</button>':'')+'</div>'+(ts.description?'<div class="note">'+linky(ts.description)+'</div>':'')+((ts.document_ids||[]).length?'<div class="small" style="margin-top:8px"><b>Материалы:</b> '+docLinks(ts.document_ids)+'</div>':'<div class="small mut" style="margin-top:8px">Материалы не прикреплены</div>')+(my.length?'<div class="small mut" style="margin-top:6px">Попыток: '+my.length+(best.length?' · лучший результат '+Math.max(...best)+'%':'')+' · последняя '+fd(my[0].taken_at.slice(0,10))+(my[0].assessment==='Зачёт'?' (зачёт)':'')+'</div>':'')+'</div>'};
-  $('eduBox').innerHTML='<div class="flt"><span class="mut small grow">Курс — это материалы из раздела «Документы» плюс тест или зачёт по изучению материалов (СМК-СОП-06, п. 8.8.3).</span>'+(isAdm()?'<button class="btn" onclick="testForm()">+ Создать курс</button>':'')+'</div>'+(act.length?act.map(card).join(''):'<div class="empty">Курсов нет</div>')+(isAdm()&&arch.length?'<h3 style="margin:20px 0 8px">Не опубликованы (заготовки и закрытые курсы)</h3>'+arch.map(card).join(''):'')};
+  $('eduBox').innerHTML='<div class="flt"><select class="i" style="max-width:140px" onchange="S.crsY=+this.value;EDU.tests()">'+opts([[0,'Все годы']].concat(yrs.map(y=>[y,y+' год'])),S.crsY)+'</select><span class="mut small grow">Курс — это материалы из раздела «Документы» плюс тест или зачёт по изучению материалов (СМК-СОП-06, п. 8.8.3).</span>'+(isAdm()?'<button class="btn" onclick="testForm()">+ Создать курс</button>':'')+'</div>'+(act.length?act.map(card).join(''):'<div class="empty">Курсов нет</div>')+(isAdm()&&arch.length?'<h3 style="margin:20px 0 8px">Не опубликованы (заготовки и закрытые курсы)</h3>'+arch.map(card).join(''):'')};
 async function studied(id){if(!confirm('Подтвердите, что вы изучили материалы курса. Отметка равна устному опросу и засчитывается как «зачёт».'))return;try{await rpc('mark_studied',{p_test:id});toast('Отметка об изучении сохранена');if(S.view==='tests')EDU.tests()}catch(e){fail(e)}}
 /* --- контроль сроков --- */
 const KAB='Кабинет подготовки ЛС';
