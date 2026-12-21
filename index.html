@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.52 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.53 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -1016,7 +1016,7 @@ async function eqUnconf(){
   const [vers,mts]=ids.length?await Promise.all([q('verifications','equipment_id=in.('+ids.join(',')+')&order=verified_on'),q('maintenance','equipment_id=in.('+ids.join(',')+')&order=done_on')]):[[],[]];
   const nm=x=>h(x.name)+(x.serial_no?' № '+h(x.serial_no):'')+(x.location?'<br><span style="font-size:9pt">'+h(x.location)+'</span>':'');
   const life=x=>{const ex=x.extra||{};return [ex.ogf_from&&ex.ogf_from>(ex.commissioned_on||'')?ex.ogf_from:(ex.commissioned_on||y0+'-01-01'),['Выведено','Списано'].includes(x.status)?(ex.withdrawn_on||today):'9999-12-31']};
-  const R={g:[],t:[],v:[]};
+  const R={g:[],t:[],v:[],vs:new Set()};
   for(let y=y0;y<=y2;y++){
     const a=y+'-01-01',z=(y+'-12-31')<today?y+'-12-31':today;if(a>today)break;
     [['ТО и ППР','ТО и ППР'],['поверки','поверк']].forEach(([lbl,key])=>{const p=plans.find(p=>p.year===y&&(p.title||'').includes(key));if(!p||!p.file_path)R.g.push([y,'График '+lbl+' на '+y+' г.',p?'Скан утверждённого графика не загружен в ЭРМ ОГФ':'График в ЭРМ ОГФ отсутствует']);});
@@ -1033,7 +1033,7 @@ async function eqUnconf(){
         let cur=from;const gaps=[];V.forEach(v=>{const vs=v.verified_on,ve=v.valid_until||'9999-12-31';if(ve<cur||vs>to)return;if(vs>cur)gaps.push([cur,iso(new Date(new Date(vs).getTime()-864e5))]);if(ve>=cur)cur=iso(new Date(new Date(ve).getTime()+864e5))});
         if(cur<=to)gaps.push([cur,to]);
         gaps.forEach(g=>R.v.push([y,nm(x),fd(g[0])+' – '+fd(g[1]),V.length?'Нет действующего сертификата поверки за период':'Сертификаты поверки в ЭРМ ОГФ отсутствуют','Заместитель директора по сестринскому делу']));
-        V.filter(v=>!v.file_path&&(v.valid_until||'9999')>=a&&v.verified_on<=z).forEach(v=>R.v.push([y,nm(x),fd(v.verified_on)+' – '+fd(v.valid_until),'Сертификат внесён, скан не загружен','Заместитель директора по сестринскому делу']))}})}
+        V.filter(v=>!v.file_path&&!R.vs.has(v.id)&&(v.valid_until||'9999')>=a&&v.verified_on<=z).forEach(v=>{R.vs.add(v.id);R.v.push([y,nm(x),fd(v.verified_on)+' – '+fd(v.valid_until),'Сертификат внесён, скан не загружен','Заместитель директора по сестринскому делу'])})}})}
   const tb=(hd,rows)=>'<table><tr>'+hd.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+(rows.length?rows.map((r,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+hd.length+'" style="text-align:center">Замечаний нет</td></tr>')+'</table>';
   const per=y0===y2?y0+' г.':y0+'–'+y2+' гг.';
   siPrn('Неподтверждённые ТО и поверки — '+br.name,
