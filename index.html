@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.54 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.55 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -980,7 +980,7 @@ async function eqForms(){
   openModal('Сводные формы для утверждения','<div class="g2"><div><label class="f">Филиал</label><select class="i" id="pfB" onchange="pfOrd()">'+opts(S.branches.map(b=>[b.id,b.name]),val('eB')||S.me.branch_id||1)+'</select></div><div><label class="f">Год графиков</label><input class="i" type="number" id="pfY" value="'+y+'" onchange="pfOrd()"></div></div>'+
   '<div id="pfOrdBox" style="margin-top:10px"></div>'+
   '<div class="li" style="margin-top:10px;background:#f3f0ff"><div class="m"><b>Сводка для проверяющих (GPP)</b><small>по годам с 2025 г.: сколько было, введено, выведено, поверено, перерывы в поверке</small></div><button class="btn sm" onclick="gppSum()">Печать</button></div>'+
-  '<div class="li" style="margin-top:6px;background:#f1f8e9"><div class="m"><b>Выполнение графика ТО и ППР за год</b><small>по утверждённому графику выбранного года: по каждому ТО — есть ли акт; процент выполнения</small></div><button class="btn sm" onclick="eqToExec()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#fff1f0"><div class="m"><b>Неподтверждённые ТО, ППР и поверки</b><small>с 2025 г. по выбранный год: нет графика, нет акта ТО, нет сертификата или скана — с указанием ответственного; для передачи заместителям директора</small></div><button class="btn sm" onclick="eqUnconf()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#eef6ff"><div class="m"><b>Контроль поверок за год</b><small>какие СИ поверены, какие ожидаются, где нет сертификата</small></div><button class="btn sm" onclick="verCtl()">Открыть</button></div>'+
+  '<div class="li" style="margin-top:6px;background:#f1f8e9"><div class="m"><b>Выполнение графика ТО и ППР за год</b><small>по утверждённому графику выбранного года: по каждому ТО — есть ли акт; процент выполнения</small></div><button class="btn sm" onclick="eqToExec()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#fff1f0"><div class="m"><b>Неподтверждённые ТО, ППР и поверки</b><small>с 2025 г. по выбранный год: нет графика, нет акта ТО, нет сертификата или скана — с указанием ответственного (для внутреннего контроля ОГФ)</small></div><button class="btn sm" onclick="eqUnconf()">Печать</button></div>'+'<div class="li" style="margin-top:6px;background:#eef6ff"><div class="m"><b>Контроль поверок за год</b><small>какие СИ поверены, какие ожидаются, где нет сертификата</small></div><button class="btn sm" onclick="verCtl()">Открыть</button></div>'+
   li('si','Перечень средств измерения','ТЕХ-СОП-01-Ф1')+li('grv','График поверки (калибровки) средств измерения','ТЕХ-СОП-01-Ф2')+li('eq','Сводный перечень оборудования','ТЕХ-СОП-02/03/04-Ф1 (по филиалу)')+li('to','График ТО и ППР оборудования','ТЕХ-СОП-02/03/04-Ф2 (по филиалу)')+
   '<div class="note">Формы собираются из текущих данных портала: новые сертификаты поверки сразу отражаются в перечне и графике. С 2027 года формы утверждаются приказом исполнительного директора — номер и дату приказа вносит руководитель ОГФ.</div>');
   S.apOrd=ord;pfOrd()}
@@ -1007,6 +1007,7 @@ function siGapDays(x,vers,a,b){/* дни без действующей пове�
   let cur=a,gap=0;const dd=(p,q)=>Math.round((new Date(q)-new Date(p))/864e5);
   for(const [s,e] of V){if(e<cur)continue;if(s>b)break;if(s>cur){gap+=dd(cur,s<b?s:b)}if(e>cur)cur=addDays(e,1);if(cur>b)break}
   if(cur<=b)gap+=dd(cur,b)+1;return gap}
+const brPharm=b=>{const e=S.emps.find(x=>x.active&&x.branch_id===b&&x.role==='Фармацевт ОГФ');return e?fio(e.full_name):''};
 /* месяцы ТО по году (утверждённый график года) и сопоставление актов с плановыми ТО */
 const toPlan=(x,y)=>((x.extra||{}).to_plan||{})[y]||x.to_months||[];
 function toMatch(x,y,mts){const months=[...toPlan(x,y)].sort((a,b)=>a-b),tight=months.length>=6,used=new Set();
@@ -1033,7 +1034,7 @@ async function eqToExec(){
    '<table><tr><th>№</th><th>Оборудование</th>'+RU_MON.map(m=>'<th style="font-size:8pt;padding:2px">'+m.slice(0,3)+'</th>').join('')+'<th>Примечание</th><th>Ответственный за ТО</th></tr>'+(rows||'<tr><td colspan="16" style="text-align:center">Оборудования с ТО нет</td></tr>')+'</table>'+
    '<p style="font-size:10pt">✓ — акт ТО загружен (дата проведения); ✓* — ТО отмечено, скан акта не загружен; ✗ — акт не предоставлен, ТО не проведено; «план» — срок ещё не наступил.</p>'+
    '<p><b>Итого на '+fd(today)+':</b> по графику должно быть проведено ТО — '+tot+'; подтверждено актом — '+ok+(ns?'; отмечено без скана акта — '+ns:'')+'; не подтверждено — '+no+(fut?'; предстоит — '+fut:'')+'. Выполнение графика (по актам): <b>'+pc+'%</b>.</p>'+
-   '<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:40%">Специалист ОГФ филиала</td><td>'+h(fio(S.me.full_name))+'</td><td>__________ '+fd(today)+'</td></tr><tr><td>Ознакомлен:</td><td>Заместитель директора по АХЧ</td><td>__________________</td><td>«___» ________ 20__ г.</td></tr></table>',true)}
+   '<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:40%">Фармацевт ОГФ</td><td>'+h(brPharm(b))+'</td><td>'+fd(today)+'</td></tr></table>',true)}
 /* --- Реестр неподтверждённых ТО/ППР и поверок (контроль аптеки ОГФ: нет документа — работа не проведена) --- */
 async function eqUnconf(){
   const b=+val('pfB'),y2=+val('pfY'),br=S.branches.find(x=>x.id===b),sub=curSub()||'Аптека';
@@ -1069,9 +1070,7 @@ async function eqUnconf(){
    '<h3 style="font-size:12pt">2. ТО и ППР оборудования</h3>'+tb(['№','Год','Оборудование','Месяц по графику','Замечание','Ответственный'],R.t)+
    '<h3 style="font-size:12pt">3. Поверка средств измерений</h3>'+tb(['№','Год','Средство измерения','Период','Замечание','Ответственный'],R.v)+
    '<p style="font-size:10.5pt"><b>Итого замечаний:</b> графики — '+R.g.length+', ТО и ППР — '+R.t.length+', поверка — '+R.v.length+'.</p>'+
-   '<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:40%">Специалист ОГФ филиала</td><td>'+h(fio(S.me.full_name))+'</td><td>__________ '+fd(today)+'</td></tr>'+
-   '<tr><td>Получил:</td><td>Заместитель директора по АХЧ</td><td>__________________</td><td>«___» ________ 20__ г.</td></tr>'+
-   '<tr><td>Получил:</td><td>Заместитель директора по сестринскому делу</td><td>__________________</td><td>«___» ________ 20__ г.</td></tr></table>',true)}
+   '<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:40%">Фармацевт ОГФ</td><td>'+h(brPharm(b))+'</td><td>'+fd(today)+'</td></tr></table>',true)}
 async function gppSum(){
   const b=+val('pfB'),y2=+val('pfY'),br=S.branches.find(x=>x.id===b);
   let info={};try{info=((await q('app_settings','key=eq.branch_info&select=value'))[0]||{}).value||{}}catch(e){}const bi=info[br.name]||{};
