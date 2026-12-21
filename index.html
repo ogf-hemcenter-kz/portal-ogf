@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.44 · 18.12.2026';
+const VER='Онлайн-портал ОГФ · v2.45 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -504,11 +504,12 @@ async function tkSave(){const t=S.tk;busy('tkB',true);
 async function tkDelFile(i){const t=S.tk;const f=(t.files||[])[i];if(!f)return;
   try{const L=(t.files||[]).filter((_,k)=>k!==i);await upd('tasks','id=eq.'+t.id,{files:L});taskCard(t.id)}catch(e){fail(e)}}
 async function taskAccept(id){try{await upd('tasks','id=eq.'+id,{accepted_at:new Date().toISOString()});toast('Принято');await inboxCnt();VIEWS.summary()}catch(e){fail(e)}}
-async function taskReturn(id){const c=prompt('Что доработать? (комментарий уйдёт сотруднику в Telegram)','');if(c===null)return;
-  const d=prompt('Новый срок (ДД.ММ.ГГГГ) — оставьте пустым, чтобы не менять','');let due;
-  if(d&&d.trim()){const m=d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)return toast('Срок в формате ДД.ММ.ГГГГ',true);due=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
-  const p={status:'В работе',comment:c||null};if(due)p.due_on=due;
-  try{await upd('tasks','id=eq.'+id,p);toast('Возвращено сотруднику');await inboxCnt();VIEWS.summary()}catch(e){fail(e)}}
+function taskReturn(id){
+  openModal('Вернуть на доработку','<label class="f">Что доработать (комментарий уйдёт сотруднику в Telegram)</label><textarea class="i" id="trC" rows="5"></textarea><label class="f">Новый срок — оставьте пустым, чтобы не менять</label><input class="i" type="date" id="trD"><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="trB" onclick="taskReturnSave(\''+id+'\')">↩ Вернуть</button></div>');
+  setTimeout(()=>{const t=$('trC');if(t)t.focus()},50)}
+async function taskReturnSave(id){const c=val('trC').trim();if(c.length<5)return toast('Напишите, что доработать',true);
+  const p={status:'В работе',comment:c};if(val('trD'))p.due_on=val('trD');busy('trB',true);
+  try{await upd('tasks','id=eq.'+id,p);closeModal();toast('Возвращено сотруднику');await inboxCnt();VIEWS.summary()}catch(e){fail(e);busy('trB',false)}}
 async function jrnLoad(){const m=val('jrM');const el=$('jrBody');if(!el)return;el.innerHTML='<div class="loading">Загрузка…</div>';
   try{const L=await rpc('tasks_journal',{p_month:m});
     if(!L.length){el.innerHTML='<div class="empty">Поручений со сроком в этом месяце нет</div>';return}
