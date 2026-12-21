@@ -193,7 +193,7 @@
       <h1>Выписка требований</h1>
       <div class="sub">Отдел госпитальной фармации</div>
     </div>
-    <div class="ver" id="verTag">Астана · показ по складу</div>
+    <div class="ver" id="verTag">Астана · от кого</div>
   </div>
   <nav class="tabs" id="tabs">
     <button data-tab="stock" class="on">Остатки складов</button>
@@ -483,7 +483,7 @@ const DEF_CFG={
   prefix:"мс",
   nextNum:1,
   nurses:[],
-  podr:["Дневной стационар","Кабинет разведения","Кабинет разведения платный"]
+  podr:["ДС платный","ДС бесплатный","Кабинет разведения платный","Кабинет разведения бесплатный"]
 };
 let cfg=load(LS.cfg,DEF_CFG);
 // --- migrate older configs ---
@@ -497,6 +497,10 @@ let cfg=load(LS.cfg,DEF_CFG);
     cfg.pharmacists=nm?[nm]:[];changed=true;
   }
   if(!Array.isArray(cfg.nurses)||!cfg.nurses.length){cfg.nurses=DEF_CFG.nurses.slice();changed=true;}
+  // one-time: replace the old default подразделения list with the new «от кого» list
+  if(JSON.stringify(cfg.podr)===JSON.stringify(["Дневной стационар","Кабинет разведения","Кабинет разведения платный"])){
+    cfg.podr=DEF_CFG.podr.slice();changed=true;
+  }
   if(changed)save(LS.cfg,cfg);
 })();
 let stock=load(LS.stock,{besplatny:null,platny:null}); // each: {loadedAt, items:[{name,unit,qty}]}
