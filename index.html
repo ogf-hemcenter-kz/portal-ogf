@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.49 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.50 · 21.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -392,7 +392,7 @@ VIEWS.tasks=async function(){
   if(todo.length)html+='<div class="card"><h2>Пройти обучение <span class="cnt">'+todo.length+'</span></h2>'+todo.map(x=>'<div class="li"><div class="m">'+h(x.ts.title)+'<small>'+(x.last?'Последняя попытка '+fd(x.last.taken_at.slice(0,10))+': '+x.last.score_percent+'% — не сдан':(x.ev&&x.ev.planned_on?'Обучение по плану: '+fd(x.ev.planned_on):'Назначен'))+'</small></div>'+(qn[x.ts.id]?'<button class="btn sm" onclick="startTest(\''+x.ts.id+'\')">Пройти тест</button>':'<button class="btn sm" onclick="studied(\''+x.ts.id+'\').then(()=>go(\'tasks\'))">Изучил(а) материалы</button>')+'</div>').join('')+'</div>';
   html+=await absCardHtml();
   if(tasks.length)html+='<div class="card"><h2>Поручения <span class="cnt">'+tasks.length+'</span></h2>'+tasks.map(x=>{const od=x.due_on&&x.due_on<t;return '<div class="li"><div class="m" style="cursor:pointer" onclick="taskCard(\''+x.id+'\')"><span style="color:var(--blue,#2459a6);text-decoration:underline dotted">'+h(x.title)+'</span>'+(x.files&&x.files.length?' 📎'+x.files.length:'')+'<small>от '+h(empName(x.author_id))+' · '+fd(x.assigned_on)+(x.due_on?' · срок '+fd(x.due_on):'')+(x.comment?' · '+h(x.comment):'')+'</small></div>'+(x.excuse_status==='На рассмотрении'?'<span class="b org">обоснование на рассмотрении</span>':od?badge('Просрочено'):badge(x.status))+(x.status==='Назначено'?'<button class="btn sec sm" onclick="taskSet(\''+x.id+'\',\'В работе\')">Взять в работу</button>':'')+'<button class="btn sec sm" onclick="taskCard(\''+x.id+'\')">Открыть</button><button class="btn sm" onclick="taskCard(\''+x.id+'\',1)">Выполнено</button></div>'}).join('')+'</div>';
-  if(myObl.length)html+='<div class="card"><h2>Обязательства по СОПам <span class="cnt">'+myObl.length+'</span></h2>'+myObl.map(o=>'<div class="li"><div class="m">'+h(o.title)+'<small>'+h(o.basis||'')+(o.form_code?' · форма '+h(o.form_code):'')+' · '+h(o.periodicity)+' · срок '+fd(o.next_due_on)+'</small></div>'+badge(o.state)+'<button class="btn sm" onclick="oblDone(\''+o.id+'\')">Выполнено</button></div>').join('')+'</div>';
+  if(myObl.length)html+='<div class="card"><h2>Обязательства по СОПам <span class="cnt">'+myObl.length+'</span></h2>'+myObl.map(o=>'<div class="li"><div class="m">'+h(o.title)+'<small>'+h(o.basis||'')+(o.form_code?' · форма '+h(o.form_code):'')+' · '+h(o.periodicity)+' · срок '+fd(o.next_due_on)+'</small></div>'+badge(o.state)+(oblRepKind(o)?'<button class="btn sm" onclick="oblReport(\''+o.id+'\')">Сформировать отчёт</button>':'<button class="btn sm" onclick="oblDone(\''+o.id+'\')">Выполнено</button>')+'</div>').join('')+'</div>';
   if(eq.length)html+='<div class="card"><h2>Поверка средств измерений — '+h(brName(me.branch_id))+' <span class="cnt">'+eq.length+'</span></h2>'+eq.map(x=>'<div class="li"><div class="m">'+h(x.name)+(x.serial_no?' № '+h(x.serial_no):'')+'<small>'+h(x.location||'')+(x.valid_until?' · поверка до '+fd(x.valid_until):'')+'</small></div>'+badge(x.verification_state)+'<button class="btn sm" onclick="verForm(\''+x.id+'\',true)">Внести поверку</button></div>').join('')+'</div>';
   if(certs.length)html+='<div class="card"><h2>Мои сертификаты</h2>'+certs.map(c=>{const d=daysTo(c.expires_on);const st=c.expires_on?(d<0?'Просрочено':d<=90?'Скоро срок':'Действует'):'Нет срока';return '<div class="li"><div class="m">'+h(c.title)+'<small>'+(c.number?'№ '+h(c.number)+' · ':'')+(c.issued_on?'выдан '+fd(c.issued_on):'')+(c.expires_on?' · до '+fd(c.expires_on):'')+'</small></div>'+badge(st)+(c.file_path?'<button class="btn sec sm" onclick="openFile(\'branch-files\',\''+h(c.file_path)+'\')">Файл</button>':'')+'</div>'}).join('')+'<div class="note">Новый сертификат вносит администратор филиала или руководитель ОГФ (раздел «Сотрудники»).</div></div>';
   $('view').innerHTML=html};
@@ -520,6 +520,74 @@ async function jrnLoad(){const m=val('jrM');const el=$('jrBody');if(!el)return;e
   catch(e){el.innerHTML='<div class="err">'+h(e.message)+'</div>'}}
 function oblDone(id){openModal('Отметить выполнение','<label class="f">Дата выполнения</label><input class="i" type="date" id="ocD" value="'+today()+'"><label class="f">Комментарий</label><textarea class="i" id="ocC"></textarea><div class="mf"><button class="btn sec" onclick="closeModal()">Отмена</button><button class="btn" id="ocB" onclick="oblSave(\''+id+'\')">Сохранить</button></div>')}
 async function oblSave(id){busy('ocB',true);try{await ins('obligation_completions',{obligation_id:id,done_on:val('ocD')||today(),employee_id:S.me.id,comment:nul(val('ocC'))});closeModal();toast('Выполнение отмечено');go(S.view)}catch(e){fail(e);busy('ocB',false)}}
+/* --- годовые отчёты по обязательствам СОП: формируются порталом вместе с выводом, ОЛК только подписывает --- */
+const OBL_REP={nc:{re:/повторяемост/i,t:'Анализ повторяемости несоответствий',code:'СМК-СОП-03, п. 8.7.1'},chg:{re:/статистик\S* изменени/i,t:'Анализ статистики изменений',code:'СМК-СОП-07, п. 8.6.3'}};
+const oblRepKind=o=>Object.keys(OBL_REP).find(k=>OBL_REP[k].re.test(o.title||''));
+const repTbl=(head,rows)=>'<table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'" style="text-align:center">нет</td></tr>')+'</table>';
+const repNorm=s=>String(s||'').toLowerCase().replace(/[^а-яёa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().slice(0,70);
+async function repNc(Y){
+  const [nc,si]=await Promise.all([q('nonconformities','detected_on=gte.'+(Y-1)+'-01-01&detected_on=lte.'+Y+'-12-31&order=detected_on'),q('self_inspections','year=in.('+(Y-1)+','+Y+')&order=year,branch_id')]);
+  const L=[];
+  nc.forEach(n=>{const m=String(n.source||'').match(/п\.\s*([\d.]+)/);L.push({y:+n.detected_on.slice(0,4),d:n.detected_on,b:n.branch_id,src:n.source||'Реестр «Несоответствия и CAPA»',key:m?'п. '+m[1]:repNorm(n.description),t:n.description,cls:n.classification||'',st:n.status||'',due:n.due_on,closed:n.closed_on,eff:n.effectiveness_check_on,reg:1})});
+  si.forEach(s=>{const x=s.extra||{};const fs=(x.findings||[]).map(f=>({key:'п. '+(f.n||f.key),t:(f.q||'')+(f.note?' — '+f.note:''),cls:f.level||'',st:f.done?'Закрыто':'Открыто',due:f.due,closed:f.doneDate}))
+      .concat(((x.act||{}).items||[]).map(i=>({key:repNorm(i.q||i.t),t:i.t,cls:i.c||'',st:'',due:i.d})));
+    fs.forEach(f=>{if(L.some(l=>l.reg&&l.b===s.branch_id&&l.y===s.year&&l.key===f.key))return;L.push(Object.assign({y:s.year,d:s.done_on||'',b:s.branch_id,src:'Самоинспекция № '+(s.number||'')},f))})});
+  const cur=L.filter(l=>l.y===Y),prev=L.filter(l=>l.y===Y-1);
+  const sis=si.filter(s=>s.year===Y&&!(s.extra||{}).archive);
+  const g={};cur.forEach(l=>(g[l.key]=g[l.key]||[]).push(l));
+  const rep=Object.keys(g).map(k=>({k,n:g[k],p:prev.filter(l=>l.key===k)})).filter(r=>r.n.length>1||r.p.length);
+  const open=cur.filter(l=>l.st&&l.st!=='Закрыто');const over=open.filter(l=>l.due&&l.due<today());
+  const byB=S.branches.map(b=>b.name+' — '+cur.filter(l=>l.b===b.id).length).join(', ');
+  let html='<p><b>Период:</b> '+Y+' год. <b>Источники данных:</b> реестр «Несоответствия и CAPA» и результаты самоинспекций ЭРМ ОГФ; для сравнения — '+(Y-1)+' год.</p>';
+  html+='<h3>1. Сводные данные</h3>'+repTbl(['Показатель','Значение'],[
+    ['Проведено самоинспекций',sis.length+(sis.length?' ('+sis.map(s=>brName(s.branch_id)+' — № '+h(s.number||'')+(s.done_on?' от '+fd(s.done_on):'')).join('; ')+')':'')],
+    ['Зарегистрировано несоответствий',String(cur.length)],['По филиалам',byB],
+    ['CAPA выполнены (закрыто)',String(cur.filter(l=>l.st==='Закрыто').length)],['Не закрыто',String(open.length)+(over.length?', из них просрочено '+over.length:'')],
+    ['Несоответствий в '+(Y-1)+' году (для сравнения)',String(prev.length)]]);
+  html+='<h3>2. Перечень несоответствий '+Y+' года</h3>'+repTbl(['№','Дата','Филиал','Источник','Несоответствие','Классификация','CAPA'],cur.map((l,i)=>[i+1,fd(l.d),h(brName(l.b)),h(l.src),h(l.t),h(l.cls||'—'),h(l.st||'—')+(l.closed?' '+fd(l.closed):'')]));
+  html+='<h3>3. Повторяющиеся несоответствия</h3>'+repTbl(['Требование','Случаев в '+Y,'Филиалы','В '+(Y-1)+' году'],rep.map(r=>[h(r.k),r.n.length,h([...new Set(r.n.map(l=>brName(l.b)))].join(', ')),r.p.length]));
+  let c='В '+Y+' году ';
+  if(!cur.length)c+='несоответствий не зарегистрировано.';
+  else c+='зарегистрировано несоответствий: '+cur.length+' ('+byB+'). Корректирующие действия выполнены по '+cur.filter(l=>l.st==='Закрыто').length+' из '+cur.length+(open.length?'; не закрыто — '+open.length+(over.length?', из них с нарушением срока — '+over.length:'')+', контроль продолжается в ЭРМ ОГФ':'')+'.';
+  c+=rep.length?' Выявлены повторяющиеся несоответствия: '+rep.map(r=>r.k+' ('+r.n.length+' сл.'+(r.p.length?', также в '+(Y-1)+' г.':'')+')').join('; ')+'. Требуется внеплановое рассмотрение эффективности ранее принятых мер и при необходимости пересмотр процессов (СМК-СОП-03, п. 8.7.2).'
+    :' Повторяющихся несоответствий (по одному требованию в разных филиалах, при разных проверках или в сравнении с '+(Y-1)+' годом) не выявлено, тенденций нет. Внеплановое рассмотрение эффективности мер (СМК-СОП-03, п. 8.7.2) не требуется.';
+  c+=' Результаты включаются в данные для анализа со стороны руководства (СМК-СОП-09).';
+  return {html:html+'<h3>4. Вывод</h3><p>'+h(c)+'</p>'}}
+async function repChg(Y){
+  const [L,docs]=await Promise.all([q('changes','number=like.'+E('ИЗМ-'+Y+'-*')+'&order=number'),q('documents','select=id,code')]);
+  const code=c=>{const d=docs.find(x=>x.id===c.document_id);if(d&&d.code)return d.code;const m=String(c.subject||'').match(/(СМК|ОГФ|ТЕХ|ХОЗ)-СОП-\d+/);return m?m[0]:'—'};
+  const grp=c=>{const m=code(c).match(/^(СМК|ОГФ|ТЕХ|ХОЗ)/);return m?m[1]+'-СОП':'прочие'};
+  const cnt=f=>L.filter(f).length;const closed=L.filter(c=>c.status==='Закрыто'),work=L.filter(c=>!['Закрыто','Отклонено'].includes(c.status)),rej=L.filter(c=>c.status==='Отклонено');
+  const crit=cnt(c=>c.is_critical);const G={};L.forEach(c=>G[grp(c)]=(G[grp(c)]||0)+1);const gs=Object.keys(G).sort((a,b)=>G[b]-G[a]);
+  const effPlan=L.filter(c=>c.effectiveness_check_on);
+  const late=work.filter(c=>c.implemented_on&&c.implemented_on<today());
+  let html='<p><b>Период:</b> '+Y+' год. <b>Источник данных:</b> Журнал регистрации изменений (СМК-СОП-07-Ф1) в ЭРМ ОГФ.</p>';
+  html+='<h3>1. Сводные данные</h3>'+repTbl(['Показатель','Значение'],[['Зарегистрировано изменений',String(L.length)],['Критических / некритических',crit+' / '+(L.length-crit)],['Закрыто',String(closed.length)],['В работе (внедрение не завершено)',String(work.length)],['Отклонено',String(rej.length)],['По группам документов',gs.map(k=>k+' — '+G[k]).join(', ')||'—'],['Запланирована проверка результативности',String(effPlan.length)]]);
+  html+='<h3>2. Перечень изменений</h3>'+repTbl(['№','Дата','Документ','Предмет изменения','Крит.','Программа утв.','Внедрено','Статус'],L.map(c=>[h(c.number),fd(c.received_on),h(code(c)),h(String(c.subject||'').slice(0,160)),c.is_critical?'да':'нет',fd(c.program_approved_on)||'—',fd(c.implemented_on)||'—',h(c.status||'')]));
+  let s='В '+Y+' году зарегистрировано изменений: '+L.length+(crit?' (в том числе критических — '+crit+')':', все некритические')+'. Закрыто — '+closed.length+(work.length?', в работе — '+work.length+' ('+work.map(c=>c.number+(c.implemented_on?' — ввод '+fd(c.implemented_on):'')).join('; ')+')':'')+(rej.length?', отклонено — '+rej.length:'')+'.';
+  if(gs.length)s+=' Больше всего изменений касается документов группы '+gs[0]+' ('+G[gs[0]]+')'+(gs[1]?', далее '+gs.slice(1).map(k=>k+' ('+G[k]+')').join(', '):'')+'.';
+  s+=late.length?' С нарушением запланированного срока внедрения: '+late.map(c=>c.number).join(', ')+' — требуется контроль.':' Нарушений сроков внедрения не выявлено.';
+  s+=work.length?' Незавершённые изменения переходят на '+(Y+1)+' год под контролем в ЭРМ ОГФ'+(effPlan.length?'; проверка результативности запланирована по '+effPlan.map(c=>c.number+' — '+fd(c.effectiveness_check_on)).join(', '):'')+'.':'';
+  s+=' Данные включаются в анализ со стороны руководства (СМК-СОП-09).';
+  return {html:html+'<h3>3. Вывод</h3><p>'+h(s)+'</p>'}}
+function repDoc(r,mark){const sig='<table class="sig"><tr><td style="width:30%">Составил:</td><td style="width:35%">Менеджер по управлению качеством</td><td style="width:20%">'+h(mark?mark.fio:siOlkName())+'</td><td>'+(mark?sgnTxt(mark):'__________')+'</td></tr></table>';
+  return '<div class="code">'+h(OBL_REP[r.k].code)+'</div><h2>'+h(OBL_REP[r.k].t)+' за '+r.Y+' год</h2>'+r.body.html+'<p style="font-size:9.5pt;color:#555">Отчёт и вывод сформированы ЭРМ ОГФ по данным реестров на '+new Date().toLocaleString('ru-RU',{timeZone:'Asia/Almaty'}).replace(',','')+'.</p>'+sig}
+async function oblReport(id){try{
+  const o=(await q('v_obligations','id=eq.'+id))[0];const k=oblRepKind(o);const Y=+(o.next_due_on||today()).slice(0,4);
+  const body=k==='nc'?await repNc(Y):await repChg(Y);S.oblRep={o,k,Y,key:'obl:'+k+':'+Y,body};
+  const mine=o.responsible_id===S.me.id;
+  openModal(h(OBL_REP[k].t)+' за '+Y+' год','<div class="note">Отчёт и вывод сформированы порталом автоматически по данным реестров. '+(mine?'Проверьте и нажмите «Подписать» — на отчёте появится отметка «Подписано в ЭРМ ОГФ», обязательство будет отмечено выполненным, руководителю ОГФ придёт сообщение.':'')+'</div><div class="repview" style="max-height:55vh;overflow:auto;border:1px solid #ccc;border-radius:6px;padding:10px 14px;background:#fff;font-size:13px">'+repDoc(S.oblRep,null)+'</div><div class="mf"><button class="btn sec" onclick="closeModal()">Закрыть</button><button class="btn sec" onclick="siPrn(\''+h(OBL_REP[k].t)+'\',repDoc(S.oblRep,null))">Печать</button>'+(mine?'<button class="btn" id="orB" onclick="oblRepSign()">✍ Подписать</button>':'')+'</div>',true)}catch(e){fail(e)}}
+async function oblRepSign(){const r=S.oblRep;busy('orB',true);try{
+  let M=await sgnLoad(r.key);if(!M.find(m=>m.role==='Составил')){await ins('doc_signoffs',{doc_key:r.key,role:'Составил',employee_id:S.me.id});M=await sgnLoad(r.key)}
+  const mark=M.find(m=>m.role==='Составил');const doc=repDoc(r,mark);
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+h(OBL_REP[r.k].t)+' '+r.Y+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt;margin:12mm}h2{text-align:center;font-size:13pt}h3{font-size:12pt;margin:12px 0 6px}.code{font-style:italic;font-size:10pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px;font-size:10.5pt;vertical-align:top}.sig{margin-top:18px}.sig td{border:0}</style></head><body>'+doc+'</body></html>';
+  const path='smk/reports/'+r.Y+'/'+r.k+'_'+Date.now()+'.html';
+  await upload('documents',path,new File([html],r.k+'.html',{type:'text/html'}));
+  await ins('obligation_completions',{obligation_id:r.o.id,done_on:today(),employee_id:S.me.id,file_path:path,comment:OBL_REP[r.k].t+' за '+r.Y+' год сформирован в ЭРМ ОГФ и подписан'});
+  closeModal();toast('Отчёт подписан, обязательство выполнено');siPrn(OBL_REP[r.k].t,doc);go(S.view)}catch(e){fail(e);busy('orB',false)}}
+async function oblRepOpen(path){try{const j=await api('/storage/v1/object/sign/documents/'+sp(path),{method:'POST',body:{expiresIn:600}});const t=await fetch(SB+'/storage/v1'+(j.signedURL||j.signedUrl)).then(x=>x.text());const w=window.open('','_blank');if(!w)return toast('Разрешите всплывающие окна',true);w.document.write(t);w.document.close()}catch(e){fail(e)}}
+async function oblRepList(){const box=$('oblRepBox');if(!box)return;try{const L=await q('obligation_completions','file_path=like.'+E('smk/reports/*')+'&order=done_on.desc&limit=20&select=*,obligations(title)');
+  box.innerHTML=L.length?L.map(c=>'<div class="li"><div class="m">'+h(c.comment||(c.obligations||{}).title||'')+'<small>'+h(empName(c.employee_id))+' · '+fd(c.done_on)+'</small></div><button class="btn sec sm" onclick="oblRepOpen(\''+h(c.file_path)+'\')">Открыть</button></div>').join(''):'<div class="mut small">Подписанных отчётов пока нет</div>'}catch(e){box.innerHTML='<div class="err">'+h(e.message)+'</div>'}}
 
 async function kabTasks(){
   const nurses=S.emps.filter(e=>e.active&&e.subdivision==='Кабинет подготовки ЛС'&&(isAdm()||e.branch_id===S.me.branch_id));
@@ -1393,7 +1461,7 @@ VIEWS.summary=async function(){
   const N=ncs.filter(n=>B(n.branch_id));
   html+='<div class="card"><h2>Несоответствия (CAPA) и изменения</h2>'+(N.map(n=>'<div class="li"><div class="m">'+h(n.description)+'<small>'+h(brName(n.branch_id))+' · выявлено '+fd(n.detected_on)+(n.due_on?' · срок '+fd(n.due_on):'')+'</small></div>'+badge(n.status)+'</div>').join('')||'<div class="empty">Открытых несоответствий нет</div>')+(chs.length?'<div style="margin-top:8px">'+chs.map(c=>'<div class="li"><div class="m">'+h(c.number||'')+' '+h(c.subject)+'<small>зарегистрировано '+fd(c.received_on)+'</small></div><span class="b org">'+h(c.status)+'</span></div>').join('')+'</div>':'<div class="empty">Незакрытых изменений нет</div>')+'</div>';
   html+='<div class="card"><h2>Самоинспекции</h2>'+(sis.filter(s=>B(s.branch_id)).map(s=>'<div class="li"><div class="m">№ '+h(s.number||'')+' · '+h(s.object||s.scope||'')+'<small>'+h(brName(s.branch_id))+' · '+h(s.kind||'')+' · '+fd(s.planned_on)+(s.done_on&&!s.report_file_path?' · отчёт до '+fd(s.report_due_on):'')+'</small></div><span class="b gry">'+h(s.status||'')+'</span></div>').join('')||'<div class="empty">Нет</div>')+'</div>';
-  $('view').innerHTML=html;if($('jrM'))jrnLoad();if(isAdm()){licLoad();discLoad();absAll('absBox')}};
+  html+='<div class="card"><h2>Годовые отчёты СМК (подписаны в ЭРМ ОГФ)</h2><div id="oblRepBox"><div class="loading">Загрузка…</div></div></div>';$('view').innerHTML=html;if($('jrM'))jrnLoad();oblRepList();if(isAdm()){licLoad();discLoad();absAll('absBox')}};
 
 /* ---------- лицензия НС/ПВ: готовность филиалов (по поручениям lic-ns-2027:*) ---------- */
 const LIC_END='2027-03-15';
