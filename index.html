@@ -170,7 +170,7 @@ tr.click:hover td{background:var(--secl)}
 'use strict';
 const SB='https://ikyjzwyggssgtzdquzhy.supabase.co';
 const KEY='sb_publishable_W1eL95h4Q908CIhIG0hgHA_uG5dFo6k';
-const VER='Онлайн-портал ОГФ · v2.55 · 21.12.2026';
+const VER='Онлайн-портал ОГФ · v2.56 · 25.12.2026';
 const LS='ogf_portal_session_v1';
 const ROLES=['Руководитель ОГФ','Менеджер по качеству','Провизор ОГФ','Фармацевт ОГФ','Медсестра кабинета подготовки ЛС'];
 const SUBS=['Аптека','Кабинет подготовки ЛС'];
@@ -395,7 +395,19 @@ VIEWS.tasks=async function(){
   if(myObl.length)html+='<div class="card"><h2>Обязательства по СОПам <span class="cnt">'+myObl.length+'</span></h2>'+myObl.map(o=>'<div class="li"><div class="m">'+h(o.title)+'<small>'+h(o.basis||'')+(o.form_code?' · форма '+h(o.form_code):'')+' · '+h(o.periodicity)+' · срок '+fd(o.next_due_on)+'</small></div>'+badge(o.state)+(oblRepKind(o)?'<button class="btn sm" onclick="oblReport(\''+o.id+'\')">Сформировать отчёт</button>':'<button class="btn sm" onclick="oblDone(\''+o.id+'\')">Выполнено</button>')+'</div>').join('')+'</div>';
   if(eq.length)html+='<div class="card"><h2>Поверка средств измерений — '+h(brName(me.branch_id))+' <span class="cnt">'+eq.length+'</span></h2>'+eq.map(x=>'<div class="li"><div class="m">'+h(x.name)+(x.serial_no?' № '+h(x.serial_no):'')+'<small>'+h(x.location||'')+(x.valid_until?' · поверка до '+fd(x.valid_until):'')+'</small></div>'+badge(x.verification_state)+'<button class="btn sm" onclick="verForm(\''+x.id+'\',true)">Внести поверку</button></div>').join('')+'</div>';
   if(certs.length)html+='<div class="card"><h2>Мои сертификаты</h2>'+certs.map(c=>{const d=daysTo(c.expires_on);const st=c.expires_on?(d<0?'Просрочено':d<=90?'Скоро срок':'Действует'):'Нет срока';return '<div class="li"><div class="m">'+h(c.title)+'<small>'+(c.number?'№ '+h(c.number)+' · ':'')+(c.issued_on?'выдан '+fd(c.issued_on):'')+(c.expires_on?' · до '+fd(c.expires_on):'')+'</small></div>'+badge(st)+(c.file_path?'<button class="btn sec sm" onclick="openFile(\'branch-files\',\''+h(c.file_path)+'\')">Файл</button>':'')+'</div>'}).join('')+'<div class="note">Новый сертификат вносит администратор филиала или руководитель ОГФ (раздел «Сотрудники»).</div></div>';
-  $('view').innerHTML=html};
+  if(me.role!=='Руководитель ОГФ'&&me.role!==NURSE){const now=new Date();const ms=[];for(let k=0;k<12;k++){const d=new Date(now.getFullYear(),now.getMonth()-k,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),RU_MON0[d.getMonth()]+' '+d.getFullYear()])}
+    html+='<div class="card"><h2>Моё исполнение поручений</h2><div class="row" style="margin-bottom:8px"><select class="i" id="myjM" style="max-width:220px" onchange="myJrnLoad()">'+ms.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select><span class="small mut">Те же данные видит руководитель ОГФ в журнале исполнения поручений</span></div><div id="myjBody"></div></div>';}
+  $('view').innerHTML=html;if($('myjM'))myJrnLoad()};
+const RU_MON0=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+async function myJrnLoad(){const el=$('myjBody');if(!el)return;el.innerHTML='<div class="loading">Загрузка…</div>';
+  try{const r=(await rpc('my_tasks_journal',{p_month:val('myjM')}))[0]||{assigned:0,items:[]};
+    if(!r.assigned){el.innerHTML='<div class="empty">Поручений со сроком в этом месяце нет</div>';return}
+    const pc=r.assigned?Math.round(100*r.on_time/r.assigned):0;
+    const tile=(n,t,c)=>'<div class="tile'+(c?' '+c:'')+'"><div class="n">'+n+'</div><div class="t">'+t+'</div></div>';
+    el.innerHTML='<div class="tiles">'+tile(r.assigned,'поручений')+tile(r.on_time,'в срок','ok')+tile(r.late,'с опозданием',r.late?'warn':'')+tile(r.overdue,'просрочено',r.overdue?'bad':'')+tile(r.in_time_open,'в работе')+tile(r.returned,'возвратов',r.returned?'warn':'')+tile(pc+'%','исполнение в срок',pc>=90?'ok':pc>=75?'warn':'bad')+'</div>'+
+    '<details style="margin-top:8px"><summary style="cursor:pointer"><b>Список поручений</b></summary><div class="small" style="margin-top:6px">'+(r.items||[]).map(x=>'• '+h(String(x.title).split('\n')[0].slice(0,160))+' — срок '+fd(x.due)+(x.done?', выполнено '+fd(x.done)+(x.done>x.due?' <b style="color:#c77700">(опоздание)</b>':'')+(x.acc?' · принято':' · на проверке'):(x.due<today()?' <b style="color:var(--red)">не выполнено</b>':' · в работе'))+(x.ret?' · <b style="color:#c77700">возвратов: '+x.ret+'</b>':'')).join('<br>')+'</div></details>'+
+    '<div class="small mut" style="margin-top:6px">Поручения считаются по сроку исполнения в выбранном месяце. «С опозданием» — отмечено выполненным позже срока; «возврат» — руководитель вернул поручение на доработку. Показатель «Исполнение в срок» учитывается при оценке работы (KPI).</div>'}
+  catch(e){el.innerHTML='<div class="err">'+h(e.message)+'</div>'}}
 async function openVer(vid){let v=S.vers[vid];if(!v){const r=await q('document_versions','id=eq.'+vid+'&select=id,file_path,document_id,edition');v=r[0];S.vers[vid]=v}if(!v||!v.file_path)return toast('К этой редакции файл не загружен',true);const ln=await legacyNames();const d=S.docs.find(x=>x.id===v.document_id);openFile('documents',v.file_path,ln[v.file_path]||((d&&(d.code||d.title))||'документ')+'.'+ext(v.file_path))}
 async function ackNow(vid){try{await rpc('acknowledge',{p_version:vid});toast('Ознакомление отмечено');if(S.view==='docs'&&$('mback').classList.contains('hidden')===false){closeModal()}go(S.view)}catch(e){fail(e)}}
 
